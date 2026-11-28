@@ -1,5 +1,6 @@
 import { useCallback, useMemo, useState } from "react";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
+import { signOut } from "../../features/authentication/model/auth_model";
 import type { NavItemId } from "../../shared/types/navigation";
 import { FARM_NAV_ITEMS } from "./navigation/farmNavigation";
 
@@ -28,7 +29,13 @@ export function useAppLayoutViewModel() {
     [currentUser],
   );
 
+  const isDirectAnimalGroupRoute =
+    location.pathname === `/farms/${farmId}/animal-groups` ||
+    location.pathname.startsWith(`/farms/${farmId}/animal-groups/`);
   const activeNavItem =
+    isDirectAnimalGroupRoute
+      ? FARM_NAV_ITEMS.find((item) => item.id === "livestock") ?? FARM_NAV_ITEMS[0]
+      :
     FARM_NAV_ITEMS.find((item) => {
       const itemPath = `/farms/${farmId}/${item.path}`;
       return (
@@ -37,14 +44,16 @@ export function useAppLayoutViewModel() {
       );
     }) ?? FARM_NAV_ITEMS[0];
   const activeNavChild = activeNavItem.children?.find(
-    (child) => location.pathname === `/farms/${farmId}/${child.path}`,
+    (child) =>
+      location.pathname === `/farms/${farmId}/${child.path}` ||
+      (isDirectAnimalGroupRoute && child.id === "animal-group"),
   );
   const livestockExpanded =
     livestockExpandedOverride ?? activeNavItem.id === "livestock";
   const breadcrumb =
     activeNavItem.id === "dashboard"
       ? "Livestock Management / Home"
-      : `Livestock Management / ${activeNavItem.label}`;
+      : `Livestock Management / ${activeNavChild?.label ?? activeNavItem.label}`;
 
   const toggleSidebar = useCallback(() => {
     setSidebarCollapsed((collapsed) => !collapsed);
@@ -99,9 +108,13 @@ export function useAppLayoutViewModel() {
     console.log("Log Activity clicked");
   }, []);
 
-  const onLogout = useCallback(() => {
-    console.log("Logout clicked");
-  }, []);
+  const onLogout = useCallback(async () => {
+    const { error } = await signOut();
+    if (error) {
+      throw error;
+    }
+    navigate("/", { replace: true });
+  }, [navigate]);
 
   return {
     sidebarCollapsed,

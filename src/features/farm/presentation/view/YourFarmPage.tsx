@@ -13,7 +13,7 @@ import { useYourFarmsViewModel } from "../viewmodel/useYourFarmsViewModel";
 interface Props {
   deps: YourFarmsDeps;
   userName: string; // from your existing auth state
-  onLogout: () => void; // from your existing auth state
+  onLogout: () => void | Promise<void>; // from your existing auth state
   helpHref?: string;
 }
 

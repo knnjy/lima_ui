@@ -6,7 +6,7 @@ import { AccountHeader } from "./AccountHeader";
 import { AccountFooter } from "./AccountFooter";
 
 interface Props {
-  onLogout: () => void;
+  onLogout: () => void | Promise<void>;
   helpHref?: string;
   footerNote?: ReactNode;
   children: ReactNode;

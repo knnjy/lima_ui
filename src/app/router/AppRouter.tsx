@@ -8,6 +8,7 @@ import { DashboardView } from '../../features/dashboard/presentation/views/Dashb
 import { AppLayout } from '../layout/AppLayout';
 import { AnimalView } from '../../features/livestockManagement/animal/presentations/view/AnimalView';
 import { AnimalGroupView } from '../../features/livestockManagement/animalGroup/presentations/view/AnimalGroupView';
+import { AnimalGroupDetailPage } from '../../features/livestockManagement/animalGroup/presentations/view/AnimalGroupDetailPage';
 import { LivestockManagementView } from '../../features/livestockManagement/presentations/views/LivestockManagementView';
 
 export default function AppRouter() {
@@ -29,10 +30,13 @@ export default function AppRouter() {
       <Route path="/farms/new" element={<PlaceholderPage title="Add Farm" />} />
       
       <Route path="/farms/:farmId" element={<AppLayout />}>
+        <Route path="animal-groups" element={<AnimalGroupView />} />
+        <Route path="animal-groups/:groupId" element={<AnimalGroupDetailPage />} />
         <Route path="dashboard" element={<DashboardView />} />
         <Route path="livestock" element={<LivestockManagementView />}>
           <Route index element={<AnimalView />} />
           <Route path="animal-groups" element={<AnimalGroupView />} />
+          <Route path="animal-groups/:groupId" element={<AnimalGroupDetailPage />} />
         </Route>
         <Route path="health-records" element={<DashboardView />} />
         <Route path="daily-activities" element={<DashboardView/>} />

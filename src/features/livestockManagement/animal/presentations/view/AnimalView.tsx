@@ -1,7 +1,7 @@
 import { Alert, Button, CircularProgress, Dialog, DialogActions, DialogContent, DialogTitle, Paper, Stack, TextField, Typography } from "@mui/material";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import AddIcon from "@mui/icons-material/Add";
-import { useParams } from "react-router-dom";
+import { useParams, useSearchParams } from "react-router-dom";
 import { supabaseAnimalRepository } from "../../model/repositories/supabaseAnimalRepository";
 import type { AnimalRecord, CreateAnimalPayload } from "../../model/entities/Animal";
 import { EmptyAnimalState } from "../components/EmptyAnimalState";
@@ -23,6 +23,8 @@ function isRecord(value: unknown): value is AnimalRecord {
 
 export function AnimalView() {
   const { farmId = "" } = useParams();
+  const [searchParams] = useSearchParams();
+  const selectedGroupId = searchParams.get("groupId");
   const [animals, setAnimals] = useState<AnimalRecord[]>([]);
   const [status, setStatus] = useState<"loading" | "ready" | "error">("loading");
   const [addOpen, setAddOpen] = useState(false);
@@ -47,7 +49,7 @@ export function AnimalView() {
       farm_id: farmId,
       species_id: Number(form.species_id),
       breed_id: null,
-      animal_group_id: null,
+      animal_group_id: selectedGroupId,
       identifier_number: form.identifier_number,
       name: form.name,
       sex: form.sex,
@@ -76,7 +78,9 @@ export function AnimalView() {
           Animals
         </Typography>
         <Typography color="text.secondary">
-          Manage individual animals on this farm.
+          {selectedGroupId
+            ? "New animals will be added to the selected group."
+            : "Manage individual animals on this farm."}
         </Typography>
       </Stack>
       <Stack direction="row" justifyContent="flex-end"><Button variant="contained" startIcon={<AddIcon />} onClick={() => setAddOpen(true)}>Add animal</Button></Stack>

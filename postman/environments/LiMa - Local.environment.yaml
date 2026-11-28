@@ -1,0 +1,28 @@
+name: LiMa - Local
+values:
+  - key: supabase_url
+    value: ''
+  - key: publishable_key
+    value: ''
+  - key: api_url
+    value: ''
+  - key: email
+    value: ''
+  - key: password
+    value: ''
+  - key: access_token
+    value: ''
+  - key: refresh_token
+    value: ''
+  - key: worker_email
+    value: ''
+  - key: worket_password
+    value: ''
+  - key: user2_email
+    value: ''
+  - key: user2_password
+    value: ''
+  - key: user2_AT
+    value: ''
+  - key: user2_RT
+    value: ''

@@ -10,15 +10,20 @@ import {
   Divider,
   IconButton,
   InputAdornment,
+  Link,
   List,
   TextField,
   Tooltip,
   Typography,
 } from "@mui/material";
+import { useState } from "react";
+import { Link as RouterLink } from "react-router-dom";
 import type { AppLayoutViewModel } from "../useAppLayoutViewModel";
 import { AppSidebarNavItem } from "./AppSidebarNavItem";
+import LogoutConfirmModal from "../../../shared/components/LogoutConfirmModal";
 
 export function AppSidebar({ vm }: { vm: AppLayoutViewModel }) {
+  const [logoutDialogOpen, setLogoutDialogOpen] = useState(false);
   const width = vm.sidebarCollapsed ? 72 : 280;
 
   return (
@@ -49,8 +54,11 @@ export function AppSidebar({ vm }: { vm: AppLayoutViewModel }) {
         }}
       >
         {!vm.sidebarCollapsed && (
-          <Typography
-            variant="h6"
+          <Link
+            component={RouterLink}
+            to="/home"
+            underline="none"
+            aria-label="LiMa farm home"
             sx={{
               fontWeight: 700,
               fontSize: 27,
@@ -59,7 +67,7 @@ export function AppSidebar({ vm }: { vm: AppLayoutViewModel }) {
             }}
           >
             LiMa
-          </Typography>
+          </Link>
         )}
         <IconButton
           size="small"
@@ -164,7 +172,7 @@ export function AppSidebar({ vm }: { vm: AppLayoutViewModel }) {
           <Button
             fullWidth
             startIcon={<LogoutIcon fontSize="small" />}
-            onClick={vm.onLogout}
+            onClick={() => setLogoutDialogOpen(true)}
             sx={{
               justifyContent: vm.sidebarCollapsed ? "center" : "flex-start",
               color: "text.primary",
@@ -178,6 +186,11 @@ export function AppSidebar({ vm }: { vm: AppLayoutViewModel }) {
           </Button>
         </Tooltip>
       </Box>
+      <LogoutConfirmModal
+        open={logoutDialogOpen}
+        onCancel={() => setLogoutDialogOpen(false)}
+        onConfirm={vm.onLogout}
+      />
     </Box>
   );
 }

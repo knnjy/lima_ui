@@ -31,8 +31,11 @@ export function YourFarmsRoute() {
   }, [navigate]);
 
   const handleLogout = async () => {
-    await signOut();
-    navigate('/login', { replace: true });
+    const { error } = await signOut();
+    if (error) {
+      throw error;
+    }
+    navigate('/', { replace: true });
   };
 
   if (checkingSession) {
@@ -47,7 +50,7 @@ export function YourFarmsRoute() {
         navigate,
       }}
       userName={userName}
-      onLogout={() => void handleLogout()}
+      onLogout={handleLogout}
     />
   );
 }

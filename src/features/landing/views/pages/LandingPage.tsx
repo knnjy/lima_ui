@@ -1,10 +1,41 @@
-import { Box, Typography, Button, Link as MuiLink } from '@mui/material';
+import {
+  Box,
+  Button,
+  Dialog,
+  DialogActions,
+  DialogContent,
+  DialogTitle,
+  Link as MuiLink,
+  Typography,
+} from '@mui/material';
+import { useState } from 'react';
 import { Link as RouterLink } from 'react-router-dom';
 import { tokens } from '../../../../shared/theme/tokens';
 import farmPhoto from '../../../../shared/assets/landing_hero_image.png'
 
+type FooterDialog = 'privacy' | 'terms' | 'contact';
+
+const footerDialogContent: Record<
+  FooterDialog,
+  { title: string; body: string }
+> = {
+  privacy: {
+    title: 'Privacy',
+    body: 'Privacy information for LiMa will be published here, including how account and farm information is handled.',
+  },
+  terms: {
+    title: 'Terms',
+    body: 'LiMa terms of use will be published here. Please check back for the full terms.',
+  },
+  contact: {
+    title: 'Contact',
+    body: 'LiMa support contact details will be added here.',
+  },
+};
 
 export default function LandingPage() {
+  const [footerDialog, setFooterDialog] = useState<FooterDialog | null>(null);
+
   return (
     <Box
       sx={{
@@ -296,10 +327,14 @@ export default function LandingPage() {
 
         <Box
           sx={{
-            display: 'inline-grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))',
+            display: 'grid',
+            width: '100%',
+            gridTemplateColumns: {
+              xs: 'minmax(0, 1fr)',
+              sm: 'repeat(2, minmax(0, 1fr))',
+              lg: 'repeat(3, minmax(0, 1fr))',
+            },
             gap: 2.5,
-            
           }}
         >
           {[
@@ -548,10 +583,62 @@ export default function LandingPage() {
         <Typography sx={{ fontSize: 13, lineHeight: 1.5, color: tokens.colors.text.muted }}>
           LiMa
         </Typography>
-        <Typography sx={{ fontSize: 13, lineHeight: 1.5, color: tokens.colors.text.muted }}>
-          Privacy · Terms · Contact
-        </Typography>
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
+          {([
+            ['privacy', 'Privacy'],
+            ['terms', 'Terms'],
+            ['contact', 'Contact'],
+          ] as const).map(([key, label], index) => (
+            <Box key={key} sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
+              {index > 0 && (
+                <Typography
+                  aria-hidden="true"
+                  sx={{ fontSize: 13, color: tokens.colors.text.muted }}
+                >
+                  ·
+                </Typography>
+              )}
+              <Button
+                onClick={() => setFooterDialog(key)}
+                sx={{
+                  minWidth: 0,
+                  px: 0.5,
+                  fontSize: 13,
+                  lineHeight: 1.5,
+                  fontWeight: 400,
+                  color: tokens.colors.text.muted,
+                  textTransform: 'none',
+                }}
+              >
+                {label}
+              </Button>
+            </Box>
+          ))}
+        </Box>
       </Box>
+      <Dialog
+        open={footerDialog !== null}
+        onClose={() => setFooterDialog(null)}
+        fullWidth
+        maxWidth="sm"
+        aria-labelledby="landing-footer-dialog-title"
+      >
+        {footerDialog && (
+          <>
+            <DialogTitle id="landing-footer-dialog-title">
+              {footerDialogContent[footerDialog].title}
+            </DialogTitle>
+            <DialogContent dividers>
+              <Typography color="text.secondary">
+                {footerDialogContent[footerDialog].body}
+              </Typography>
+            </DialogContent>
+            <DialogActions>
+              <Button onClick={() => setFooterDialog(null)}>Close</Button>
+            </DialogActions>
+          </>
+        )}
+      </Dialog>
     </Box>
   );
 }

@@ -11,5 +11,7 @@ export class AnimalEndpoints {
   static readonly createGroup = '/me/animal-groups';
 
   static getGroupById = (groupId: string) => `/me/animal-groups/${groupId}`;
+  static getGroupHistory = (groupId: string) =>
+    `/me/animal-groups/${groupId}/history`;
   static updateGroup = (groupId: string) => `/me/animal-groups/${groupId}`;
 }

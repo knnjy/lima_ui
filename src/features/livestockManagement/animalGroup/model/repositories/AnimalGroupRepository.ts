@@ -1,5 +1,6 @@
 import type {
   AnimalGroupApiResponse,
+  AnimalGroupHistoryRecord,
   AnimalGroupListApiResponse,
   CreateAnimalGroupPayload,
   UpdateAnimalGroupPayload,
@@ -8,6 +9,7 @@ import type {
 export interface AnimalGroupRepository {
   getMyAnimalGroups(): Promise<AnimalGroupListApiResponse>;
   getAnimalGroup(groupId: string): Promise<AnimalGroupApiResponse>;
+  getAnimalGroupHistory(groupId: string): Promise<AnimalGroupHistoryRecord[]>;
   createAnimalGroup(
     payload: CreateAnimalGroupPayload,
   ): Promise<AnimalGroupApiResponse>;
