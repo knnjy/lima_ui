@@ -2,6 +2,8 @@ import { Routes, Route } from 'react-router-dom';
 import LandingPage from '../../features/landing/views/pages/LandingPage';
 import LoginPage from '../../features/authentication/views/pages/LoginPage';
 import RegisterPage from '../../features/authentication/views/pages/RegisterPage';
+import VerifyEmailPage from '../../features/authentication/views/pages/VerifyEmailPage';
+import OnboardingPage from '../../features/authentication/views/pages/OnboardingPage';
 import PlaceholderPage from '../../shared/components/PlaceholderPage';
 import { YourFarmsRoute } from '../../features/farm/presentation/view/YourFarmsRoute';
 import { DashboardView } from '../../features/dashboard/presentation/views/DashboardView';
@@ -21,10 +23,10 @@ export default function AppRouter() {
       <Route path="/register" element={<RegisterPage />} />
       <Route path="/forgot-password" element={<PlaceholderPage title="Forgot password" description="Password recovery flow (placeholder)." />} />
       <Route path="/reset-password" element={<PlaceholderPage title="Reset password" description="Set a new password (placeholder)." />} />
-      <Route path="/verify-email" element={<PlaceholderPage title="Verify email" description="Email verification (placeholder)." />} />
+      <Route path="/verify-email" element={<VerifyEmailPage />} />
 
       {/* Onboarding & authenticated (placeholders for now) */}
-      <Route path="/onboarding" element={<PlaceholderPage title="Onboarding" description="First-time account setup flow (placeholder)." />} />
+      <Route path="/onboarding" element={<OnboardingPage />} />
       <Route path="/home" element={<YourFarmsRoute />} />
       <Route path="/farms/new" element={<PlaceholderPage title="Add Farm" />} />
       

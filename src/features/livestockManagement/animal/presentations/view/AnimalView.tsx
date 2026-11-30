@@ -1,4 +1,4 @@
-import { Alert, Button, CircularProgress, Dialog, DialogActions, DialogContent, DialogTitle, Paper, Stack, TextField, Typography } from "@mui/material";
+import { Alert, Button, CircularProgress, Dialog, DialogActions, DialogContent, DialogTitle, Pagination, Paper, Stack, TextField, Typography } from "@mui/material";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import AddIcon from "@mui/icons-material/Add";
 import { useParams } from "react-router-dom";
@@ -7,33 +7,28 @@ import type { AnimalRecord, CreateAnimalPayload } from "../../model/entities/Ani
 import { EmptyAnimalState } from "../components/EmptyAnimalState";
 import { FarmOverviewBanner } from "../../../presentations/components/FarmOverviewBanner";
 
-function readAnimalList(response: unknown): AnimalRecord[] {
-  if (Array.isArray(response)) return response.filter(isRecord);
-  if (!isRecord(response)) return [];
-  for (const key of ["data", "animals", "items"]) {
-    const value = response[key];
-    if (Array.isArray(value)) return value.filter(isRecord);
-  }
-  return [];
-}
-
-function isRecord(value: unknown): value is AnimalRecord {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
-}
+const ANIMALS_PAGE_SIZE = 10;
 
 export function AnimalView() {
   const { farmId = "" } = useParams();
   const [animals, setAnimals] = useState<AnimalRecord[]>([]);
+  const [totalPages, setTotalPages] = useState(1);
+  const [page, setPage] = useState(1);
   const [status, setStatus] = useState<"loading" | "ready" | "error">("loading");
   const [addOpen, setAddOpen] = useState(false);
   const [saving, setSaving] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
   const [form, setForm] = useState({ name: "", identifier_number: "", species_id: "1", sex: "female", birth_date: "", remarks: "", event_type: "purchased", event_date: "", entry_remarks: "" });
-  const load = useCallback(async () => {
+  const load = useCallback(async (requestedPage: number) => {
     setStatus("loading");
     try {
-      const result: unknown = await supabaseAnimalRepository.getMyAnimals(farmId);
-      setAnimals(readAnimalList(result));
+      const result = await supabaseAnimalRepository.getMyAnimals(
+        farmId,
+        requestedPage,
+        ANIMALS_PAGE_SIZE,
+      );
+      setAnimals(result.data);
+      setTotalPages(Math.max(1, result.meta.total_pages));
       setStatus("ready");
     } catch {
       setStatus("error");
@@ -58,14 +53,14 @@ export function AnimalView() {
     try {
       await supabaseAnimalRepository.createAnimal(payload);
       setAddOpen(false);
-      await load();
+      await load(page);
     } catch (error) {
       setFormError(error instanceof Error ? error.message : "We couldn't add the animal.");
     } finally {
       setSaving(false);
     }
   };
-  useEffect(() => { void load(); }, [load]);
+  useEffect(() => { void load(page); }, [load, page]);
   const label = (animal: AnimalRecord) => String(animal.name || animal.identifier_number || animal.animal_id || "Animal");
 
   return (
@@ -81,8 +76,13 @@ export function AnimalView() {
       </Stack>
       <Stack direction="row" justifyContent="flex-end"><Button variant="contained" startIcon={<AddIcon />} onClick={() => setAddOpen(true)}>Add animal</Button></Stack>
       {status === "loading" && <Stack direction="row" spacing={2} alignItems="center" role="status"><CircularProgress size={20} /><Typography>Loading animals…</Typography></Stack>}
-      {status === "error" && <Alert severity="error" action={<Button color="inherit" size="small" onClick={() => void load()}>Try again</Button>}>We couldn't load the animals for your account.</Alert>}
-      {status === "ready" && (animals.length === 0 ? <EmptyAnimalState onAddAnimal={() => setAddOpen(true)} /> : <Stack spacing={1.5}>{animals.map((animal, index) => <Paper key={String(animal.animal_id ?? animal.id ?? index)} variant="outlined" sx={{ p: 2, borderRadius: 3 }}><Typography fontWeight={700}>{label(animal)}</Typography><Typography color="text.secondary">{[animal.identifier_number, animal.sex, animal.birth_date].filter(Boolean).join(" · ")}</Typography></Paper>)}</Stack>)}
+      {status === "error" && <Alert severity="error" action={<Button color="inherit" size="small" onClick={() => void load(page)}>Try again</Button>}>We couldn't load the animals for your account.</Alert>}
+      {status === "ready" && (animals.length === 0 ? <EmptyAnimalState onAddAnimal={() => setAddOpen(true)} /> : <Stack spacing={2}>
+        <Stack spacing={1.5}>{animals.map((animal, index) => <Paper key={String(animal.animal_id ?? animal.id ?? index)} variant="outlined" sx={{ p: 2, borderRadius: 3 }}><Typography fontWeight={700}>{label(animal)}</Typography><Typography color="text.secondary">{[animal.identifier_number, animal.sex, animal.birth_date].filter(Boolean).join(" · ")}</Typography></Paper>)}</Stack>
+        {totalPages > 1
+          ? <Pagination count={totalPages} page={page} onChange={(_, selectedPage) => setPage(selectedPage)} color="primary" sx={{ alignSelf: "center" }} />
+          : <Typography variant="body2" color="text.secondary" textAlign="center">Page {page} of {totalPages}</Typography>}
+      </Stack>)}
       <Dialog open={addOpen} onClose={() => !saving && setAddOpen(false)} fullWidth maxWidth="sm"><DialogTitle>Add an animal</DialogTitle><form onSubmit={createAnimal}><DialogContent><Stack spacing={2} sx={{ pt: 1 }}>
         <TextField required label="Name" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
         <TextField required label="Identifier number" value={form.identifier_number} onChange={(e) => setForm({ ...form, identifier_number: e.target.value })} />

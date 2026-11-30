@@ -9,9 +9,9 @@ import type {
 import type { AnimalGroupRepository } from "./AnimalGroupRepository";
 
 export const supabaseAnimalGroupRepository: AnimalGroupRepository = {
-  getMyAnimalGroups(farmId: string) {
+  getMyAnimalGroups(farmId: string, page: number, pageSize: number) {
     return apiClient.get<AnimalGroupListApiResponse>(
-      AnimalEndpoints.getGroupList(farmId),
+      AnimalEndpoints.getGroupList(farmId, page, pageSize),
     );
   },
 
