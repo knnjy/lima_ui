@@ -5,6 +5,7 @@ export class AnimalEndpoints {
 
   static getById = (animalId: string) => `/me/animals/${animalId}`;
   static update = (animalId: string) => `/me/animals/${animalId}`;
+  static delete = (animalId: string) => `/me/animals/${animalId}`;
 
   // Animal groups
   static readonly getGroupList = '/me/animal-groups';
@@ -12,4 +13,9 @@ export class AnimalEndpoints {
 
   static getGroupById = (groupId: string) => `/me/animal-groups/${groupId}`;
   static updateGroup = (groupId: string) => `/me/animal-groups/${groupId}`;
+}
+
+export class SpeciesEndpoints {
+  static readonly getList = "/species";
+  static getById = (speciesId: string | number) => `/species/${speciesId}`;
 }

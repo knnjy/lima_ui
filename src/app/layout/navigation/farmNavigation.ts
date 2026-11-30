@@ -8,8 +8,8 @@ export const FARM_NAV_ITEMS: NavItem[] = [
     path: "livestock",
     icon: "pets",
     children: [
-      { id: "animal", label: "Animal", path: "livestock" },
-      { id: "animal-group", label: "Animal Group", path: "livestock/animal-groups" },
+      { id: "animal", label: "Animals", path: "livestock" },
+      { id: "animal-group", label: "Animal Groups", path: "livestock/animal-groups" },
     ],
   },
   { id: "health", label: "Health Records", path: "health-records", icon: "health" },
