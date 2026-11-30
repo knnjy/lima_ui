@@ -1,3 +1,5 @@
+import type { PageMetaApi } from "../../../../../shared/model/PageMetaApi";
+
 export interface CreateAnimalGroupPayload {
   farm_id: string;
   species_id: number;
@@ -21,8 +23,9 @@ export interface UpdateAnimalGroupPayload {
 // The Postman collection has no response samples; leave record fields open
 // until the backend response contract is available.
 export type AnimalGroupRecord = Record<string, unknown>;
+
 export interface AnimalGroupListApiResponse {
   data: AnimalGroupRecord[];
-  meta?: { page?: number; page_size?: number; total?: number; total_pages?: number };
+  meta: PageMetaApi;
 }
 export type AnimalGroupApiResponse = AnimalGroupRecord;

@@ -1,3 +1,5 @@
+import type { PageMetaApi } from "../../../../shared/model/PageMetaApi";
+
 export interface FarmLocationApi {
   province: string | null;
   city_municipality: string | null;
@@ -15,13 +17,6 @@ export interface FarmApiItem {
   farm_name: string;
   location: FarmLocationApi | null;
   role: FarmMembershipRoleApi;
-}
-
-export interface PageMetaApi {
-  page: number;
-  page_size: number;
-  total: number;
-  total_pages: number;
 }
 
 export interface FarmQuotaApi {

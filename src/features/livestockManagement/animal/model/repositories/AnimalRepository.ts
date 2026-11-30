@@ -5,7 +5,11 @@ import type {
 } from "../entities/Animal";
 
 export interface AnimalRepository {
-  getMyAnimals(farmId: string): Promise<AnimalListApiResponse>;
+  getMyAnimals(
+    farmId: string,
+    page: number,
+    pageSize: number,
+  ): Promise<AnimalListApiResponse>;
   createAnimal(payload: CreateAnimalPayload): Promise<AnimalApiResponse>;
 }
 
