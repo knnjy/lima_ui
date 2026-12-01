@@ -1,4 +1,4 @@
-import { Alert, Button, CircularProgress, Dialog, DialogActions, DialogContent, DialogTitle, Paper, Stack, TextField, Typography } from "@mui/material";
+import { Alert, Button, CircularProgress, Dialog, DialogActions, DialogContent, DialogTitle, Pagination, Paper, Stack, TextField, Typography } from "@mui/material";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import AddIcon from "@mui/icons-material/Add";
 import { useParams } from "react-router-dom";
@@ -9,23 +9,13 @@ import { supabaseSpeciesRepository } from "../../../animal/model/repositories/su
 import { EmptyAnimalGroupsState } from "../components/EmptyAnimalGroupsState";
 import { FarmOverviewBanner } from "../../../presentations/components/FarmOverviewBanner";
 
-function readAnimalGroupList(response: unknown): AnimalGroupRecord[] {
-  if (Array.isArray(response)) return response.filter(isRecord);
-  if (!isRecord(response)) return [];
-  for (const key of ["data", "animal_groups", "groups", "items"]) {
-    const value = response[key];
-    if (Array.isArray(value)) return value.filter(isRecord);
-  }
-  return [];
-}
-
-function isRecord(value: unknown): value is AnimalGroupRecord {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
-}
+const ANIMAL_GROUPS_PAGE_SIZE = 10;
 
 export function AnimalGroupView() {
   const { farmId = "" } = useParams();
   const [groups, setGroups] = useState<AnimalGroupRecord[]>([]);
+  const [totalPages, setTotalPages] = useState(1);
+  const [page, setPage] = useState(1);
   const [status, setStatus] = useState<"loading" | "ready" | "error">("loading");
   const [addOpen, setAddOpen] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -33,16 +23,21 @@ export function AnimalGroupView() {
   const [speciesOptions, setSpeciesOptions] = useState<SpeciesRecord[]>([]);
   const [speciesLoading, setSpeciesLoading] = useState(false);
   const [form, setForm] = useState({ group_name: "", species_id: "1", sex: "mixed", date_established: "", initial_head_count: "0", current_head_count: "0", status: "active", remarks: "" });
-  const load = useCallback(async () => {
+  const load = useCallback(async (requestedPage: number) => {
     setStatus("loading");
     try {
-      const result: unknown = await supabaseAnimalGroupRepository.getMyAnimalGroups();
-      setGroups(readAnimalGroupList(result));
+      const result = await supabaseAnimalGroupRepository.getMyAnimalGroups(
+        farmId,
+        requestedPage,
+        ANIMAL_GROUPS_PAGE_SIZE,
+      );
+      setGroups(result.data);
+      setTotalPages(Math.max(1, result.meta.total_pages));
       setStatus("ready");
     } catch {
       setStatus("error");
     }
-  }, []);
+  }, [farmId]);
   const createGroup = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setSaving(true);
@@ -62,7 +57,7 @@ export function AnimalGroupView() {
     try {
       await supabaseAnimalGroupRepository.createAnimalGroup(payload);
       setAddOpen(false);
-      await load();
+      await load(page);
     } catch (error) {
       setFormError(error instanceof Error ? error.message : "We couldn't create the group.");
     } finally {
@@ -102,8 +97,13 @@ export function AnimalGroupView() {
       </Stack>
       <Stack direction="row" justifyContent="flex-end"><Button variant="contained" startIcon={<AddIcon />} onClick={() => setAddOpen(true)}>Create group</Button></Stack>
       {status === "loading" && <Stack direction="row" spacing={2} alignItems="center" role="status"><CircularProgress size={20} /><Typography>Loading animal groups…</Typography></Stack>}
-      {status === "error" && <Alert severity="error" action={<Button color="inherit" size="small" onClick={() => void load()}>Try again</Button>}>We couldn't load the animal groups for your account.</Alert>}
-      {status === "ready" && (groups.length === 0 ? <EmptyAnimalGroupsState onCreateGroup={() => setAddOpen(true)} /> : <Stack spacing={1.5}>{groups.map((group, index) => <Paper key={String(group.animal_group_id ?? group.id ?? index)} variant="outlined" sx={{ p: 2, borderRadius: 3 }}><Typography fontWeight={700}>{label(group)}</Typography><Typography color="text.secondary">{[group.sex, group.status, group.current_head_count != null ? `${group.current_head_count} head` : null].filter(Boolean).join(" · ")}</Typography></Paper>)}</Stack>)}
+      {status === "error" && <Alert severity="error" action={<Button color="inherit" size="small" onClick={() => void load(page)}>Try again</Button>}>We couldn't load the animal groups for your account.</Alert>}
+      {status === "ready" && (groups.length === 0 ? <EmptyAnimalGroupsState onCreateGroup={() => setAddOpen(true)} /> : <Stack spacing={2}>
+        <Stack spacing={1.5}>{groups.map((group, index) => <Paper key={String(group.animal_group_id ?? group.id ?? index)} variant="outlined" sx={{ p: 2, borderRadius: 3 }}><Typography fontWeight={700}>{label(group)}</Typography><Typography color="text.secondary">{[group.sex, group.status, group.current_head_count != null ? `${group.current_head_count} head` : null].filter(Boolean).join(" · ")}</Typography></Paper>)}</Stack>
+        {totalPages > 1
+          ? <Pagination count={totalPages} page={page} onChange={(_, selectedPage) => setPage(selectedPage)} color="primary" sx={{ alignSelf: "center" }} />
+          : <Typography variant="body2" color="text.secondary" textAlign="center">Page {page} of {totalPages}</Typography>}
+      </Stack>)}
       <Dialog open={addOpen} onClose={() => !saving && setAddOpen(false)} fullWidth maxWidth="sm"><DialogTitle>Create an animal group</DialogTitle><form onSubmit={createGroup}><DialogContent><Stack spacing={2} sx={{ pt: 1 }}>
         <TextField required label="Group name" value={form.group_name} onChange={(e) => setForm({ ...form, group_name: e.target.value })} />
         <TextField required select SelectProps={{ native: true }} label="Species" value={form.species_id} disabled={speciesLoading || speciesOptions.length === 0} helperText={speciesLoading ? "Loading species…" : "Choose a species. Its numeric ID is sent to the API."} onChange={(e) => setForm({ ...form, species_id: e.target.value })}>{speciesOptions.map((species) => <option key={species.species_id} value={species.species_id}>{species.species_name}</option>)}</TextField>

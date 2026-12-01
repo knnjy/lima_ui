@@ -1,3 +1,5 @@
+import type { PageMetaApi } from "../../../../../shared/model/PageMetaApi";
+
 export interface AnimalEntryPayload {
   event_type: string;
   event_date: string;
@@ -31,9 +33,10 @@ export interface UpdateAnimalPayload {
 // The collection does not include saved response examples, so keep returned
 // records open while documenting the fields sent by the create request.
 export type AnimalRecord = Record<string, unknown>;
+
 export interface AnimalListApiResponse {
   data: AnimalRecord[];
-  meta?: { page?: number; page_size?: number; total?: number; total_pages?: number };
+  meta: PageMetaApi;
 }
 export type AnimalApiResponse = AnimalRecord;
 

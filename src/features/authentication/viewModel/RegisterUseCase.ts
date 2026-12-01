@@ -42,7 +42,7 @@ export function useRegisterViewModel() {
       return;
     }
 
-    navigate('/onboarding');
+    navigate('/verify-email', { state: { email: email.trim() } });
   };
 
   return {
