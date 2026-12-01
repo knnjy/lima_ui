@@ -53,8 +53,14 @@ export function YourFarmsPage({ deps, userName, onLogout, helpHref }: Props) {
                 invitations={vm.invitations}
                 isOpen={vm.invitationsOpen}
                 actionError={vm.actionError}
-                isBusy={vm.isInvitationBusy}
+                selectedInvitation={vm.selectedInvitation}
+                isInvitationDetailsLoading={vm.isInvitationDetailsLoading}
+                invitationDetailsError={vm.invitationDetailsError}
+                invitationActionBusy={vm.invitationActionBusy}
+                canAcceptInvitation={vm.canAcceptInvitation}
                 onToggle={vm.toggleInvitations}
+                onSelectInvitation={vm.selectInvitation}
+                onCloseInvitation={vm.closeInvitation}
                 onAccept={vm.acceptInvitation}
                 onDecline={vm.declineInvitation}
               />
