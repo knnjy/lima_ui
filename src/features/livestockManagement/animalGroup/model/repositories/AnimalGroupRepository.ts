@@ -19,6 +19,7 @@ export interface AnimalGroupRepository {
     groupId: string,
     payload: UpdateAnimalGroupPayload,
   ): Promise<AnimalGroupApiResponse>;
+  deleteAnimalGroup(groupId: string): Promise<void>;
 }
 
 export type AnimalGroupGateway = AnimalGroupRepository;

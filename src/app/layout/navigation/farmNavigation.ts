@@ -12,7 +12,20 @@ export const FARM_NAV_ITEMS: NavItem[] = [
       { id: "animal-group", label: "Animal Groups", path: "livestock/animal-groups" },
     ],
   },
-  { id: "health", label: "Health Records", path: "health-records", icon: "health" },
+  {
+    id: "health",
+    label: "Health Records",
+    path: "health-records",
+    icon: "health",
+    children: [
+      { id: "health-history", label: "Health History", path: "health-records" },
+      {
+        id: "care-schedule",
+        label: "Vaccination & Treatment Schedule",
+        path: "health-records/treatments-vaccinations",
+      },
+    ],
+  },
   { id: "activities", label: "Daily Activities", path: "daily-activities", icon: "activity" },
   { id: "feed", label: "Feed & Inventory", path: "feed-inventory", icon: "inventory" },
   { id: "sales", label: "Sales & Expenses", path: "sales-expenses", icon: "sales" },

@@ -34,6 +34,10 @@ export const supabaseAnimalGroupRepository: AnimalGroupRepository = {
       payload,
     );
   },
+
+  deleteAnimalGroup(groupId: string) {
+    return apiClient.delete<void>(AnimalEndpoints.deleteGroup(groupId));
+  },
 };
 
 export const supabaseAnimalGroupGateway = supabaseAnimalGroupRepository;

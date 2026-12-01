@@ -9,6 +9,8 @@ export function useAppLayoutViewModel() {
   const [hasNotifications, setHasNotifications] = useState(true);
   const [livestockExpandedOverride, setLivestockExpandedOverride] =
     useState<boolean | null>(null);
+  const [healthExpandedOverride, setHealthExpandedOverride] =
+    useState<boolean | null>(null);
   const { farmId } = useParams<"farmId">();
   const location = useLocation();
   const navigate = useNavigate();
@@ -36,17 +38,19 @@ export function useAppLayoutViewModel() {
         location.pathname.startsWith(`${itemPath}/`)
       );
     }) ?? FARM_NAV_ITEMS[0];
-  const activeNavChild = activeNavItem.children?.find((child) => {
-    const childPath = `/farms/${farmId}/${child.path}`;
-    return (
-      location.pathname === childPath ||
-      location.pathname.startsWith(`${childPath}/`)
+  const activeNavChild =
+    activeNavItem.children?.find(
+      (child) => location.pathname === `/farms/${farmId}/${child.path}`,
+    ) ??
+    activeNavItem.children?.find((child) =>
+      location.pathname.startsWith(`/farms/${farmId}/${child.path}/`),
     );
-  });
   const livestockExpanded =
     livestockExpandedOverride ?? activeNavItem.id === "livestock";
+  const healthExpanded =
+    healthExpandedOverride ?? activeNavItem.id === "health";
   const breadcrumb = activeNavChild
-    ? `Livestock Management / ${activeNavChild.label}`
+    ? `${activeNavItem.label} / ${activeNavChild.label}`
     : activeNavItem.id === "dashboard"
       ? "Livestock Management / Home"
       : `Livestock Management / ${activeNavItem.label}`;
@@ -65,6 +69,7 @@ export function useAppLayoutViewModel() {
         throw new Error("AppLayout requires a farmId route parameter.");
       }
       setLivestockExpandedOverride(null);
+      setHealthExpandedOverride(null);
       navigate(`/farms/${farmId}/${item.path}`);
     },
     [farmId, navigate],
@@ -76,6 +81,7 @@ export function useAppLayoutViewModel() {
         throw new Error("AppLayout requires a farmId route parameter.");
       }
       setLivestockExpandedOverride(path.startsWith("livestock"));
+      setHealthExpandedOverride(path.startsWith("health-records"));
       navigate(`/farms/${farmId}/${path}`);
     },
     [farmId, navigate],
@@ -84,8 +90,14 @@ export function useAppLayoutViewModel() {
   const toggleNavItem = useCallback(
     (id: NavItemId) => {
       if (id === "livestock") {
+        setHealthExpandedOverride(false);
         setLivestockExpandedOverride(
           (expanded) => !(expanded ?? activeNavItem.id === "livestock"),
+        );
+      } else if (id === "health") {
+        setLivestockExpandedOverride(false);
+        setHealthExpandedOverride(
+          (expanded) => !(expanded ?? activeNavItem.id === "health"),
         );
       }
     },
@@ -112,7 +124,11 @@ export function useAppLayoutViewModel() {
     sidebarCollapsed,
     activeNavId: activeNavItem.id,
     activeNavChildId: activeNavChild?.id ?? null,
-    expandedNavId: livestockExpanded ? "livestock" : null,
+    expandedNavId: livestockExpanded
+      ? "livestock"
+      : healthExpanded
+        ? "health"
+        : null,
     searchQuery,
     hasNotifications,
     currentUser,

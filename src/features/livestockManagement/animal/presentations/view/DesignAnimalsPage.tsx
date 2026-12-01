@@ -24,6 +24,7 @@ import {
   speciesNameForId,
   type SpeciesRecord,
 } from "../../model/entities/Species";
+import { tokens } from "../../../../../shared/theme/tokens";
 
 interface AnimalType {
   key: string;
@@ -184,7 +185,12 @@ export function DesignAnimalsPage({
             <Card
               key={type.key}
               variant="outlined"
-              sx={{ borderRadius: 3, minHeight: 320, display: "flex" }}
+              sx={{
+                borderRadius: 3,
+                minHeight: 320,
+                display: "flex",
+                bgcolor: "background.paper",
+              }}
             >
               <CardActionArea
                 onClick={() => onSelectSpecies(type.key, type.name)}
@@ -214,7 +220,7 @@ export function DesignAnimalsPage({
                       height: 170,
                       display: "grid",
                       placeItems: "center",
-                      bgcolor: "secondary.light",
+                      bgcolor: tokens.colors.background.subtle,
                       color: "primary.main",
                     }}
                   >
