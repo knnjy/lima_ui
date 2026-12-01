@@ -1,6 +1,9 @@
 import { apiClient } from "../../../../app/providers/clients/api_client";
 import { InvitationEndpoints } from "../../../../app/providers/endpoints/InvitationEndpoints";
-import type { FarmInvitationListResponse } from "../entities/InvitationItem";
+import type {
+  FarmInvitationDetailsResponse,
+  FarmInvitationListResponse,
+} from "../entities/InvitationItem";
 import type { InvitationRepository } from "./InvitationRepository";
 
 export const InvitationRepositoryImp: InvitationRepository = {
@@ -10,4 +13,14 @@ export const InvitationRepositoryImp: InvitationRepository = {
     );
     return data;
   },
+  async getInvitation(invitationId: string) {
+    return apiClient.get<FarmInvitationDetailsResponse>(
+      InvitationEndpoints.get(invitationId),
+    );
+  },
+  async acceptInvitation(invitationToken: string) {
+    await apiClient.post<void>(InvitationEndpoints.accept, {
+      invitation_token: invitationToken,
+    });
+  }
 };

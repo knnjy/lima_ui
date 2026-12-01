@@ -23,6 +23,10 @@ export function useYourFarmsViewModel(deps: YourFarmsDeps) {
   const [invitationsOpen, setInvitationsOpen] = useState(true);
   const [busyIds, setBusyIds] = useState<string[]>([]);
   const [actionError, setActionError] = useState<string | null>(null);
+  const [selectedInvitation, setSelectedInvitation] = useState<InvitationItem | null>(null);
+  const [invitationToken, setInvitationToken] = useState<string | null>(null);
+  const [isInvitationDetailsLoading, setIsInvitationDetailsLoading] = useState(false);
+  const [invitationDetailsError, setInvitationDetailsError] = useState<string | null>(null);
   const [farmFormOpen, setFarmFormOpen] = useState(false);
 
   const load = useCallback(async () => {
@@ -48,18 +52,61 @@ export function useYourFarmsViewModel(deps: YourFarmsDeps) {
     void load();
   }, [load]);
 
+  useEffect(() => {
+    if (!selectedInvitation) {
+      return;
+    }
+
+    let cancelled = false;
+    setInvitationToken(null);
+    setInvitationDetailsError(null);
+    setIsInvitationDetailsLoading(true);
+
+    void invitationRepository
+      .getInvitation(selectedInvitation.id)
+      .then(({ invitation_token: token }) => {
+        if (!cancelled) {
+          setInvitationToken(token);
+        }
+      })
+      .catch(() => {
+        if (!cancelled) {
+          setInvitationDetailsError(
+            "We couldn't load this invitation. Check your connection and try again.",
+          );
+        }
+      })
+      .finally(() => {
+        if (!cancelled) {
+          setIsInvitationDetailsLoading(false);
+        }
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [invitationRepository, selectedInvitation]);
+
   const respond = useCallback(
-    async (invitationId: string, answer: "accept" | "decline") => {
+    async (
+      invitationId: string,
+      answer: "accept" | "decline",
+      token?: string,
+    ) => {
       setActionError(null);
       setBusyIds((ids) => [...ids, invitationId]);
       try {
         if (answer === "accept") {
-          await repository.acceptInvitation(invitationId);
+          if (!token) {
+            throw new Error("An invitation token is required to accept.");
+          }
+          await invitationRepository.acceptInvitation(token);
           setFarms(await repository.getMyFarms()); // the new farm shows up in the list
         } else {
           await repository.declineInvitation(invitationId);
         }
         setInvitations((list) => list.filter((i) => i.id !== invitationId));
+        setSelectedInvitation(null);
       } catch {
         setActionError(
           "We couldn't update this invitation. Check your connection and try again.",
@@ -68,7 +115,7 @@ export function useYourFarmsViewModel(deps: YourFarmsDeps) {
         setBusyIds((ids) => ids.filter((id) => id !== invitationId));
       }
     },
-    [repository],
+    [invitationRepository, repository],
   );
 
   return {
@@ -80,7 +127,13 @@ export function useYourFarmsViewModel(deps: YourFarmsDeps) {
     isEmpty: farms.length === 0,
     invitationsOpen,
     actionError,
-    isInvitationBusy: (id: string) => busyIds.includes(id),
+    selectedInvitation,
+    isInvitationDetailsLoading,
+    invitationDetailsError,
+    invitationActionBusy: selectedInvitation
+      ? busyIds.includes(selectedInvitation.id)
+      : false,
+    canAcceptInvitation: invitationToken !== null,
     farmFormOpen,
 
     // actions the View can call
@@ -88,8 +141,31 @@ export function useYourFarmsViewModel(deps: YourFarmsDeps) {
     showFarmForm: () => setFarmFormOpen(true),
     hideFarmForm: () => setFarmFormOpen(false),
     toggleInvitations: () => setInvitationsOpen((open) => !open),
-    acceptInvitation: (id: string) => respond(id, "accept"),
-    declineInvitation: (id: string) => respond(id, "decline"),
+    selectInvitation: (invitation: InvitationItem) => {
+      setActionError(null);
+      setInvitationToken(null);
+      setInvitationDetailsError(null);
+      setIsInvitationDetailsLoading(true);
+      setSelectedInvitation(invitation);
+    },
+    closeInvitation: () => {
+      if (!busyIds.length) {
+        setInvitationToken(null);
+        setInvitationDetailsError(null);
+        setIsInvitationDetailsLoading(false);
+        setSelectedInvitation(null);
+      }
+    },
+    acceptInvitation: () => {
+      if (selectedInvitation && invitationToken) {
+        void respond(selectedInvitation.id, "accept", invitationToken);
+      }
+    },
+    declineInvitation: () => {
+      if (selectedInvitation) {
+        void respond(selectedInvitation.id, "decline");
+      }
+    },
     openFarm: (farmId: string) => navigate(`/farms/${farmId}/dashboard`),
     openFarmSettings: (farmId: string) => navigate(`/farms/${farmId}/settings`),
     createFarm: () => navigate("/farms/new"),

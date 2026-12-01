@@ -26,6 +26,10 @@ export interface FarmInvitationListResponse {
   invitations: FarmInvitationResponse[];
 }
 
+export interface FarmInvitationDetailsResponse {
+  invitation_token: string;
+}
+
 export interface InvitationItem {
   id: string;
   farmName: string;
