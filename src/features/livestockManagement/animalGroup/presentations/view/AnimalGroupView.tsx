@@ -64,7 +64,7 @@ export function AnimalGroupView() {
       setSaving(false);
     }
   };
-  useEffect(() => { void load(); }, [load]);
+  useEffect(() => { void load(page); }, [load, page]);
   useEffect(() => {
     if (!addOpen) return;
     let active = true;

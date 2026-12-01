@@ -20,6 +20,7 @@ import chickenImage from "../assets/chickens.png";
 import pigImage from "../assets/pigs.png";
 import type { AnimalRecord } from "../../model/entities/Animal";
 import {
+  speciesIdForName,
   speciesNameForId,
   type SpeciesRecord,
 } from "../../model/entities/Species";
@@ -51,7 +52,9 @@ function readText(value: unknown): string | null {
 
 function getSpecies(animal: AnimalRecord, speciesList: SpeciesRecord[]) {
   const species = isRecord(animal.species) ? animal.species : null;
-  const id = readText(animal.species_id);
+  const id =
+    readText(animal.species_id) ??
+    speciesIdForName(speciesList, animal.species_name);
   const embeddedName =
     readText(animal.species_name) ??
     readText(species?.species_name) ??

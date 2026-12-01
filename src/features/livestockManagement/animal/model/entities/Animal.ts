@@ -32,7 +32,21 @@ export interface UpdateAnimalPayload {
 
 // The collection does not include saved response examples, so keep returned
 // records open while documenting the fields sent by the create request.
-export type AnimalRecord = Record<string, unknown>;
+export interface AnimalRecord extends Record<string, unknown> {
+  animal_id?: string;
+  species_id?: number | string | null;
+  species_name?: string | null;
+  breed_id?: number | string | null;
+  animal_group_id?: string | null;
+  identifier_number?: string | null;
+  name?: string | null;
+  sex?: string | null;
+  birth_date?: string | null;
+  current_status?: string | null;
+  remarks?: string | null;
+  created_at?: string | null;
+  updated_at?: string | null;
+}
 
 export interface AnimalListApiResponse {
   data: AnimalRecord[];

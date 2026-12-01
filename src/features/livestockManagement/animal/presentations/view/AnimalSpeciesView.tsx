@@ -161,7 +161,11 @@ export function AnimalSpeciesView() {
   const load = useCallback(async () => {
     setStatus("loading");
     try {
-      const response: unknown = await supabaseAnimalRepository.getMyAnimals();
+      const response: unknown = await supabaseAnimalRepository.getMyAnimals(
+        farmId,
+        1,
+        10,
+      );
       setAnimals(readAnimalList(response));
       try {
         setSpeciesList(await supabaseSpeciesRepository.getSpecies());
@@ -173,7 +177,7 @@ export function AnimalSpeciesView() {
     } catch {
       setStatus("error");
     }
-  }, []);
+  }, [farmId]);
 
   useEffect(() => {
     void load();

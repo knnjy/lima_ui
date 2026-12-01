@@ -48,3 +48,25 @@ export function speciesNameForId(
   if (displayNames[id]) return displayNames[id];
   return species.find((item) => item.species_id === id)?.species_name ?? null;
 }
+
+export function speciesIdForName(
+  species: SpeciesRecord[],
+  speciesName: unknown,
+): string | null {
+  if (typeof speciesName !== "string") return null;
+  const name = speciesName.trim();
+  if (!name) return null;
+
+  const knownIds: Record<string, number> = {
+    swine: 1,
+    chicken: 2,
+    cattle: 3,
+  };
+  const knownId = knownIds[name.toLowerCase()];
+  if (knownId) return String(knownId);
+
+  const match = species.find(
+    (item) => item.species_name.toLowerCase() === name.toLowerCase(),
+  );
+  return match ? String(match.species_id) : null;
+}

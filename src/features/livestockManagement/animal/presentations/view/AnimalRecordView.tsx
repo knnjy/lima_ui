@@ -31,6 +31,7 @@ import {
   type UpdateAnimalPayload,
 } from "../../model/entities/Animal";
 import {
+  speciesIdForName,
   speciesNameForId,
   type SpeciesRecord,
 } from "../../model/entities/Species";
@@ -82,9 +83,15 @@ function getAnimalId(animal: AnimalRecord): string | null {
   return readText(animal.animal_id) ?? readText(animal.id);
 }
 
-function toEditForm(animal: AnimalRecord): AnimalEditForm {
+function toEditForm(
+  animal: AnimalRecord,
+  speciesList: SpeciesRecord[],
+): AnimalEditForm {
   return {
-    species_id: readText(animal.species_id) ?? "",
+    species_id:
+      readText(animal.species_id) ??
+      speciesIdForName(speciesList, animal.species_name) ??
+      "",
     breed_id: readText(animal.breed_id) ?? "",
     animal_group_id: readText(animal.animal_group_id) ?? "",
     identifier_number: readText(animal.identifier_number) ?? "",
@@ -164,7 +171,11 @@ export function AnimalRecordView() {
     setStatus("loading");
     setLoadError(null);
     try {
-      const response: unknown = await supabaseAnimalRepository.getMyAnimals();
+      const response: unknown = await supabaseAnimalRepository.getMyAnimals(
+        farmId,
+        1,
+        10,
+      );
       const found = readAnimalList(response).find(
         (record) => getAnimalId(record) === animalId,
       );
@@ -189,7 +200,7 @@ export function AnimalRecordView() {
       );
       setStatus("error");
     }
-  }, [animalId]);
+  }, [animalId, farmId]);
 
   useEffect(() => {
     void load();
@@ -232,7 +243,7 @@ export function AnimalRecordView() {
 
   const openEdit = () => {
     if (!animal) return;
-    setEditForm(toEditForm(animal));
+    setEditForm(toEditForm(animal, species));
     setEditError(null);
     setEditOpen(true);
   };

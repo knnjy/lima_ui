@@ -7,7 +7,7 @@ export class AnimalEndpoints {
     })}`;
   static readonly create = '/me/animals';
 
-  static getById = (animalId: string) => `/me/animals/${animalId}`;
+  static getById = (animalId: string) => `/me/animals/id/${animalId}`;
   static update = (animalId: string) => `/me/animals/${animalId}`;
   static delete = (animalId: string) => `/me/animals/${animalId}`;
 
