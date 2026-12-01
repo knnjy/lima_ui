@@ -16,6 +16,7 @@ import { AnimalGroupDetailView } from '../../features/livestockManagement/animal
 import { LivestockManagementView } from '../../features/livestockManagement/presentations/views/LivestockManagementView';
 import { HealthObservationsView } from '../../features/health/presentations/view/HealthObservationsView';
 import { TreatmentsVaccinationsView } from '../../features/health/presentations/view/TreatmentsVaccinationsView';
+import ProfilePage from '../../features/profile/presentation/ProfilePage';
 
 export default function AppRouter() {
   return (
@@ -54,7 +55,7 @@ export default function AppRouter() {
         <Route path="announcements" element={<DashboardView/>} />
         <Route path="settings" element={<DashboardView/>} />
       </Route>
-      <Route path="/profile" element={<PlaceholderPage title="Profile" />} />
+      <Route path="/profile" element={<ProfilePage />} />
 
       {/* Fallback */}
       <Route path="*" element={<PlaceholderPage title="Page not found" description="The page you requested does not exist." />} />

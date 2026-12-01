@@ -14,11 +14,18 @@ import FarmCreateView from "./FormView";
 interface Props {
   deps: YourFarmsDeps;
   userName: string; // from your existing auth state
+  profileError?: string | null;
   onLogout: () => void; // from your existing auth state
   helpHref?: string;
 }
 
-export function YourFarmsPage({ deps, userName, onLogout, helpHref }: Props) {
+export function YourFarmsPage({
+  deps,
+  userName,
+  profileError,
+  onLogout,
+  helpHref,
+}: Props) {
   const vm = useYourFarmsViewModel(deps);
 
   return (
@@ -29,6 +36,8 @@ export function YourFarmsPage({ deps, userName, onLogout, helpHref }: Props) {
     >
       <Stack spacing={3}>
         <FarmsHeader userName={userName} onCreateFarm={vm.showFarmForm} />
+
+        {profileError && <Alert severity="warning">{profileError}</Alert>}
 
         {vm.status === "loading" && (
           <Stack direction="row" spacing={2} alignItems="center" role="status">

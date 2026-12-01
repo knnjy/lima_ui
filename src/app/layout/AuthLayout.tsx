@@ -8,6 +8,7 @@ interface AuthLayoutProps {
   children: ReactNode;
   title: string;
   subtitle?: string;
+  mode?: 'sign-in' | 'sign-up';
 }
 
 /**
@@ -18,7 +19,10 @@ export default function AuthLayout({
   children,
   title,
   subtitle,
+  mode = 'sign-up',
 }: AuthLayoutProps) {
+  const isSignIn = mode === 'sign-in';
+
   return (
     <Box
       sx={{
@@ -57,19 +61,6 @@ export default function AuthLayout({
           LiMa
         </MuiLink>
 
-        <MuiLink
-          component={RouterLink}
-          to="/"
-          sx={{
-            fontWeight: 500,
-            fontSize: tokens.typography.body,
-            color: tokens.colors.text.secondary,
-            textDecoration: 'none',
-            '&:hover': { opacity: 0.8 },
-          }}
-        >
-          ← Back to home
-        </MuiLink>
       </Box>
 
       {/* MAIN CONTENT */}
@@ -111,7 +102,7 @@ export default function AuthLayout({
                 mb: 2,
               }}
             >
-              GROW WITH LIMA
+              {isSignIn ? 'WELCOME BACK' : 'GROW WITH LIMA'}
             </Typography>
 
             <Typography
@@ -129,9 +120,19 @@ export default function AuthLayout({
                 mb: 2,
               }}
             >
-              A better harvest
-              <br />
-              starts with you.
+              {isSignIn ? (
+                <>
+                  Your farm is
+                  <br />
+                  right where you left it.
+                </>
+              ) : (
+                <>
+                  A better harvest
+                  <br />
+                  starts with you.
+                </>
+              )}
             </Typography>
 
             <Typography
@@ -142,8 +143,9 @@ export default function AuthLayout({
                 maxWidth: 440,
               }}
             >
-              Join LiMa and make your farm thrive through simple,
-              everyday tools.
+              {isSignIn
+                ? 'Sign in to pick up where you left off and keep your farm running smoothly.'
+                : 'Join LiMa and make your farm thrive through simple, everyday tools.'}
             </Typography>
           </Box>
 
@@ -196,7 +198,9 @@ export default function AuthLayout({
                 mb: 0.5,
               }}
             >
-              Built for your farm. Made for your future.
+              {isSignIn
+                ? 'Your farm, ready when you are.'
+                : 'Built for your farm. Made for your future.'}
             </Typography>
 
             <Typography
@@ -205,7 +209,9 @@ export default function AuthLayout({
                 color: tokens.colors.text.secondary,
               }}
             >
-              For Filipino farm owners and workers.
+              {isSignIn
+                ? 'Access your livestock records and farm tools.'
+                : 'For Filipino farm owners and workers.'}
             </Typography>
           </Box>
         </Box>
