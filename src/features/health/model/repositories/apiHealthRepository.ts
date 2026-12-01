@@ -5,6 +5,10 @@ import type {
   HealthRepository,
   UpdateVaccinationScheduleStatusPayload,
 } from "./HealthRepository";
+import type {
+  HealthObservationDetailApiResponse,
+  HealthObservationListApiResponse,
+} from "../entities/HealthObservation";
 
 export const apiHealthRepository: HealthRepository = {
   listVaccines: () => apiClient.get(HealthEndpoints.listVaccines),
@@ -15,8 +19,14 @@ export const apiHealthRepository: HealthRepository = {
   listMedicines: (search, page, pageSize) =>
     apiClient.get(HealthEndpoints.listMedicines(search, page, pageSize)),
   getMedicineById: (id) => apiClient.get(HealthEndpoints.getMedicineById(id)),
-  listObservations: (farmId, speciesId) =>
-    apiClient.get(HealthEndpoints.listObservations(farmId, speciesId)),
+  listObservations: (farmId, page, pageSize) =>
+    apiClient.get<HealthObservationListApiResponse>(
+      HealthEndpoints.listObservations(farmId, page, pageSize),
+    ),
+  getObservationById: (farmId, observationId) =>
+    apiClient.get<HealthObservationDetailApiResponse>(
+      HealthEndpoints.getObservationById(farmId, observationId),
+    ),
   listVaccinationSchedules: (farmId) =>
     apiClient.get(HealthEndpoints.listVaccinationSchedules(farmId)),
   createVaccinationSchedule: (farmId, payload: CreateVaccinationSchedulePayload) =>

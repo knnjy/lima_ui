@@ -18,8 +18,13 @@ export class HealthEndpoints {
     })}`;
   static getMedicineById = (id: string) => `/me/health/medicines/${id}`;
 
-  static listObservations = (farmId: string, speciesId: string | number) =>
-    `/me/health/observations/farms/${encodeURIComponent(farmId)}/species/${encodeURIComponent(String(speciesId))}`;
+  static listObservations = (farmId: string, page = 1, pageSize = 10) =>
+    `/me/health/observations/farms/${encodeURIComponent(farmId)}?${new URLSearchParams({
+      page: String(page),
+      page_size: String(pageSize),
+    })}`;
+  static getObservationById = (farmId: string, observationId: string) =>
+    `/me/health/observations/farms/${encodeURIComponent(farmId)}/${encodeURIComponent(observationId)}`;
 
   static listVaccinationSchedules = (farmId: string) =>
     `/me/health/vaccination-schedules/farms/${encodeURIComponent(farmId)}`;
