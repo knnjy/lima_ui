@@ -52,6 +52,25 @@ export interface AnimalListApiResponse {
   data: AnimalRecord[];
   meta: PageMetaApi;
 }
+
+export interface AnimalLifecycleEvent extends Record<string, unknown> {
+  lifecycle_event_id?: string;
+  event_type?: string;
+  event_date?: string;
+  created_at?: string;
+  animal_id?: string;
+  animal_identifier?: string | null;
+  animal_name?: string | null;
+  recorded_by_membership_id?: string;
+  remarks?: string | null;
+}
+
+export interface AnimalDetailApiResponse {
+  farm_name?: string;
+  data: AnimalRecord;
+  history: AnimalLifecycleEvent[];
+}
+
 export type AnimalApiResponse = AnimalRecord;
 
 function isAnimalRecord(value: unknown): value is AnimalRecord {

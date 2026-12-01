@@ -1,7 +1,12 @@
 export class AnimalEndpoints {
   // Animals
-  static getList = (farmId: string, page: number, pageSize: number) =>
-    `/me/animals/${farmId}?${new URLSearchParams({
+  static getList = (
+    farmId: string,
+    speciesId: string | number,
+    page: number,
+    pageSize: number,
+  ) =>
+    `/me/animals/${farmId}/species/${speciesId}?${new URLSearchParams({
       page: String(page),
       page_size: String(pageSize),
     })}`;

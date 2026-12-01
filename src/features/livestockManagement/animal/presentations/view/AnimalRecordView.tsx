@@ -26,12 +26,11 @@ import {
 } from "react";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import {
-  readAnimalList,
+  type AnimalLifecycleEvent,
   type AnimalRecord,
   type UpdateAnimalPayload,
 } from "../../model/entities/Animal";
 import {
-  speciesIdForName,
   speciesNameForId,
   type SpeciesRecord,
 } from "../../model/entities/Species";
@@ -85,13 +84,10 @@ function getAnimalId(animal: AnimalRecord): string | null {
 
 function toEditForm(
   animal: AnimalRecord,
-  speciesList: SpeciesRecord[],
+  speciesId: string,
 ): AnimalEditForm {
   return {
-    species_id:
-      readText(animal.species_id) ??
-      speciesIdForName(speciesList, animal.species_name) ??
-      "",
+    species_id: readText(animal.species_id) ?? speciesId,
     breed_id: readText(animal.breed_id) ?? "",
     animal_group_id: readText(animal.animal_group_id) ?? "",
     identifier_number: readText(animal.identifier_number) ?? "",
@@ -150,6 +146,7 @@ export function AnimalRecordView() {
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
   const [animal, setAnimal] = useState<AnimalRecord | null>(null);
+  const [history, setHistory] = useState<AnimalLifecycleEvent[]>([]);
   const [species, setSpecies] = useState<SpeciesRecord[]>([]);
   const [status, setStatus] = useState<LoadStatus>("loading");
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -171,21 +168,16 @@ export function AnimalRecordView() {
     setStatus("loading");
     setLoadError(null);
     try {
-      const response: unknown = await supabaseAnimalRepository.getMyAnimals(
-        farmId,
-        1,
-        10,
-      );
-      const found = readAnimalList(response).find(
-        (record) => getAnimalId(record) === animalId,
-      );
-      if (!found) {
+      const response = await supabaseAnimalRepository.getAnimalById(animalId);
+      if (!response.data || getAnimalId(response.data) !== animalId) {
         setAnimal(null);
+        setHistory([]);
         setStatus("notFound");
         return;
       }
 
-      setAnimal(found);
+      setAnimal(response.data);
+      setHistory(response.history);
       try {
         setSpecies(await supabaseSpeciesRepository.getSpecies());
       } catch {
@@ -200,7 +192,7 @@ export function AnimalRecordView() {
       );
       setStatus("error");
     }
-  }, [animalId, farmId]);
+  }, [animalId, farmId, speciesId]);
 
   useEffect(() => {
     void load();
@@ -243,7 +235,7 @@ export function AnimalRecordView() {
 
   const openEdit = () => {
     if (!animal) return;
-    setEditForm(toEditForm(animal, species));
+    setEditForm(toEditForm(animal, speciesId));
     setEditError(null);
     setEditOpen(true);
   };
@@ -480,9 +472,43 @@ export function AnimalRecordView() {
             <Typography variant="h6" component="h2" fontWeight={700}>
               {animalName} · Lifecycle history
             </Typography>
-            <Typography color="text.secondary" sx={{ mt: 1.5 }}>
-              Lifecycle events are not available for this animal yet.
-            </Typography>
+            {history.length === 0 ? (
+              <Typography color="text.secondary" sx={{ mt: 1.5 }}>
+                Lifecycle events are not available for this animal yet.
+              </Typography>
+            ) : (
+              <Stack spacing={1.5} sx={{ mt: 1.5 }}>
+                {history.map((event, index) => (
+                  <Box
+                    key={event.lifecycle_event_id ?? `${event.event_type}-${index}`}
+                    sx={{
+                      p: 1.5,
+                      border: 1,
+                      borderColor: "divider",
+                      borderRadius: 2,
+                    }}
+                  >
+                    <Stack
+                      direction={{ xs: "column", sm: "row" }}
+                      justifyContent="space-between"
+                      spacing={0.5}
+                    >
+                      <Typography fontWeight={700}>
+                        {event.event_type ?? "Lifecycle event"}
+                      </Typography>
+                      <Typography variant="body2" color="text.secondary">
+                        {formatDate(readText(event.event_date)) ?? "Date unavailable"}
+                      </Typography>
+                    </Stack>
+                    {readText(event.remarks) && (
+                      <Typography variant="body2" sx={{ mt: 0.75 }}>
+                        {readText(event.remarks)}
+                      </Typography>
+                    )}
+                  </Box>
+                ))}
+              </Stack>
+            )}
           </Paper>
 
           <Paper variant="outlined" sx={{ p: 2.5, borderRadius: 3 }}>

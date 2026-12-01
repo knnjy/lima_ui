@@ -2,7 +2,7 @@ import { Alert, Button, CircularProgress, Stack, Typography } from "@mui/materia
 import { useCallback, useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { supabaseAnimalRepository } from "../../model/repositories/supabaseAnimalRepository";
-import { readAnimalList, type AnimalRecord } from "../../model/entities/Animal";
+import type { AnimalRecord } from "../../model/entities/Animal";
 import { EmptyAnimalState } from "../components/EmptyAnimalState";
 import { CreateAnimalDialog } from "../components/CreateAnimalDialog";
 import { DesignAnimalsPage } from "./DesignAnimalsPage";
@@ -19,17 +19,18 @@ export function AnimalView() {
   const load = useCallback(async () => {
     setStatus("loading");
     try {
-      const result: unknown = await supabaseAnimalRepository.getMyAnimals(
-        farmId,
-        1,
-        10,
+      const speciesList = await supabaseSpeciesRepository.getSpecies();
+      const animalsBySpecies = await Promise.all(
+        speciesList.map((item) =>
+          supabaseAnimalRepository.getAllMyAnimals(
+            farmId,
+            item.species_id,
+            10,
+          ),
+        ),
       );
-      setAnimals(readAnimalList(result));
-      try {
-        setSpecies(await supabaseSpeciesRepository.getSpecies());
-      } catch {
-        setSpecies([]);
-      }
+      setAnimals(animalsBySpecies.flat());
+      setSpecies(speciesList);
       setStatus("ready");
     } catch {
       setStatus("error");

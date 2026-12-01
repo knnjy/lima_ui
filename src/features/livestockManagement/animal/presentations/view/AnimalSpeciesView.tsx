@@ -38,7 +38,6 @@ import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { FarmOverviewBanner } from "../../../presentations/components/FarmOverviewBanner";
 import { CreateAnimalDialog } from "../components/CreateAnimalDialog";
 import {
-  readAnimalList,
   type AnimalRecord,
   type UpdateAnimalPayload,
 } from "../../model/entities/Animal";
@@ -161,23 +160,22 @@ export function AnimalSpeciesView() {
   const load = useCallback(async () => {
     setStatus("loading");
     try {
-      const response: unknown = await supabaseAnimalRepository.getMyAnimals(
-        farmId,
-        1,
-        10,
-      );
-      setAnimals(readAnimalList(response));
-      try {
-        setSpeciesList(await supabaseSpeciesRepository.getSpecies());
-      } catch {
-        setSpeciesList([]);
-      }
+      const [response, species] = await Promise.all([
+        supabaseAnimalRepository.getAllMyAnimals(
+          farmId,
+          speciesId,
+          10,
+        ),
+        supabaseSpeciesRepository.getSpecies(),
+      ]);
+      setAnimals(response);
+      setSpeciesList(species);
       setPage(0);
       setStatus("ready");
     } catch {
       setStatus("error");
     }
-  }, [farmId]);
+  }, [farmId, speciesId]);
 
   useEffect(() => {
     void load();
@@ -192,10 +190,7 @@ export function AnimalSpeciesView() {
     speciesNameForId(speciesList, speciesId) ??
     searchParams.get("name") ??
     `Species ${speciesId}`;
-  const speciesAnimals = useMemo(
-    () => animals.filter((animal) => getSpeciesKey(animal) === speciesId),
-    [animals, speciesId],
-  );
+  const speciesAnimals = animals;
   const filteredAnimals = useMemo(() => {
     const query = search.trim().toLowerCase();
     return speciesAnimals.filter((animal) => {
@@ -233,7 +228,10 @@ export function AnimalSpeciesView() {
 
   const openEdit = (animal: AnimalRecord) => {
     setSelectedAnimal(animal);
-    setEditForm(toEditForm(animal));
+    setEditForm({
+      ...toEditForm(animal),
+      species_id: readText(animal.species_id) ?? speciesId,
+    });
     setMutationError(null);
     setDialogMode("edit");
   };
