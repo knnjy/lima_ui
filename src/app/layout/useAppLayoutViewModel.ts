@@ -36,13 +36,18 @@ export function useAppLayoutViewModel() {
         location.pathname.startsWith(`${itemPath}/`)
       );
     }) ?? FARM_NAV_ITEMS[0];
-  const activeNavChild = activeNavItem.children?.find(
-    (child) => location.pathname === `/farms/${farmId}/${child.path}`,
-  );
+  const activeNavChild = activeNavItem.children?.find((child) => {
+    const childPath = `/farms/${farmId}/${child.path}`;
+    return (
+      location.pathname === childPath ||
+      location.pathname.startsWith(`${childPath}/`)
+    );
+  });
   const livestockExpanded =
     livestockExpandedOverride ?? activeNavItem.id === "livestock";
-  const breadcrumb =
-    activeNavItem.id === "dashboard"
+  const breadcrumb = activeNavChild
+    ? `Livestock Management / ${activeNavChild.label}`
+    : activeNavItem.id === "dashboard"
       ? "Livestock Management / Home"
       : `Livestock Management / ${activeNavItem.label}`;
 

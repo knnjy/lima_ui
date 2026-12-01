@@ -4,6 +4,7 @@ import type {
   AnimalApiResponse,
   AnimalListApiResponse,
   CreateAnimalPayload,
+  UpdateAnimalPayload,
 } from "../entities/Animal";
 import type { AnimalRepository } from "./AnimalRepository";
 
@@ -16,6 +17,17 @@ export const supabaseAnimalRepository: AnimalRepository = {
 
   createAnimal(payload: CreateAnimalPayload) {
     return apiClient.post<AnimalApiResponse>(AnimalEndpoints.create, payload);
+  },
+
+  updateAnimal(animalId: string, payload: UpdateAnimalPayload) {
+    return apiClient.patch<AnimalApiResponse>(
+      AnimalEndpoints.update(animalId),
+      payload,
+    );
+  },
+
+  deleteAnimal(animalId: string) {
+    return apiClient.delete<void>(AnimalEndpoints.delete(animalId));
   },
 };
 

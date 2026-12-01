@@ -9,6 +9,8 @@ import { YourFarmsRoute } from '../../features/farm/presentation/view/YourFarmsR
 import { DashboardView } from '../../features/dashboard/presentation/views/DashboardView';
 import { AppLayout } from '../layout/AppLayout';
 import { AnimalView } from '../../features/livestockManagement/animal/presentations/view/AnimalView';
+import { AnimalSpeciesView } from '../../features/livestockManagement/animal/presentations/view/AnimalSpeciesView';
+import { AnimalRecordView } from '../../features/livestockManagement/animal/presentations/view/AnimalRecordView';
 import { AnimalGroupView } from '../../features/livestockManagement/animalGroup/presentations/view/AnimalGroupView';
 import { LivestockManagementView } from '../../features/livestockManagement/presentations/views/LivestockManagementView';
 
@@ -34,6 +36,8 @@ export default function AppRouter() {
         <Route path="dashboard" element={<DashboardView />} />
         <Route path="livestock" element={<LivestockManagementView />}>
           <Route index element={<AnimalView />} />
+          <Route path="animals/:speciesId/:animalId" element={<AnimalRecordView />} />
+          <Route path="animals/:speciesId" element={<AnimalSpeciesView />} />
           <Route path="animal-groups" element={<AnimalGroupView />} />
         </Route>
         <Route path="health-records" element={<DashboardView />} />
