@@ -25,6 +25,7 @@ import {
   type FormEvent,
 } from "react";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
+import { tokens } from "../../../../../shared/theme/tokens";
 import {
   type AnimalLifecycleEvent,
   type AnimalRecord,
@@ -323,7 +324,15 @@ export function AnimalRecordView() {
         </Alert>
       )}
       {status === "notFound" && (
-        <Alert severity="warning">
+        <Alert
+          severity="warning"
+          sx={{
+            bgcolor: "#FFF8EC",
+            border: "1px solid #F0DFC2",
+            color: "#8D4B08",
+            "& .MuiAlert-icon": { color: tokens.colors.accent.orange },
+          }}
+        >
           This animal record could not be found.
         </Alert>
       )}
@@ -352,7 +361,7 @@ export function AnimalRecordView() {
                 placeItems: "center",
                 flex: "0 0 auto",
                 borderRadius: 3,
-                bgcolor: "secondary.light",
+                bgcolor: tokens.colors.background.subtle,
                 color: "primary.main",
               }}
             >
@@ -411,8 +420,12 @@ export function AnimalRecordView() {
                 <Chip
                   size="small"
                   label={currentStatus}
-                  color="success"
-                  variant="outlined"
+                  sx={{
+                    bgcolor: tokens.colors.background.subtle,
+                    color: tokens.colors.accent.green,
+                    border: 0,
+                    fontWeight: 600,
+                  }}
                 />
               )}
             </Stack>
@@ -451,7 +464,7 @@ export function AnimalRecordView() {
                   mt: 1,
                   p: 1.5,
                   borderRadius: 2,
-                  bgcolor: "action.hover",
+                  bgcolor: tokens.colors.background.subtle,
                 }}
               >
                 <Typography

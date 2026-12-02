@@ -1,11 +1,5 @@
 import type { PageMetaApi } from "../../../../../shared/model/PageMetaApi";
 
-export interface AnimalEntryPayload {
-  event_type: string;
-  event_date: string;
-  remarks: string;
-}
-
 export interface CreateAnimalPayload {
   farm_id: string;
   species_id: number;
@@ -15,8 +9,8 @@ export interface CreateAnimalPayload {
   name: string;
   sex: string;
   birth_date: string;
-  remarks: string;
-  entry: AnimalEntryPayload;
+  current_status: string;
+  remarks: string | null;
 }
 
 export interface UpdateAnimalPayload {

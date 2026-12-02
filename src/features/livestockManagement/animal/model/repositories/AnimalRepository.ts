@@ -10,11 +10,14 @@ import type {
 export interface AnimalRepository {
   getMyAnimals(
     farmId: string,
-    speciesId: string | number,
     page: number,
     pageSize: number,
   ): Promise<AnimalListApiResponse>;
   getAllMyAnimals(
+    farmId: string,
+    pageSize: number,
+  ): Promise<AnimalRecord[]>;
+  getAllMyAnimalsBySpecies(
     farmId: string,
     speciesId: string | number,
     pageSize: number,

@@ -17,6 +17,7 @@ export const tokens = {
       paper: '#FFFFFF',
       features: '#D9E4C3',
       cta: '#2E663A',
+      subtle: '#EAF1E4',
     },
     text: {
       primary: '#163D29',

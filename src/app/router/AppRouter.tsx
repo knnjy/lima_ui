@@ -12,7 +12,11 @@ import { AnimalView } from '../../features/livestockManagement/animal/presentati
 import { AnimalSpeciesView } from '../../features/livestockManagement/animal/presentations/view/AnimalSpeciesView';
 import { AnimalRecordView } from '../../features/livestockManagement/animal/presentations/view/AnimalRecordView';
 import { AnimalGroupView } from '../../features/livestockManagement/animalGroup/presentations/view/AnimalGroupView';
+import { AnimalGroupDetailView } from '../../features/livestockManagement/animalGroup/presentations/view/AnimalGroupDetailView';
 import { LivestockManagementView } from '../../features/livestockManagement/presentations/views/LivestockManagementView';
+import { HealthObservationsView } from '../../features/health/presentations/healthObservations/views/HealthObservationsView';
+import { VaccinationsTreatmentsView } from '../../features/health/presentations/vaccinationsTreatments/views/VaccinationsTreatmentsView';
+import ProfilePage from '../../features/profile/presentation/ProfilePage';
 
 export default function AppRouter() {
   return (
@@ -38,9 +42,11 @@ export default function AppRouter() {
           <Route index element={<AnimalView />} />
           <Route path="animals/:speciesId/:animalId" element={<AnimalRecordView />} />
           <Route path="animals/:speciesId" element={<AnimalSpeciesView />} />
+          <Route path="animal-groups/:groupId" element={<AnimalGroupDetailView />} />
           <Route path="animal-groups" element={<AnimalGroupView />} />
         </Route>
-        <Route path="health-records" element={<DashboardView />} />
+        <Route path="health-records" element={<HealthObservationsView />} />
+        <Route path="health-records/treatments-vaccinations" element={<VaccinationsTreatmentsView />} />
         <Route path="daily-activities" element={<DashboardView/>} />
         <Route path="feed-inventory" element={<DashboardView/>} />
         <Route path="sales-expenses" element={<DashboardView/>} />
@@ -49,7 +55,7 @@ export default function AppRouter() {
         <Route path="announcements" element={<DashboardView/>} />
         <Route path="settings" element={<DashboardView/>} />
       </Route>
-      <Route path="/profile" element={<PlaceholderPage title="Profile" />} />
+      <Route path="/profile" element={<ProfilePage />} />
 
       {/* Fallback */}
       <Route path="*" element={<PlaceholderPage title="Page not found" description="The page you requested does not exist." />} />

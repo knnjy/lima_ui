@@ -35,6 +35,7 @@ import {
   type FormEvent,
 } from "react";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
+import { tokens } from "../../../../../shared/theme/tokens";
 import { FarmOverviewBanner } from "../../../presentations/components/FarmOverviewBanner";
 import { CreateAnimalDialog } from "../components/CreateAnimalDialog";
 import {
@@ -44,6 +45,7 @@ import {
 import { supabaseAnimalRepository } from "../../model/repositories/supabaseAnimalRepository";
 import { supabaseSpeciesRepository } from "../../model/repositories/supabaseSpeciesRepository";
 import { speciesNameForId, type SpeciesRecord } from "../../model/entities/Species";
+import { ApiError } from "../../../../../app/providers/clients/api_client";
 
 type LoadStatus = "loading" | "ready" | "error";
 type DialogMode = "details" | "edit" | "delete";
@@ -160,14 +162,14 @@ export function AnimalSpeciesView() {
   const load = useCallback(async () => {
     setStatus("loading");
     try {
-      const [response, species] = await Promise.all([
-        supabaseAnimalRepository.getAllMyAnimals(
-          farmId,
-          speciesId,
-          10,
-        ),
-        supabaseSpeciesRepository.getSpecies(),
-      ]);
+      const species = await supabaseSpeciesRepository.getSpecies();
+      let response: AnimalRecord[];
+      try {
+        response = await supabaseAnimalRepository.getAllMyAnimals(farmId, 10);
+      } catch (error) {
+        if (!(error instanceof ApiError) || error.status !== 405) throw error;
+        response = await supabaseAnimalRepository.getAllMyAnimalsBySpecies(farmId, speciesId, 10);
+      }
       setAnimals(response);
       setSpeciesList(species);
       setPage(0);
@@ -398,10 +400,21 @@ export function AnimalSpeciesView() {
                 aria-label={`${speciesName} animals`}
                 sx={{ minWidth: 760 }}
               >
-                <TableHead>
-                  <TableRow sx={{ bgcolor: "action.hover" }}>
+                <TableHead
+                  sx={{
+                    bgcolor: tokens.colors.background.subtle,
+                    "& .MuiTableCell-root": {
+                      color: "text.secondary",
+                      fontSize: 11,
+                      fontWeight: 700,
+                      py: 1.25,
+                      textTransform: "uppercase",
+                    },
+                  }}
+                >
+                  <TableRow>
                     <TableCell>Animal name</TableCell>
-                    <TableCell>Identifier number</TableCell>
+                    <TableCell>Species</TableCell>
                     <TableCell>Sex</TableCell>
                     <TableCell>Birth date</TableCell>
                     <TableCell align="right">Actions</TableCell>
@@ -429,15 +442,15 @@ export function AnimalSpeciesView() {
                             openDetails(animal);
                           }
                         }}
-                        sx={{ cursor: "pointer" }}
+                        sx={{
+                          cursor: "pointer",
+                          "&:hover": {
+                            bgcolor: tokens.colors.background.subtle,
+                          },
+                        }}
                       >
                         <TableCell sx={{ fontWeight: 600 }}>{name}</TableCell>
-                        <TableCell>
-                          {readAnimalField(animal, [
-                            "identifier_number",
-                            "tag",
-                          ]) ?? "—"}
-                        </TableCell>
+                        <TableCell>{speciesName}</TableCell>
                         <TableCell>{readText(animal.sex) ?? "—"}</TableCell>
                         <TableCell>
                           {readText(animal.birth_date) ?? "—"}
@@ -712,7 +725,18 @@ export function AnimalSpeciesView() {
               )}
 
               {!selectedAnimalId && dialogMode === "details" && (
-                <Alert severity="warning" sx={{ mt: 2 }}>
+                <Alert
+                  severity="warning"
+                  sx={{
+                    mt: 2,
+                    bgcolor: "#FFF8EC",
+                    border: "1px solid #F0DFC2",
+                    color: tokens.colors.accent.orange,
+                    "& .MuiAlert-icon": {
+                      color: tokens.colors.accent.orange,
+                    },
+                  }}
+                >
                   This record has no animal ID, so it cannot be edited or deleted.
                 </Alert>
               )}
@@ -778,7 +802,6 @@ export function AnimalSpeciesView() {
       <CreateAnimalDialog
         open={addOpen}
         farmId={farmId}
-        initialSpeciesId={speciesId}
         onClose={() => setAddOpen(false)}
         onCreated={load}
       />

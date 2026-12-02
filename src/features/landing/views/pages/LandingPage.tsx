@@ -2,9 +2,55 @@ import { Box, Typography, Button, Link as MuiLink } from '@mui/material';
 import { Link as RouterLink } from 'react-router-dom';
 import { tokens } from '../../../../shared/theme/tokens';
 import farmPhoto from '../../../../shared/assets/landing_hero_image.png'
+import { useTranslation } from 'react-i18next';
 
 
 export default function LandingPage() {
+  const { t } = useTranslation('landing');
+  const features = [
+    {
+      title: t('features.animalRecords.title'),
+      desc: t('features.animalRecords.description'),
+    },
+    {
+      title: t('features.feedTracking.title'),
+      desc: t('features.feedTracking.description'),
+    },
+    {
+      title: t('features.healthReminders.title'),
+      desc: t('features.healthReminders.description'),
+    },
+    {
+      title: t('features.salesExpenses.title'),
+      desc: t('features.salesExpenses.description'),
+    },
+    {
+      title: t('features.weatherWarnings.title'),
+      desc: t('features.weatherWarnings.description'),
+    },
+    {
+      title: t('features.aiSuggestions.title'),
+      desc: t('features.aiSuggestions.description'),
+    },
+  ];
+  const steps = [
+    {
+      n: 1,
+      title: t('how.createFarm.title'),
+      desc: t('how.createFarm.description'),
+    },
+    {
+      n: 2,
+      title: t('how.addAnimals.title'),
+      desc: t('how.addAnimals.description'),
+    },
+    {
+      n: 3,
+      title: t('how.trackDay.title'),
+      desc: t('how.trackDay.description'),
+    },
+  ];
+
   return (
     <Box
       sx={{
@@ -24,22 +70,35 @@ export default function LandingPage() {
           display: 'flex',
           flexWrap: 'wrap',
           justifyContent: 'space-between',
-          alignItems: 'center',
+          alignItems: { xs: 'stretch', md: 'center' },
+          flexDirection: { xs: 'column', md: 'row' },
           gap: 2,
           px: { xs: 2, md: '80px' },
           py: '23px',
           pl: { xs: 2, md: '132px' },
           backgroundColor: '#FFFFFF',
+          position: 'sticky',
+          top: 0,
+          zIndex: 1100,
           boxSizing: 'border-box',
         }}
       >
-        <Box sx={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: { xs: 2, md: 5 } }}>
+        <Box
+          sx={{
+            display: 'flex',
+            flexWrap: 'wrap',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            width: { xs: '100%', md: 'auto' },
+            gap: { xs: 1.5, md: 5 },
+          }}
+        >
           <MuiLink
             component={RouterLink}
             to="/"
             sx={{
               fontWeight: 700,
-              fontSize: 30,
+              fontSize: { xs: 26, sm: 30 },
               lineHeight: 1.15,
               mr: { xs: 0, md: 4.5 },
               color: tokens.colors.text.primary,
@@ -59,7 +118,7 @@ export default function LandingPage() {
               '&:hover': { opacity: 0.8 },
             }}
           >
-            Features
+            {t('nav.features')}
           </MuiLink>
           <MuiLink
             href="#how"
@@ -71,40 +130,21 @@ export default function LandingPage() {
               '&:hover': { opacity: 0.8 },
             }}
           >
-            How it works
+            {t('nav.howItWorks')}
           </MuiLink>
         </Box>
 
-        <Box sx={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: { xs: 2, md: 3.5 } }}>
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
-            <Button
-              sx={{
-                minWidth: 44,
-                height: 44,
-                borderRadius: 22,
-                backgroundColor: tokens.colors.accent.green,
-                color: '#FFFFFF',
-                fontWeight: 600,
-                fontSize: 12,
-                '&:hover': { backgroundColor: '#3d5f3c' },
-              }}
-            >
-              EN
-            </Button>
-            <Button
-              sx={{
-                minWidth: 44,
-                height: 44,
-                backgroundColor: 'transparent',
-                color: tokens.colors.text.secondary,
-                fontWeight: 500,
-                fontSize: 12,
-                '&:hover': { backgroundColor: 'rgba(0,0,0,0.04)' },
-              }}
-            >
-              FR
-            </Button>
-          </Box>
+        <Box
+          sx={{
+            display: 'flex',
+            flexWrap: 'wrap',
+            alignItems: 'center',
+            justifyContent: 'flex-end',
+            width: { xs: '100%', md: 'auto' },
+            gap: { xs: 2, md: 3.5 },
+          }}
+        >
+          
           <MuiLink
             component={RouterLink}
             to="/login"
@@ -116,23 +156,26 @@ export default function LandingPage() {
               '&:hover': { opacity: 0.8 },
             }}
           >
-            Sign in
+            {t('nav.signIn')}
           </MuiLink>
           <Button
             component={RouterLink}
             to="/register"
             sx={{
-              width: 156,
-              height: 46,
+              width: { xs: 'auto', md: 156 },
+              minWidth: 0,
+              height: { xs: 42, md: 46 },
+              px: { xs: 1.5, sm: 2 },
+              whiteSpace: 'nowrap',
               backgroundColor: tokens.colors.primary.main,
               borderRadius: tokens.radius.sm,
               color: '#FFFFFF',
               fontWeight: 500,
-              fontSize: 16,
+              fontSize: { xs: 14, md: 16 },
               '&:hover': { backgroundColor: tokens.colors.primary.dark },
             }}
           >
-            Create account
+            {t('nav.createAccount')}
           </Button>
         </Box>
       </Box>
@@ -144,11 +187,12 @@ export default function LandingPage() {
           position: 'relative',
           overflow: 'hidden',
           display: 'flex',
+          flexDirection: { xs: 'column', md: 'row' },
           alignItems: 'flex-start',
-          minHeight: 658,
+          minHeight: { xs: 580, md: 658 },
           px: { xs: 3, md: '80px' },
-          pt: '54px',
-          pb: '80px',
+          pt: { xs: 4, md: '54px' },
+          pb: { xs: 5, md: '80px' },
           boxSizing: 'border-box',
           backgroundColor: tokens.colors.background.default,
         }}
@@ -157,7 +201,7 @@ export default function LandingPage() {
         <Box
           component="img"
           src={farmPhoto}
-          alt="Farm with a barn and crop fields"
+          alt={t('hero.imageAlt')}
           sx={{
             position: 'absolute',
             top: 0,
@@ -174,9 +218,11 @@ export default function LandingPage() {
           sx={{
             position: 'absolute',
             inset: 0,
-            background:
-              'linear-gradient(90deg, #F7F8F2 0%, rgba(247,248,242,0.97) 42%, rgba(247,248,242,0.7) 62%, rgba(247,248,242,0.05) 80%, rgba(247,248,242,0) 100%)',
-            display: { xs: 'none', md: 'block' },
+            background: {
+              xs: 'linear-gradient(180deg, rgba(247,248,242,0.97) 0%, rgba(247,248,242,0.93) 58%, rgba(247,248,242,0.78) 100%)',
+              md: 'linear-gradient(90deg, #F7F8F2 0%, rgba(247,248,242,0.97) 42%, rgba(247,248,242,0.7) 62%, rgba(247,248,242,0.05) 80%, rgba(247,248,242,0) 100%)',
+            },
+            display: 'block',
             zIndex: 1,
           }}
         />
@@ -187,9 +233,10 @@ export default function LandingPage() {
             display: 'flex',
             flexDirection: 'column',
             alignItems: 'flex-start',
-            gap: '45px',
+            gap: { xs: 2.5, md: '45px' },
             pt: 2,
-            flex: '1 1 460px',
+            flex: { xs: '1 1 auto', md: '1 1 460px' },
+            width: { xs: '100%', md: 'auto' },
             maxWidth: 646,
             zIndex: 1,
           }}
@@ -203,36 +250,41 @@ export default function LandingPage() {
               color: tokens.colors.secondary.dark,
             }}
           >
-            • BUILT FOR YOUR HARVEST
+            {t('hero.eyebrow')}
           </Typography>
           <Typography
             component="h1"
             sx={{
               m: 0,
               fontWeight: 700,
-              fontSize: 'clamp(38px, 4.4vw, 54px)',
-              lineHeight: 1.22,
+              fontSize: {
+                xs: 'clamp(32px, 8vw, 40px)',
+                sm: 'clamp(36px, 5vw, 46px)',
+                md: 'clamp(38px, 4.4vw, 54px)',
+              },
+              lineHeight: 1.15,
               color: tokens.colors.text.primary,
               fontFamily: tokens.fontFamily.heading,
+              overflowWrap: 'break-word',
             }}
           >
-            Manage your livestock
+            {t('hero.titleLine1')}
             <br />
-            and believe in a better
+            {t('hero.titleLine2')}
             <br />
             <Box component="span" sx={{ color: tokens.colors.secondary.main }}>
-              harvest.
+              {t('hero.titleHighlight')}
             </Box>
           </Typography>
           <Typography
             sx={{
               m: 0,
-              fontSize: 20,
-              lineHeight: 1.15,
+              fontSize: { xs: 16, sm: 18, md: 20 },
+              lineHeight: 1.5,
               color: tokens.colors.text.secondary,
             }}
           >
-            Built for Filipino farm owners and workers.
+            {t('hero.description')}
           </Typography>
           <Button
             component={RouterLink}
@@ -248,7 +300,7 @@ export default function LandingPage() {
               '&:hover': { backgroundColor: tokens.colors.primary.dark },
             }}
           >
-            Get started
+            {t('hero.getStarted')}
           </Button>
         </Box>
       </Box>
@@ -262,7 +314,7 @@ export default function LandingPage() {
           flexDirection: 'column',
           justifyContent: 'center',
           gap: 4,
-          px: { xs: 3, md: '80px' },
+          px: { xs: 2, sm: 3, md: '80px' },
           py: 7,
           backgroundColor: tokens.colors.background.features,
           boxSizing: 'border-box',
@@ -275,59 +327,35 @@ export default function LandingPage() {
               m: 0,
               fontFamily: tokens.fontFamily.heading,
               fontWeight: 700,
-              fontSize: 32,
-              lineHeight: '42px',
+              fontSize: { xs: 26, sm: 32 },
+              lineHeight: 1.2,
               color: tokens.colors.text.primary,
             }}
           >
-            What LiMa does
+            {t('features.heading')}
           </Typography>
           <Typography
             sx={{
               m: 0,
-              fontSize: 18,
-              lineHeight: '28px',
+              fontSize: { xs: 16, sm: 18 },
+              lineHeight: 1.5,
               color: tokens.colors.text.muted,
             }}
           >
-            Everything you need to run your farm, in one simple place.
+            {t('features.subtitle')}
           </Typography>
         </Box>
 
         <Box
           sx={{
-            display: 'inline-grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))',
+            display: 'grid',
+            width: '100%',
+            gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 280px), 1fr))',
             gap: 2.5,
             
           }}
         >
-          {[
-            {
-              title: 'Animal records',
-              desc: 'Keep animal details, growth, and farm history in one place.',
-            },
-            {
-              title: 'Feed tracking',
-              desc: 'Record feed use and costs so you can plan supplies ahead.',
-            },
-            {
-              title: 'Health reminders',
-              desc: 'Keep track of vaccinations, treatments, and upcoming checkups.',
-            },
-            {
-              title: 'Sales and expenses',
-              desc: "Log what comes in and what goes out to understand your farm's profit.",
-            },
-            {
-              title: 'Weather warnings',
-              desc: 'Stay aware of weather changes so you can prepare your animals.',
-            },
-            {
-              title: 'AI suggestions',
-              desc: 'Get practical suggestions to help you make sense of your farm data.',
-            },
-          ].map((f) => (
+          {features.map((f) => (
             <Box
               key={f.title}
               sx={{
@@ -378,7 +406,7 @@ export default function LandingPage() {
           display: 'flex',
           flexDirection: 'column',
           gap: 3.5,
-          px: { xs: 3, md: '85px' },
+          px: { xs: 2, sm: 3, md: '85px' },
           pt: '70px',
           pb: 7,
           boxSizing: 'border-box',
@@ -390,37 +418,21 @@ export default function LandingPage() {
             m: 0,
             fontFamily: tokens.fontFamily.heading,
             fontWeight: 700,
-            fontSize: 32,
+            fontSize: { xs: 26, sm: 32 },
             lineHeight: 1.25,
             color: '#1B241E',
           }}
         >
-          How it works
+          {t('how.heading')}
         </Typography>
         <Box
           sx={{
             display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))',
+            gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 260px), 1fr))',
             gap: 2.5,
           }}
         >
-          {[
-            {
-              n: 1,
-              title: 'Create your farm',
-              desc: 'Set up your farm profile and choose your preferred language.',
-            },
-            {
-              n: 2,
-              title: 'Add your animals',
-              desc: 'Start with your livestock details, feed, and health records.',
-            },
-            {
-              n: 3,
-              title: 'Track your day',
-              desc: 'Log farm activities and check reminders and summaries.',
-            },
-          ].map((s) => (
+          {steps.map((s) => (
             <Box key={s.n} sx={{ display: 'flex', flexDirection: 'column', gap: 1.5 }}>
               <Box
                 sx={{
@@ -443,7 +455,7 @@ export default function LandingPage() {
                 sx={{
                   m: 0,
                   fontWeight: 700,
-                  fontSize: 20,
+                  fontSize: { xs: 18, sm: 20 },
                   lineHeight: 1.4,
                   color: '#1B241E',
                 }}
@@ -453,7 +465,7 @@ export default function LandingPage() {
               <Typography
                 sx={{
                   m: 0,
-                  fontSize: 18,
+                  fontSize: { xs: 16, sm: 18 },
                   lineHeight: 1.55,
                   color: tokens.colors.text.muted,
                 }}
@@ -494,12 +506,12 @@ export default function LandingPage() {
               m: 0,
               fontFamily: tokens.fontFamily.heading,
               fontWeight: 700,
-              fontSize: 30,
+              fontSize: { xs: 24, sm: 30 },
               lineHeight: 1.25,
               color: '#FFFFFF',
             }}
           >
-            Ready to organize your farm?
+            {t('cta.heading')}
           </Typography>
           <Typography
             sx={{
@@ -509,7 +521,7 @@ export default function LandingPage() {
               color: tokens.colors.text.light,
             }}
           >
-            Start with simple records. Build better farm habits.
+            {t('cta.description')}
           </Typography>
           <Button
             component={RouterLink}
@@ -525,7 +537,7 @@ export default function LandingPage() {
               '&:hover': { backgroundColor: '#f0f0f0' },
             }}
           >
-            Get started
+            {t('cta.button')}
           </Button>
         </Box>
       </Box>
@@ -549,7 +561,7 @@ export default function LandingPage() {
           LiMa
         </Typography>
         <Typography sx={{ fontSize: 13, lineHeight: 1.5, color: tokens.colors.text.muted }}>
-          Privacy · Terms · Contact
+          {t('footer.legal')}
         </Typography>
       </Box>
     </Box>

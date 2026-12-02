@@ -12,33 +12,43 @@ import type { AnimalRepository } from "./AnimalRepository";
 export const supabaseAnimalRepository: AnimalRepository = {
   getMyAnimals(
     farmId: string,
-    speciesId: string | number,
     page: number,
     pageSize: number,
   ) {
     return apiClient.get<AnimalListApiResponse>(
-      AnimalEndpoints.getList(farmId, speciesId, page, pageSize),
+      AnimalEndpoints.getList(farmId, page, pageSize),
     );
   },
 
   async getAllMyAnimals(
     farmId: string,
-    speciesId: string | number,
     pageSize: number,
   ) {
-    const firstPage = await this.getMyAnimals(farmId, speciesId, 1, pageSize);
+    const firstPage = await this.getMyAnimals(farmId, 1, pageSize);
     const animals = [...firstPage.data];
 
     for (let page = 2; page <= firstPage.meta.total_pages; page += 1) {
       const result = await this.getMyAnimals(
         farmId,
-        speciesId,
         page,
         pageSize,
       );
       animals.push(...result.data);
     }
 
+    return animals;
+  },
+
+  async getAllMyAnimalsBySpecies(farmId: string, speciesId: string | number, pageSize: number) {
+    const loadPage = (page: number) => apiClient.get<AnimalListApiResponse>(
+      AnimalEndpoints.getListBySpecies(farmId, speciesId, page, pageSize),
+    );
+    const firstPage = await loadPage(1);
+    const animals = [...firstPage.data];
+    for (let page = 2; page <= firstPage.meta.total_pages; page += 1) {
+      const result = await loadPage(page);
+      animals.push(...result.data);
+    }
     return animals;
   },
 

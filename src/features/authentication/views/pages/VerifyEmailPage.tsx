@@ -1,9 +1,21 @@
 import MarkEmailUnreadOutlinedIcon from "@mui/icons-material/MarkEmailUnreadOutlined";
-import { Alert, Box, Button, Stack, Typography } from "@mui/material";
+import {
+  Alert,
+  Box,
+  Button,
+  CircularProgress,
+  Stack,
+  Typography,
+} from "@mui/material";
+import { useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import AuthLayout from "../../../../app/layout/AuthLayout";
 import { tokens } from "../../../../shared/theme/tokens";
 import { SetupProgress } from "../components/SetupProgress";
+import {
+  isEmailVerified,
+  resendVerificationEmail,
+} from "../../model/auth_model";
 
 interface RegisterLocationState {
   email?: unknown;
@@ -13,10 +25,52 @@ export default function VerifyEmailPage() {
   const location = useLocation();
   const navigate = useNavigate();
   const state = location.state as RegisterLocationState | null;
-  const email = typeof state?.email === "string" ? state.email : "";
+  const emailFromState = typeof state?.email === "string" ? state.email : "";
+  const email = emailFromState || new URLSearchParams(location.search).get("email") || "";
+  const [checking, setChecking] = useState(false);
+  const [resending, setResending] = useState(false);
+  const [message, setMessage] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
 
-  const continueToOnboarding = () => {
+  const continueToOnboarding = async () => {
+    setChecking(true);
+    setError(null);
+    setMessage(null);
+
+    const result = await isEmailVerified(email);
+
+    setChecking(false);
+    if (result.error) {
+      setError(`We could not check your email status: ${result.error.message}`);
+      return;
+    }
+    if (!result.verified) {
+      setError("Your email has not been verified yet.");
+      return;
+    }
+
     navigate("/onboarding", { state: { email } });
+  };
+
+  const resendEmail = async () => {
+    if (!email) {
+      setError("Please return to sign up and enter your email again.");
+      return;
+    }
+
+    setResending(true);
+    setError(null);
+    setMessage(null);
+
+    const { error: resendError } = await resendVerificationEmail(email);
+
+    setResending(false);
+    if (resendError) {
+      setError(resendError.message);
+      return;
+    }
+
+    setMessage("A new verification email has been sent.");
   };
 
   return (
@@ -52,14 +106,35 @@ export default function VerifyEmailPage() {
           folder if you don’t see it.
         </Alert>
 
+        {error && (
+          <Alert severity="error" sx={{ width: "100%" }}>
+            {error}
+          </Alert>
+        )}
+        {message && (
+          <Alert severity="success" sx={{ width: "100%" }}>
+            {message}
+          </Alert>
+        )}
+
         <Button
           fullWidth
           variant="contained"
           size="large"
           onClick={continueToOnboarding}
+          disabled={checking}
           sx={{ textTransform: "none", minHeight: 48 }}
         >
-          I’ve verified my email
+          {checking ? <CircularProgress size={24} color="inherit" /> : "I’ve verified my email"}
+        </Button>
+
+        <Button
+          variant="text"
+          onClick={resendEmail}
+          disabled={resending || !email}
+          sx={{ textTransform: "none" }}
+        >
+          {resending ? <CircularProgress size={20} /> : "Resend verification email"}
         </Button>
       </Stack>
     </AuthLayout>

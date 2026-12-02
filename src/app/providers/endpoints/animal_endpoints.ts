@@ -2,11 +2,20 @@ export class AnimalEndpoints {
   // Animals
   static getList = (
     farmId: string,
+    page: number,
+    pageSize: number,
+  ) =>
+    `/me/animals/${farmId}?${new URLSearchParams({
+      page: String(page),
+      page_size: String(pageSize),
+    })}`;
+  static getListBySpecies = (
+    farmId: string,
     speciesId: string | number,
     page: number,
     pageSize: number,
   ) =>
-    `/me/animals/${farmId}/species/${speciesId}?${new URLSearchParams({
+    `/me/animals/${encodeURIComponent(farmId)}/species/${encodeURIComponent(String(speciesId))}?${new URLSearchParams({
       page: String(page),
       page_size: String(pageSize),
     })}`;
@@ -24,8 +33,9 @@ export class AnimalEndpoints {
     })}`;
   static readonly createGroup = '/me/animal-groups';
 
-  static getGroupById = (groupId: string) => `/me/animal-groups/${groupId}`;
+  static getGroupById = (groupId: string) => `/me/animal-groups/id/${groupId}`;
   static updateGroup = (groupId: string) => `/me/animal-groups/${groupId}`;
+  static deleteGroup = (groupId: string) => `/me/animal-groups/${groupId}`;
 }
 
 export class SpeciesEndpoints {

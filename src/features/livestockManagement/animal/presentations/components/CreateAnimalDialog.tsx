@@ -1,25 +1,28 @@
-import AddIcon from "@mui/icons-material/Add";
+import CloseIcon from "@mui/icons-material/Close";
 import {
   Alert,
+  Box,
   Button,
   Dialog,
   DialogActions,
   DialogContent,
   DialogTitle,
+  IconButton,
   Stack,
   TextField,
   Typography,
 } from "@mui/material";
 import { useEffect, useState, type FormEvent } from "react";
 import type { CreateAnimalPayload } from "../../model/entities/Animal";
-import { type SpeciesRecord } from "../../model/entities/Species";
+import type { AnimalGroupRecord } from "../../../animalGroup/model/entities/AnimalGroup";
+import { supabaseAnimalGroupRepository } from "../../../animalGroup/model/repositories/supabaseAnimalGroupRepository";
+import type { SpeciesRecord } from "../../model/entities/Species";
 import { supabaseAnimalRepository } from "../../model/repositories/supabaseAnimalRepository";
 import { supabaseSpeciesRepository } from "../../model/repositories/supabaseSpeciesRepository";
 
 interface Props {
   open: boolean;
   farmId: string;
-  initialSpeciesId?: string;
   onClose: () => void;
   onCreated: () => Promise<void>;
 }
@@ -31,47 +34,72 @@ interface AnimalForm {
   sex: string;
   birth_date: string;
   remarks: string;
-  event_type: string;
-  event_date: string;
-  entry_remarks: string;
+  animal_group_id: string;
+  current_status: string;
 }
 
-function createInitialForm(initialSpeciesId?: string): AnimalForm {
-  const speciesId =
-    initialSpeciesId && /^\d+$/.test(initialSpeciesId) ? initialSpeciesId : "1";
+interface AnimalGroupOption {
+  id: string;
+  name: string;
+}
 
+const ANIMAL_GROUPS_PAGE_SIZE = 10;
+
+function readText(value: unknown): string | null {
+  if (typeof value !== "string" && typeof value !== "number") return null;
+  const text = String(value).trim();
+  return text || null;
+}
+
+function getAnimalGroupOptions(groups: AnimalGroupRecord[]): AnimalGroupOption[] {
+  return groups.flatMap((group) => {
+    const id = readText(group.animal_group_id) ?? readText(group.id);
+    if (!id) return [];
+
+    return [
+      {
+        id,
+        name: readText(group.group_name) ?? `Group ${id}`,
+      },
+    ];
+  });
+}
+
+function createInitialForm(): AnimalForm {
   return {
     name: "",
     identifier_number: "",
-    species_id: speciesId,
-    sex: "female",
+    species_id: "",
+    sex: "",
     birth_date: "",
     remarks: "",
-    event_type: "purchased",
-    event_date: "",
-    entry_remarks: "",
+    animal_group_id: "",
+    current_status: "active",
   };
 }
 
 export function CreateAnimalDialog({
   open,
   farmId,
-  initialSpeciesId,
   onClose,
   onCreated,
 }: Props) {
   const [saving, setSaving] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
+  const [groupLoadError, setGroupLoadError] = useState<string | null>(null);
   const [speciesOptions, setSpeciesOptions] = useState<SpeciesRecord[]>([]);
+  const [groupOptions, setGroupOptions] = useState<AnimalGroupOption[]>([]);
   const [speciesLoading, setSpeciesLoading] = useState(false);
-  const [form, setForm] = useState(() => createInitialForm(initialSpeciesId));
+  const [groupsLoading, setGroupsLoading] = useState(false);
+  const [form, setForm] = useState(() => createInitialForm());
 
   useEffect(() => {
     if (open) {
-      setForm(createInitialForm(initialSpeciesId));
+      setForm(createInitialForm());
       setFormError(null);
+      setGroupLoadError(null);
     }
-  }, [initialSpeciesId, open]);
+  }, [open]);
 
   useEffect(() => {
     if (!open) return;
@@ -82,16 +110,14 @@ export function CreateAnimalDialog({
       .then((species) => {
         if (active) {
           setSpeciesOptions(species);
-          if (species.length > 0) {
-            setForm((current) => ({
-              ...current,
-              species_id: species.some(
-                (item) => String(item.species_id) === current.species_id,
-              )
-                ? current.species_id
-                : String(species[0].species_id),
-            }));
-          }
+          setForm((current) => ({
+            ...current,
+            species_id: species.some(
+              (item) => String(item.species_id) === current.species_id,
+            )
+              ? current.species_id
+              : "",
+          }));
         }
       })
       .catch((error: unknown) => {
@@ -111,6 +137,55 @@ export function CreateAnimalDialog({
     };
   }, [open]);
 
+  useEffect(() => {
+    if (!open) return;
+    let active = true;
+    setGroupsLoading(true);
+    void (async () => {
+      const firstPage = await supabaseAnimalGroupRepository.getMyAnimalGroups(
+        farmId,
+        1,
+        ANIMAL_GROUPS_PAGE_SIZE,
+      );
+      const remainingPages = await Promise.all(
+        Array.from(
+          { length: Math.max(0, firstPage.meta.total_pages - 1) },
+          (_, index) =>
+            supabaseAnimalGroupRepository.getMyAnimalGroups(
+              farmId,
+              index + 2,
+              ANIMAL_GROUPS_PAGE_SIZE,
+            ),
+        ),
+      );
+      return [
+        ...firstPage.data,
+        ...remainingPages.flatMap((page) => page.data),
+      ];
+    })()
+      .then((groups) => {
+        if (active) {
+          setGroupOptions(getAnimalGroupOptions(groups));
+          setGroupLoadError(null);
+        }
+      })
+      .catch((error: unknown) => {
+        if (active) {
+          setGroupLoadError(
+            error instanceof Error
+              ? error.message
+              : "We couldn't load animal groups.",
+          );
+        }
+      })
+      .finally(() => {
+        if (active) setGroupsLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [farmId, open]);
+
   const createAnimal = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setSaving(true);
@@ -120,17 +195,13 @@ export function CreateAnimalDialog({
       farm_id: farmId,
       species_id: Number(form.species_id),
       breed_id: null,
-      animal_group_id: null,
+      animal_group_id: form.animal_group_id || null,
       identifier_number: form.identifier_number,
       name: form.name,
       sex: form.sex,
       birth_date: form.birth_date,
-      remarks: form.remarks,
-      entry: {
-        event_type: form.event_type,
-        event_date: form.event_date,
-        remarks: form.entry_remarks,
-      },
+      current_status: form.current_status,
+      remarks: form.remarks.trim() || null,
     };
 
     try {
@@ -151,136 +222,298 @@ export function CreateAnimalDialog({
       open={open}
       onClose={() => !saving && onClose()}
       fullWidth
-      maxWidth="sm"
+      maxWidth="md"
+      sx={{
+        "& .MuiDialog-paper": {
+          borderRadius: 3,
+        },
+      }}
     >
-      <DialogTitle>Add an animal</DialogTitle>
+      <DialogTitle
+        sx={{
+          display: "flex",
+          alignItems: "flex-start",
+          justifyContent: "space-between",
+          gap: 2,
+          pt: 3,
+          px: { xs: 2.5, sm: 4 },
+        }}
+      >
+        <Box>
+          <Typography variant="h5" component="h2" fontWeight={700}>
+            Add an animal
+          </Typography>
+          <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5 }}>
+            * Required fields
+          </Typography>
+        </Box>
+        <IconButton
+          aria-label="Close dialog"
+          onClick={onClose}
+          disabled={saving}
+          sx={{ border: 1, borderColor: "divider", borderRadius: 2 }}
+        >
+          <CloseIcon fontSize="small" />
+        </IconButton>
+      </DialogTitle>
       <form onSubmit={(event) => void createAnimal(event)}>
-        <DialogContent>
-          <Stack spacing={2} sx={{ pt: 1 }}>
-            <TextField
-              required
-              label="Name"
-              value={form.name}
-              onChange={(event) =>
-                setForm((current) => ({ ...current, name: event.target.value }))
-              }
-            />
-            <TextField
-              required
-              label="Identifier number"
-              value={form.identifier_number}
-              onChange={(event) =>
-                setForm((current) => ({
-                  ...current,
-                  identifier_number: event.target.value,
-                }))
-              }
-            />
-            <TextField
-              required
-              select
-              SelectProps={{ native: true }}
-              label="Species"
-              value={form.species_id}
-              disabled={speciesLoading || speciesOptions.length === 0}
-              helperText={speciesLoading ? "Loading species…" : "Choose a species. Its numeric ID is sent to the API."}
-              onChange={(event) =>
-                setForm((current) => ({ ...current, species_id: event.target.value }))
-              }
-            >
-              {speciesOptions.map((species) => (
-                <option key={species.species_id} value={species.species_id}>
-                  {species.species_name}
-                </option>
-              ))}
-            </TextField>
-            <TextField
-              required
-              select
-              SelectProps={{ native: true }}
-              label="Sex"
-              value={form.sex}
-              onChange={(event) =>
-                setForm((current) => ({ ...current, sex: event.target.value }))
-              }
-            >
-              <option value="female">Female</option>
-              <option value="male">Male</option>
-            </TextField>
-            <TextField
-              required
-              type="date"
-              label="Birth date"
-              InputLabelProps={{ shrink: true }}
-              value={form.birth_date}
-              onChange={(event) =>
-                setForm((current) => ({
-                  ...current,
-                  birth_date: event.target.value,
-                }))
-              }
-            />
-            <TextField
-              label="Remarks"
-              multiline
-              value={form.remarks}
-              onChange={(event) =>
-                setForm((current) => ({
-                  ...current,
-                  remarks: event.target.value,
-                }))
-              }
-            />
-            <Typography variant="subtitle2">Initial entry</Typography>
-            <TextField
-              required
-              label="Event type"
-              value={form.event_type}
-              onChange={(event) =>
-                setForm((current) => ({
-                  ...current,
-                  event_type: event.target.value,
-                }))
-              }
-            />
-            <TextField
-              required
-              type="date"
-              label="Event date"
-              InputLabelProps={{ shrink: true }}
-              value={form.event_date}
-              onChange={(event) =>
-                setForm((current) => ({
-                  ...current,
-                  event_date: event.target.value,
-                }))
-              }
-            />
-            <TextField
-              label="Entry remarks"
-              multiline
-              value={form.entry_remarks}
-              onChange={(event) =>
-                setForm((current) => ({
-                  ...current,
-                  entry_remarks: event.target.value,
-                }))
-              }
-            />
+        <DialogContent sx={{ px: { xs: 2.5, sm: 4 }, pt: 2 }}>
+          <Stack spacing={2}>
             {formError && <Alert severity="error">{formError}</Alert>}
+            {groupLoadError && (
+              <Alert severity="warning">
+                Animal groups could not be loaded. You can still add the animal
+                without assigning a group.
+              </Alert>
+            )}
+            <Box
+              sx={{
+                display: "grid",
+                gridTemplateColumns: {
+                  xs: "minmax(0, 1fr)",
+                  sm: "repeat(2, minmax(0, 1fr))",
+                },
+                columnGap: 2.5,
+                rowGap: 2,
+              }}
+            >
+              <Stack spacing={0.75}>
+                <Typography
+                  component="label"
+                  htmlFor="animal-identifier"
+                  variant="body2"
+                  fontWeight={500}
+                >
+                  Tag / identifier (optional)
+                </Typography>
+                <TextField
+                  id="animal-identifier"
+                  fullWidth
+                  size="small"
+                  placeholder="e.g. P221"
+                  value={form.identifier_number}
+                  onChange={(event) =>
+                    setForm((current) => ({
+                      ...current,
+                      identifier_number: event.target.value,
+                    }))
+                  }
+                />
+              </Stack>
+              <Stack spacing={0.75}>
+                <Typography
+                  component="label"
+                  htmlFor="animal-sex"
+                  variant="body2"
+                  fontWeight={500}
+                >
+                  Sex *
+                </Typography>
+                <TextField
+                  id="animal-sex"
+                  fullWidth
+                  size="small"
+                  required
+                  select
+                  SelectProps={{ native: true }}
+                  value={form.sex}
+                  onChange={(event) =>
+                    setForm((current) => ({
+                      ...current,
+                      sex: event.target.value,
+                    }))
+                  }
+                >
+                  <option value="" disabled>
+                    Select sex
+                  </option>
+                  <option value="female">Female</option>
+                  <option value="male">Male</option>
+                </TextField>
+              </Stack>
+              <Stack spacing={0.75}>
+                <Typography
+                  component="label"
+                  htmlFor="animal-group"
+                  variant="body2"
+                  fontWeight={500}
+                >
+                  Animal group (optional)
+                </Typography>
+                <TextField
+                  id="animal-group"
+                  fullWidth
+                  size="small"
+                  select
+                  SelectProps={{ native: true }}
+                  value={form.animal_group_id}
+                  disabled={groupsLoading || groupOptions.length === 0}
+                  onChange={(event) =>
+                    setForm((current) => ({
+                      ...current,
+                      animal_group_id: event.target.value,
+                    }))
+                  }
+                >
+                  <option value="">Select an animal group</option>
+                  {groupOptions.map((group) => (
+                    <option key={group.id} value={group.id}>
+                      {group.name}
+                    </option>
+                  ))}
+                </TextField>
+              </Stack>
+              <Stack spacing={0.75}>
+                <Typography
+                  component="label"
+                  htmlFor="animal-species"
+                  variant="body2"
+                  fontWeight={500}
+                >
+                  Species *
+                </Typography>
+                <TextField
+                  id="animal-species"
+                  fullWidth
+                  size="small"
+                  required
+                  select
+                  SelectProps={{ native: true }}
+                  value={form.species_id}
+                  disabled={speciesLoading || speciesOptions.length === 0}
+                  onChange={(event) =>
+                    setForm((current) => ({
+                      ...current,
+                      species_id: event.target.value,
+                    }))
+                  }
+                >
+                  <option value="" disabled>
+                    Choose the species type
+                  </option>
+                  {speciesOptions.map((species) => (
+                    <option key={species.species_id} value={species.species_id}>
+                      {species.species_name}
+                    </option>
+                  ))}
+                </TextField>
+              </Stack>
+              <Stack spacing={0.75}>
+                <Typography
+                  component="label"
+                  htmlFor="animal-name"
+                  variant="body2"
+                  fontWeight={500}
+                >
+                  Name (optional)
+                </Typography>
+                <TextField
+                  id="animal-name"
+                  fullWidth
+                  size="small"
+                  placeholder="Animal's name"
+                  value={form.name}
+                  onChange={(event) =>
+                    setForm((current) => ({
+                      ...current,
+                      name: event.target.value,
+                    }))
+                  }
+                />
+              </Stack>
+              <Stack spacing={0.75}>
+                <Typography
+                  component="label"
+                  htmlFor="animal-birth-date"
+                  variant="body2"
+                  fontWeight={500}
+                >
+                  Birth date (optional)
+                </Typography>
+                <TextField
+                  id="animal-birth-date"
+                  fullWidth
+                  size="small"
+                  type="date"
+                  value={form.birth_date}
+                  onChange={(event) =>
+                    setForm((current) => ({
+                      ...current,
+                      birth_date: event.target.value,
+                    }))
+                  }
+                />
+              </Stack>
+              <Stack spacing={0.75} sx={{ gridColumn: "1 / -1" }}>
+                <Typography component="label" htmlFor="animal-current-status" variant="body2" fontWeight={500}>
+                  Current status
+                </Typography>
+                <TextField
+                  id="animal-current-status"
+                  select
+                  SelectProps={{ native: true }}
+                  fullWidth
+                  size="small"
+                  value={form.current_status}
+                  onChange={(event) => setForm((current) => ({ ...current, current_status: event.target.value }))}
+                >
+                  <option value="active">Active</option>
+                  <option value="sold">Sold</option>
+                  <option value="deceased">Deceased</option>
+                  <option value="transferred">Transferred</option>
+                </TextField>
+              </Stack>
+              <Stack spacing={0.75} sx={{ gridColumn: "1 / -1" }}>
+                <Typography
+                  component="label"
+                  htmlFor="animal-remarks"
+                  variant="body2"
+                  fontWeight={500}
+                >
+                  Remarks (optional)
+                </Typography>
+                <TextField
+                  id="animal-remarks"
+                  fullWidth
+                  multiline
+                  minRows={2}
+                  placeholder="Add intake notes or other details..."
+                  value={form.remarks}
+                  onChange={(event) =>
+                    setForm((current) => ({
+                      ...current,
+                      remarks: event.target.value,
+                    }))
+                  }
+                />
+              </Stack>
+            </Box>
           </Stack>
         </DialogContent>
-        <DialogActions>
-          <Button onClick={onClose} disabled={saving}>
+        <DialogActions
+          sx={{
+            display: "grid",
+            gridTemplateColumns: "repeat(2, minmax(0, 1fr))",
+            gap: 1.5,
+            px: { xs: 2.5, sm: 4 },
+            pb: 3,
+          }}
+        >
+          <Button
+            variant="outlined"
+            onClick={onClose}
+            disabled={saving}
+            sx={{ minHeight: 46 }}
+          >
             Cancel
           </Button>
           <Button
             type="submit"
             variant="contained"
-            startIcon={<AddIcon />}
             disabled={saving}
+            sx={{ minHeight: 46 }}
           >
-            {saving ? "Saving…" : "Add animal"}
+            {saving ? "Saving…" : "Save animal"}
           </Button>
         </DialogActions>
       </form>

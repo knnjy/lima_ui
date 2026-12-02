@@ -1,43 +1,147 @@
-import { Alert, Button, CircularProgress, Dialog, DialogActions, DialogContent, DialogTitle, Pagination, Paper, Stack, TextField, Typography } from "@mui/material";
-import { useCallback, useEffect, useState, type FormEvent } from "react";
 import AddIcon from "@mui/icons-material/Add";
-import { useParams } from "react-router-dom";
-import { supabaseAnimalGroupRepository } from "../../model/repositories/supabaseAnimalGroupRepository";
-import type { AnimalGroupRecord, CreateAnimalGroupPayload } from "../../model/entities/AnimalGroup";
-import type { SpeciesRecord } from "../../../animal/model/entities/Species";
-import { supabaseSpeciesRepository } from "../../../animal/model/repositories/supabaseSpeciesRepository";
-import { EmptyAnimalGroupsState } from "../components/EmptyAnimalGroupsState";
+import CloseIcon from "@mui/icons-material/Close";
+import DeleteOutlineIcon from "@mui/icons-material/DeleteOutline";
+import EditOutlinedIcon from "@mui/icons-material/EditOutlined";
+import VisibilityOutlinedIcon from "@mui/icons-material/VisibilityOutlined";
+import {
+  Alert,
+  Box,
+  Button,
+  Chip,
+  CircularProgress,
+  Dialog,
+  DialogActions,
+  DialogContent,
+  DialogTitle,
+  IconButton,
+  Pagination,
+  Paper,
+  Stack,
+  Table,
+  TableBody,
+  TableCell,
+  TableContainer,
+  TableHead,
+  TableRow,
+  TextField,
+  Typography,
+} from "@mui/material";
+import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { useNavigate, useParams } from "react-router-dom";
 import { FarmOverviewBanner } from "../../../presentations/components/FarmOverviewBanner";
+import { speciesNameForId, type SpeciesRecord } from "../../../animal/model/entities/Species";
+import { supabaseSpeciesRepository } from "../../../animal/model/repositories/supabaseSpeciesRepository";
+import type {
+  AnimalGroupRecord,
+  CreateAnimalGroupPayload,
+  UpdateAnimalGroupPayload,
+} from "../../model/entities/AnimalGroup";
+import { supabaseAnimalGroupRepository } from "../../model/repositories/supabaseAnimalGroupRepository";
+import { EmptyAnimalGroupsState } from "../components/EmptyAnimalGroupsState";
+import { tokens } from "../../../../../shared/theme/tokens";
 
 const ANIMAL_GROUPS_PAGE_SIZE = 10;
 
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+function readText(value: unknown): string | null {
+  if (typeof value !== "string" && typeof value !== "number") return null;
+  const text = String(value).trim();
+  return text || null;
+}
+
+function getGroupId(group: AnimalGroupRecord, index: number): string {
+  return (
+    readText(group.animal_group_id) ??
+    readText(group.id) ??
+    `group-${index}`
+  );
+}
+
+function getPersistedGroupId(group: AnimalGroupRecord): string | null {
+  return readText(group.animal_group_id) ?? readText(group.id);
+}
+
+function getGroupName(group: AnimalGroupRecord): string {
+  return readText(group.group_name) ?? "Animal group";
+}
+
+function getGroupSpecies(
+  group: AnimalGroupRecord,
+  speciesOptions: SpeciesRecord[],
+): string {
+  const species = isRecord(group.species) ? group.species : null;
+  const speciesId =
+    readText(group.species_id) ??
+    readText(species?.species_id) ??
+    readText(species?.id);
+
+  return (
+    readText(group.species_name) ??
+    readText(species?.species_name) ??
+    readText(species?.name) ??
+    speciesNameForId(speciesOptions, speciesId) ??
+    readText(group.species) ??
+    (speciesId ? `Species ${speciesId}` : "—")
+  );
+}
+
 export function AnimalGroupView() {
   const { farmId = "" } = useParams();
+  const navigate = useNavigate();
   const [groups, setGroups] = useState<AnimalGroupRecord[]>([]);
+  const [totalGroups, setTotalGroups] = useState(0);
   const [totalPages, setTotalPages] = useState(1);
   const [page, setPage] = useState(1);
   const [status, setStatus] = useState<"loading" | "ready" | "error">("loading");
   const [addOpen, setAddOpen] = useState(false);
   const [saving, setSaving] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
+  const [actionError, setActionError] = useState<string | null>(null);
+  const [editingGroup, setEditingGroup] = useState<AnimalGroupRecord | null>(null);
+  const [deletingGroup, setDeletingGroup] = useState<AnimalGroupRecord | null>(null);
+  const [editForm, setEditForm] = useState({
+    group_name: "",
+    current_head_count: "",
+    status: "",
+    remarks: "",
+  });
+  const [speciesError, setSpeciesError] = useState<string | null>(null);
   const [speciesOptions, setSpeciesOptions] = useState<SpeciesRecord[]>([]);
   const [speciesLoading, setSpeciesLoading] = useState(false);
-  const [form, setForm] = useState({ group_name: "", species_id: "1", sex: "mixed", date_established: "", initial_head_count: "0", current_head_count: "0", status: "active", remarks: "" });
-  const load = useCallback(async (requestedPage: number) => {
-    setStatus("loading");
-    try {
-      const result = await supabaseAnimalGroupRepository.getMyAnimalGroups(
-        farmId,
-        requestedPage,
-        ANIMAL_GROUPS_PAGE_SIZE,
-      );
-      setGroups(result.data);
-      setTotalPages(Math.max(1, result.meta.total_pages));
-      setStatus("ready");
-    } catch {
-      setStatus("error");
-    }
-  }, [farmId]);
+  const [form, setForm] = useState({
+    group_name: "",
+    species_id: "",
+    sex: "mixed",
+    date_established: "",
+    initial_head_count: "0",
+    current_head_count: "0",
+    status: "active",
+    remarks: "",
+  });
+
+  const load = useCallback(
+    async (requestedPage: number) => {
+      setStatus("loading");
+      try {
+        const result = await supabaseAnimalGroupRepository.getMyAnimalGroups(
+          farmId,
+          requestedPage,
+          ANIMAL_GROUPS_PAGE_SIZE,
+        );
+        setGroups(result.data);
+        setTotalGroups(result.meta.total);
+        setTotalPages(Math.max(1, result.meta.total_pages));
+        setStatus("ready");
+      } catch {
+        setStatus("error");
+      }
+    },
+    [farmId],
+  );
+
   const createGroup = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setSaving(true);
@@ -54,67 +158,677 @@ export function AnimalGroupView() {
       status: form.status,
       remarks: form.remarks,
     };
+
     try {
       await supabaseAnimalGroupRepository.createAnimalGroup(payload);
       setAddOpen(false);
       await load(page);
     } catch (error) {
-      setFormError(error instanceof Error ? error.message : "We couldn't create the group.");
+      setFormError(
+        error instanceof Error
+          ? error.message
+          : "We couldn't create the group.",
+      );
     } finally {
       setSaving(false);
     }
   };
-  useEffect(() => { void load(page); }, [load, page]);
+
+  const openEditDialog = (group: AnimalGroupRecord) => {
+    setEditingGroup(group);
+    setEditForm({
+      group_name: getGroupName(group),
+      current_head_count: readText(group.current_head_count) ?? "0",
+      status:
+        readText(group.status) ?? readText(group.current_status) ?? "active",
+      remarks: readText(group.remarks) ?? "",
+    });
+    setActionError(null);
+  };
+
+  const updateGroup = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const groupId = editingGroup ? getPersistedGroupId(editingGroup) : null;
+    if (!groupId) {
+      setActionError("This group is missing an ID and cannot be edited.");
+      return;
+    }
+
+    setSaving(true);
+    setActionError(null);
+    const payload: UpdateAnimalGroupPayload = {
+      group_name: editForm.group_name,
+      current_head_count: Number(editForm.current_head_count),
+      status: editForm.status,
+      remarks: editForm.remarks,
+    };
+
+    try {
+      await supabaseAnimalGroupRepository.updateAnimalGroup(groupId, payload);
+      setEditingGroup(null);
+      await load(page);
+    } catch (error) {
+      setActionError(
+        error instanceof Error
+          ? error.message
+          : "We couldn't update this group.",
+      );
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const deleteGroup = async () => {
+    const groupId = deletingGroup ? getPersistedGroupId(deletingGroup) : null;
+    if (!groupId) {
+      setActionError("This group is missing an ID and cannot be deleted.");
+      return;
+    }
+
+    setSaving(true);
+    setActionError(null);
+    try {
+      await supabaseAnimalGroupRepository.deleteAnimalGroup(groupId);
+      setDeletingGroup(null);
+      if (groups.length === 1 && page > 1) {
+        setPage((current) => current - 1);
+      } else {
+        await load(page);
+      }
+    } catch (error) {
+      setActionError(
+        error instanceof Error
+          ? error.message
+          : "We couldn't delete this group.",
+      );
+    } finally {
+      setSaving(false);
+    }
+  };
+
   useEffect(() => {
-    if (!addOpen) return;
+    void load(page);
+  }, [load, page]);
+
+  useEffect(() => {
     let active = true;
     setSpeciesLoading(true);
-    void supabaseSpeciesRepository.getSpecies().then((species) => {
-      if (!active) return;
-      setSpeciesOptions(species);
-      if (species.length > 0 && !species.some((item) => String(item.species_id) === form.species_id)) {
-        setForm((current) => ({ ...current, species_id: String(species[0].species_id) }));
-      }
-    }).catch((error: unknown) => {
-      if (active) setFormError(error instanceof Error ? error.message : "We couldn't load the species list.");
-    }).finally(() => {
-      if (active) setSpeciesLoading(false);
-    });
-    return () => { active = false; };
+    void supabaseSpeciesRepository
+      .getSpecies()
+      .then((species) => {
+        if (active) {
+          setSpeciesOptions(species);
+          setSpeciesError(null);
+        }
+      })
+      .catch((error: unknown) => {
+        if (active) {
+          setSpeciesError(
+            error instanceof Error
+              ? error.message
+              : "We couldn't load the species list.",
+          );
+        }
+      })
+      .finally(() => {
+        if (active) setSpeciesLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (addOpen) {
+      setForm({
+        group_name: "",
+        species_id: "",
+        sex: "mixed",
+        date_established: "",
+        initial_head_count: "0",
+        current_head_count: "0",
+        status: "active",
+        remarks: "",
+      });
+      setFormError(null);
+    }
   }, [addOpen]);
-  const label = (group: AnimalGroupRecord) => String(group.group_name || group.animal_group_id || "Animal group");
 
   return (
     <Stack spacing={3}>
       <FarmOverviewBanner />
-      <Stack spacing={0.5}>
-        <Typography variant="h5" component="h1" fontWeight={700} color="primary">
-          Animal groups
-        </Typography>
-        <Typography color="text.secondary">
-          Track group identity, current head counts, and the events behind each change.
-        </Typography>
+
+      <Stack
+        direction={{ xs: "column", sm: "row" }}
+        alignItems={{ xs: "stretch", sm: "center" }}
+        justifyContent="space-between"
+        spacing={2}
+      >
+        <Box>
+          <Typography
+            variant="h5"
+            component="h1"
+            fontWeight={700}
+            color="primary"
+          >
+            Animal groups
+          </Typography>
+          <Typography color="text.secondary" sx={{ mt: 0.5 }}>
+            Manage your groups and record changes in animal numbers.
+          </Typography>
+        </Box>
+        <Button
+          variant="contained"
+          startIcon={<AddIcon />}
+          onClick={() => setAddOpen(true)}
+          sx={{ alignSelf: { xs: "flex-start", sm: "center" } }}
+        >
+          Add group
+        </Button>
       </Stack>
-      <Stack direction="row" justifyContent="flex-end"><Button variant="contained" startIcon={<AddIcon />} onClick={() => setAddOpen(true)}>Create group</Button></Stack>
-      {status === "loading" && <Stack direction="row" spacing={2} alignItems="center" role="status"><CircularProgress size={20} /><Typography>Loading animal groups…</Typography></Stack>}
-      {status === "error" && <Alert severity="error" action={<Button color="inherit" size="small" onClick={() => void load(page)}>Try again</Button>}>We couldn't load the animal groups for your account.</Alert>}
-      {status === "ready" && (groups.length === 0 ? <EmptyAnimalGroupsState onCreateGroup={() => setAddOpen(true)} /> : <Stack spacing={2}>
-        <Stack spacing={1.5}>{groups.map((group, index) => <Paper key={String(group.animal_group_id ?? group.id ?? index)} variant="outlined" sx={{ p: 2, borderRadius: 3 }}><Typography fontWeight={700}>{label(group)}</Typography><Typography color="text.secondary">{[group.sex, group.status, group.current_head_count != null ? `${group.current_head_count} head` : null].filter(Boolean).join(" · ")}</Typography></Paper>)}</Stack>
-        {totalPages > 1
-          ? <Pagination count={totalPages} page={page} onChange={(_, selectedPage) => setPage(selectedPage)} color="primary" sx={{ alignSelf: "center" }} />
-          : <Typography variant="body2" color="text.secondary" textAlign="center">Page {page} of {totalPages}</Typography>}
-      </Stack>)}
-      <Dialog open={addOpen} onClose={() => !saving && setAddOpen(false)} fullWidth maxWidth="sm"><DialogTitle>Create an animal group</DialogTitle><form onSubmit={createGroup}><DialogContent><Stack spacing={2} sx={{ pt: 1 }}>
-        <TextField required label="Group name" value={form.group_name} onChange={(e) => setForm({ ...form, group_name: e.target.value })} />
-        <TextField required select SelectProps={{ native: true }} label="Species" value={form.species_id} disabled={speciesLoading || speciesOptions.length === 0} helperText={speciesLoading ? "Loading species…" : "Choose a species. Its numeric ID is sent to the API."} onChange={(e) => setForm({ ...form, species_id: e.target.value })}>{speciesOptions.map((species) => <option key={species.species_id} value={species.species_id}>{species.species_name}</option>)}</TextField>
-        <TextField required select SelectProps={{ native: true }} label="Sex" value={form.sex} onChange={(e) => setForm({ ...form, sex: e.target.value })}><option value="mixed">Mixed</option><option value="female">Female</option><option value="male">Male</option></TextField>
-        <TextField required type="date" label="Date established" InputLabelProps={{ shrink: true }} value={form.date_established} onChange={(e) => setForm({ ...form, date_established: e.target.value })} />
-        <TextField required type="number" label="Initial head count" value={form.initial_head_count} onChange={(e) => setForm({ ...form, initial_head_count: e.target.value })} />
-        <TextField required type="number" label="Current head count" value={form.current_head_count} onChange={(e) => setForm({ ...form, current_head_count: e.target.value })} />
-        <TextField required label="Status" value={form.status} onChange={(e) => setForm({ ...form, status: e.target.value })} />
-        <TextField label="Remarks" multiline value={form.remarks} onChange={(e) => setForm({ ...form, remarks: e.target.value })} />
-        {formError && <Alert severity="error">{formError}</Alert>}
-      </Stack></DialogContent><DialogActions><Button onClick={() => setAddOpen(false)} disabled={saving}>Cancel</Button><Button type="submit" variant="contained" disabled={saving}>{saving ? "Saving…" : "Save group"}</Button></DialogActions></form></Dialog>
+
+      {speciesError && !addOpen && (
+        <Alert severity="error">{speciesError}</Alert>
+      )}
+      {actionError && !editingGroup && !deletingGroup && (
+        <Alert severity="error">{actionError}</Alert>
+      )}
+
+      {status === "loading" && (
+        <Stack direction="row" spacing={2} alignItems="center" role="status">
+          <CircularProgress size={20} />
+          <Typography>Loading animal groups…</Typography>
+        </Stack>
+      )}
+
+      {status === "error" && (
+        <Alert
+          severity="error"
+          action={
+            <Button
+              color="inherit"
+              size="small"
+              onClick={() => void load(page)}
+            >
+              Try again
+            </Button>
+          }
+        >
+          We couldn't load the animal groups for your account.
+        </Alert>
+      )}
+
+      {status === "ready" &&
+        (groups.length === 0 ? (
+          <EmptyAnimalGroupsState onCreateGroup={() => setAddOpen(true)} />
+        ) : (
+          <Stack spacing={2}>
+            <Paper
+              variant="outlined"
+              sx={{ borderRadius: 3, overflow: "hidden" }}
+            >
+              <Stack
+                direction="row"
+                alignItems="center"
+                justifyContent="space-between"
+                sx={{ px: 2.25, py: 2 }}
+              >
+                <Typography variant="h6" component="h2" fontWeight={700}>
+                  Registered groups
+                </Typography>
+                <Typography variant="body2" color="text.secondary">
+                  {totalGroups} {totalGroups === 1 ? "group" : "groups"}
+                </Typography>
+              </Stack>
+              <TableContainer>
+                <Table
+                  aria-label="Registered animal groups"
+                  sx={{ minWidth: 900 }}
+                >
+                  <TableHead
+                    sx={{
+                      bgcolor: tokens.colors.background.subtle,
+                      "& .MuiTableCell-root": {
+                        color: "text.secondary",
+                        fontSize: 11,
+                        fontWeight: 700,
+                        py: 1.25,
+                        textTransform: "uppercase",
+                      },
+                    }}
+                  >
+                    <TableRow>
+                      <TableCell>Group / ID</TableCell>
+                      <TableCell>Species</TableCell>
+                      <TableCell>Sex</TableCell>
+                      <TableCell>Starting count</TableCell>
+                      <TableCell>Now</TableCell>
+                      <TableCell>Status</TableCell>
+                      <TableCell align="right">Actions</TableCell>
+                    </TableRow>
+                  </TableHead>
+                  <TableBody>
+                    {groups.map((group, index) => {
+                      const persistedGroupId = getPersistedGroupId(group);
+                      const groupId = persistedGroupId ?? getGroupId(group, index);
+                      const groupStatus =
+                        readText(group.status) ??
+                        readText(group.current_status) ??
+                        "—";
+
+                      return (
+                        <TableRow key={groupId}>
+                          <TableCell>
+                            <Typography fontWeight={600}>
+                              {getGroupName(group)}
+                            </Typography>
+                            <Typography
+                              variant="caption"
+                              color="text.secondary"
+                            >
+                              {groupId}
+                            </Typography>
+                          </TableCell>
+                          <TableCell>
+                            {getGroupSpecies(group, speciesOptions)}
+                          </TableCell>
+                          <TableCell>{readText(group.sex) ?? "—"}</TableCell>
+                          <TableCell>
+                            {readText(group.initial_head_count) ?? "—"}
+                          </TableCell>
+                          <TableCell>
+                            {readText(group.current_head_count) ?? "—"}
+                          </TableCell>
+                          <TableCell>
+                            <Chip
+                              size="small"
+                              label={groupStatus}
+                              sx={{
+                                bgcolor:
+                                  groupStatus.toLowerCase() === "active"
+                                    ? tokens.colors.background.subtle
+                                    : "background.default",
+                                color:
+                                  groupStatus.toLowerCase() === "active"
+                                    ? tokens.colors.accent.green
+                                    : "text.secondary",
+                                border: 0,
+                                fontWeight: 600,
+                              }}
+                            />
+                          </TableCell>
+                          <TableCell align="right">
+                            <Stack
+                              direction="row"
+                              justifyContent="flex-end"
+                              spacing={0.5}
+                            >
+                              <Button
+                                size="small"
+                                startIcon={<VisibilityOutlinedIcon />}
+                                disabled={!persistedGroupId}
+                                onClick={() =>
+                                  persistedGroupId &&
+                                  navigate(
+                                    `/farms/${farmId}/livestock/animal-groups/${encodeURIComponent(persistedGroupId)}`,
+                                  )
+                                }
+                              >
+                                View
+                              </Button>
+                              <Button
+                                size="small"
+                                startIcon={<EditOutlinedIcon />}
+                                disabled={!persistedGroupId || saving}
+                                onClick={() => openEditDialog(group)}
+                              >
+                                Edit
+                              </Button>
+                              <Button
+                                size="small"
+                                color="error"
+                                startIcon={<DeleteOutlineIcon />}
+                                disabled={!persistedGroupId || saving}
+                                onClick={() => {
+                                  setDeletingGroup(group);
+                                  setActionError(null);
+                                }}
+                              >
+                                Delete
+                              </Button>
+                            </Stack>
+                          </TableCell>
+                        </TableRow>
+                      );
+                    })}
+                  </TableBody>
+                </Table>
+              </TableContainer>
+              {totalPages > 1 && (
+                <Stack alignItems="center" sx={{ p: 2 }}>
+                  <Pagination
+                    count={totalPages}
+                    page={page}
+                    onChange={(_, selectedPage) => setPage(selectedPage)}
+                    color="primary"
+                  />
+                </Stack>
+              )}
+            </Paper>
+          </Stack>
+        ))}
+
+      <Dialog
+        open={Boolean(editingGroup)}
+        onClose={() => !saving && setEditingGroup(null)}
+        fullWidth
+        maxWidth="sm"
+      >
+        <DialogTitle>Edit group details</DialogTitle>
+        <form onSubmit={(event) => void updateGroup(event)}>
+          <DialogContent>
+            <Stack spacing={2} sx={{ pt: 1 }}>
+              <TextField
+                required
+                label="Group name"
+                value={editForm.group_name}
+                onChange={(event) =>
+                  setEditForm((current) => ({
+                    ...current,
+                    group_name: event.target.value,
+                  }))
+                }
+              />
+              <TextField
+                required
+                type="number"
+                inputProps={{ min: 0, step: 1 }}
+                label="Current head count"
+                value={editForm.current_head_count}
+                onChange={(event) =>
+                  setEditForm((current) => ({
+                    ...current,
+                    current_head_count: event.target.value,
+                  }))
+                }
+              />
+              <TextField
+                required
+                label="Status"
+                value={editForm.status}
+                onChange={(event) =>
+                  setEditForm((current) => ({
+                    ...current,
+                    status: event.target.value,
+                  }))
+                }
+              />
+              <TextField
+                label="Remarks"
+                multiline
+                minRows={2}
+                value={editForm.remarks}
+                onChange={(event) =>
+                  setEditForm((current) => ({
+                    ...current,
+                    remarks: event.target.value,
+                  }))
+                }
+              />
+              {actionError && <Alert severity="error">{actionError}</Alert>}
+            </Stack>
+          </DialogContent>
+          <DialogActions>
+            <Button
+              onClick={() => setEditingGroup(null)}
+              disabled={saving}
+            >
+              Cancel
+            </Button>
+            <Button type="submit" variant="contained" disabled={saving}>
+              {saving ? "Saving…" : "Save changes"}
+            </Button>
+          </DialogActions>
+        </form>
+      </Dialog>
+
+      <Dialog
+        open={Boolean(deletingGroup)}
+        onClose={() => !saving && setDeletingGroup(null)}
+        fullWidth
+        maxWidth="xs"
+      >
+        <DialogTitle>Delete animal group?</DialogTitle>
+        <DialogContent>
+          <Typography>
+            Delete{" "}
+            {deletingGroup ? getGroupName(deletingGroup) : "this group"}? This
+            action cannot be undone.
+          </Typography>
+          {actionError && (
+            <Alert severity="error" sx={{ mt: 2 }}>
+              {actionError}
+            </Alert>
+          )}
+        </DialogContent>
+        <DialogActions>
+          <Button
+            onClick={() => setDeletingGroup(null)}
+            disabled={saving}
+          >
+            Cancel
+          </Button>
+          <Button
+            color="error"
+            variant="contained"
+            onClick={() => void deleteGroup()}
+            disabled={saving}
+          >
+            {saving ? "Deleting…" : "Delete group"}
+          </Button>
+        </DialogActions>
+      </Dialog>
+
+      <Dialog
+        open={addOpen}
+        onClose={() => !saving && setAddOpen(false)}
+        fullWidth
+        maxWidth="md"
+        sx={{
+          "& .MuiDialog-paper": {
+            maxWidth: 720,
+            borderRadius: 2,
+          },
+        }}
+      >
+        <DialogTitle sx={{ px: 3, pt: 2.5, pb: 1 }}>
+          <Stack direction="row" alignItems="flex-start" justifyContent="space-between">
+            <Box>
+              <Typography variant="h6" component="h2" fontWeight={700}>
+                Add an animal group
+              </Typography>
+              <Typography variant="caption" color="text.secondary">
+                * Required fields
+              </Typography>
+            </Box>
+            <IconButton
+              aria-label="Close add animal group"
+              onClick={() => setAddOpen(false)}
+              disabled={saving}
+              size="small"
+            >
+              <CloseIcon />
+            </IconButton>
+          </Stack>
+        </DialogTitle>
+        <form onSubmit={(event) => void createGroup(event)}>
+          <DialogContent sx={{ px: 3, py: 2 }}>
+            <Box
+              sx={{
+                display: "grid",
+                gridTemplateColumns: {
+                  xs: "minmax(0, 1fr)",
+                  sm: "repeat(2, minmax(0, 1fr))",
+                },
+                gap: 2,
+              }}
+            >
+              <TextField
+                required
+                fullWidth
+                label="Group name"
+                value={form.group_name}
+                onChange={(event) =>
+                  setForm((current) => ({
+                    ...current,
+                    group_name: event.target.value,
+                  }))
+                }
+              />
+              <TextField
+                required
+                fullWidth
+                select
+                SelectProps={{ native: true }}
+                label="Species"
+                InputLabelProps={{ shrink: true }}
+                value={form.species_id}
+                disabled={speciesLoading || speciesOptions.length === 0}
+                onChange={(event) =>
+                  setForm((current) => ({
+                    ...current,
+                    species_id: event.target.value,
+                  }))
+                }
+              >
+                <option value="" disabled>
+                  Choose the species type
+                </option>
+                {speciesOptions.map((species) => (
+                  <option key={species.species_id} value={species.species_id}>
+                    {species.species_name}
+                  </option>
+                ))}
+              </TextField>
+              <TextField
+                required
+                fullWidth
+                select
+                SelectProps={{ native: true }}
+                label="Sex"
+                value={form.sex}
+                onChange={(event) =>
+                  setForm((current) => ({
+                    ...current,
+                    sex: event.target.value,
+                  }))
+                }
+              >
+                <option value="mixed">Mixed</option>
+                <option value="female">Female</option>
+                <option value="male">Male</option>
+              </TextField>
+              <TextField
+                required
+                fullWidth
+                type="date"
+                label="Date established"
+                InputLabelProps={{ shrink: true }}
+                value={form.date_established}
+                onChange={(event) =>
+                  setForm((current) => ({
+                    ...current,
+                    date_established: event.target.value,
+                  }))
+                }
+              />
+              <TextField
+                required
+                fullWidth
+                type="number"
+                inputProps={{ min: 0, step: 1 }}
+                label="Initial head count"
+                value={form.initial_head_count}
+                onChange={(event) =>
+                  setForm((current) => ({
+                    ...current,
+                    initial_head_count: event.target.value,
+                  }))
+                }
+              />
+              <TextField
+                required
+                fullWidth
+                type="number"
+                inputProps={{ min: 0, step: 1 }}
+                label="Current head count"
+                value={form.current_head_count}
+                onChange={(event) =>
+                  setForm((current) => ({
+                    ...current,
+                    current_head_count: event.target.value,
+                  }))
+                }
+              />
+              <TextField
+                required
+                fullWidth
+                label="Status"
+                value={form.status}
+                onChange={(event) =>
+                  setForm((current) => ({
+                    ...current,
+                    status: event.target.value,
+                  }))
+                }
+                sx={{ gridColumn: "1 / -1" }}
+              />
+              <TextField
+                label="Remarks"
+                fullWidth
+                multiline
+                minRows={2}
+                value={form.remarks}
+                onChange={(event) =>
+                  setForm((current) => ({
+                    ...current,
+                    remarks: event.target.value,
+                  }))
+                }
+                sx={{ gridColumn: "1 / -1" }}
+              />
+              {speciesError && (
+                <Alert severity="error" sx={{ gridColumn: "1 / -1" }}>
+                  {speciesError}
+                </Alert>
+              )}
+              {formError && (
+                <Alert severity="error" sx={{ gridColumn: "1 / -1" }}>
+                  {formError}
+                </Alert>
+              )}
+            </Box>
+          </DialogContent>
+          <DialogActions sx={{ px: 3, pb: 3, pt: 1, gap: 1.5 }}>
+            <Button
+              variant="outlined"
+              onClick={() => setAddOpen(false)}
+              disabled={saving}
+              sx={{ flex: 1, minHeight: 40 }}
+            >
+              Cancel
+            </Button>
+            <Button
+              type="submit"
+              variant="contained"
+              disabled={saving}
+              sx={{ flex: 1, minHeight: 40 }}
+            >
+              {saving ? "Saving…" : "Save animal group"}
+            </Button>
+          </DialogActions>
+        </form>
+      </Dialog>
     </Stack>
   );
 }
