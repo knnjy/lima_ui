@@ -29,6 +29,27 @@ export interface AnimalGroupListApiResponse {
   meta: PageMetaApi;
 }
 
+export interface AnimalGroupLifecycleEvent extends Record<string, unknown> {
+  lifecycle_event_id?: string;
+  event_type?: string;
+  event_date?: string;
+  created_at?: string;
+  head_count_affected?: number | null;
+  signed_change?: number | null;
+  head_count_after?: number | null;
+  animal_id?: string | null;
+  animal_identifier?: string | null;
+  animal_name?: string | null;
+  recorded_by_membership_id?: string | null;
+  remarks?: string | null;
+}
+
+export interface AnimalGroupDetailApiResponse {
+  data: AnimalGroupRecord;
+  history: AnimalGroupLifecycleEvent[];
+  history_total: number;
+}
+
 export interface AnimalGroupSpeciesCount {
   species_id: number | string;
   animal_count: number;

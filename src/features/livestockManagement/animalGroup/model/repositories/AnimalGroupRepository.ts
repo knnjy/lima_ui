@@ -1,5 +1,6 @@
 import type {
   AnimalGroupApiResponse,
+  AnimalGroupDetailApiResponse,
   AnimalGroupListApiResponse,
   AnimalGroupSpeciesCountsApiResponse,
   CreateAnimalGroupPayload,
@@ -15,7 +16,7 @@ export interface AnimalGroupRepository {
   getAnimalGroupSpeciesCounts(
     farmId: string,
   ): Promise<AnimalGroupSpeciesCountsApiResponse>;
-  getAnimalGroup(groupId: string): Promise<AnimalGroupApiResponse>;
+  getAnimalGroup(groupId: string): Promise<AnimalGroupDetailApiResponse>;
   createAnimalGroup(
     payload: CreateAnimalGroupPayload,
   ): Promise<AnimalGroupApiResponse>;
