@@ -32,34 +32,18 @@ import {
   useEffect,
   useMemo,
   useState,
-  type FormEvent,
 } from "react";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { tokens } from "../../../../../shared/theme/tokens";
 import { FarmOverviewBanner } from "../../../presentations/components/FarmOverviewBanner";
-import { CreateAnimalDialog } from "../components/CreateAnimalDialog";
-import {
-  type AnimalRecord,
-  type UpdateAnimalPayload,
-} from "../../model/entities/Animal";
+import { AnimalFormDialog } from "../components/AnimalFormDialog";
+import type { AnimalRecord } from "../../model/entities/Animal";
 import { supabaseAnimalRepository } from "../../model/repositories/supabaseAnimalRepository";
 import { supabaseSpeciesRepository } from "../../model/repositories/supabaseSpeciesRepository";
 import { speciesNameForId, type SpeciesRecord } from "../../model/entities/Species";
-import { ApiError } from "../../../../../app/providers/clients/api_client";
 
 type LoadStatus = "loading" | "ready" | "error";
 type DialogMode = "details" | "edit" | "delete";
-
-interface AnimalEditForm {
-  species_id: string;
-  breed_id: string;
-  animal_group_id: string;
-  identifier_number: string;
-  name: string;
-  sex: string;
-  birth_date: string;
-  remarks: string;
-}
 
 function readText(value: unknown): string | null {
   if (typeof value === "string" && value.trim()) return value.trim();
@@ -119,19 +103,6 @@ function getAnimalId(animal: AnimalRecord) {
   return readText(animal.animal_id) ?? readText(animal.id);
 }
 
-function toEditForm(animal: AnimalRecord): AnimalEditForm {
-  return {
-    species_id: readText(animal.species_id) ?? "",
-    breed_id: readText(animal.breed_id) ?? "",
-    animal_group_id: readText(animal.animal_group_id) ?? "",
-    identifier_number: readText(animal.identifier_number) ?? "",
-    name: readText(animal.name) ?? "",
-    sex: readText(animal.sex) ?? "",
-    birth_date: readText(animal.birth_date) ?? "",
-    remarks: readText(animal.remarks) ?? "",
-  };
-}
-
 export function AnimalSpeciesView() {
   const { farmId = "", speciesId = "" } = useParams();
   const [searchParams] = useSearchParams();
@@ -146,16 +117,6 @@ export function AnimalSpeciesView() {
     null,
   );
   const [dialogMode, setDialogMode] = useState<DialogMode>("details");
-  const [editForm, setEditForm] = useState<AnimalEditForm>({
-    species_id: "",
-    breed_id: "",
-    animal_group_id: "",
-    identifier_number: "",
-    name: "",
-    sex: "",
-    birth_date: "",
-    remarks: "",
-  });
   const [mutationError, setMutationError] = useState<string | null>(null);
   const [mutating, setMutating] = useState(false);
 
@@ -163,13 +124,7 @@ export function AnimalSpeciesView() {
     setStatus("loading");
     try {
       const species = await supabaseSpeciesRepository.getSpecies();
-      let response: AnimalRecord[];
-      try {
-        response = await supabaseAnimalRepository.getAllMyAnimals(farmId, 10);
-      } catch (error) {
-        if (!(error instanceof ApiError) || error.status !== 405) throw error;
-        response = await supabaseAnimalRepository.getAllMyAnimalsBySpecies(farmId, speciesId, 10);
-      }
+      const response = await supabaseAnimalRepository.getAllMyAnimalsBySpecies(farmId, speciesId, 10);
       setAnimals(response);
       setSpeciesList(species);
       setPage(0);
@@ -230,10 +185,6 @@ export function AnimalSpeciesView() {
 
   const openEdit = (animal: AnimalRecord) => {
     setSelectedAnimal(animal);
-    setEditForm({
-      ...toEditForm(animal),
-      species_id: readText(animal.species_id) ?? speciesId,
-    });
     setMutationError(null);
     setDialogMode("edit");
   };
@@ -249,42 +200,6 @@ export function AnimalSpeciesView() {
     setSelectedAnimal(null);
     setDialogMode("details");
     setMutationError(null);
-  };
-
-  const updateAnimal = async (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    if (!selectedAnimalId) {
-      setMutationError("This animal is missing an ID and cannot be updated.");
-      return;
-    }
-
-    const payload: UpdateAnimalPayload = {
-      species_id: Number(editForm.species_id),
-      breed_id: editForm.breed_id ? Number(editForm.breed_id) : null,
-      animal_group_id: editForm.animal_group_id.trim() || null,
-      identifier_number: editForm.identifier_number.trim(),
-      name: editForm.name.trim(),
-      sex: editForm.sex.trim(),
-      birth_date: editForm.birth_date,
-      remarks: editForm.remarks.trim(),
-    };
-
-    setMutating(true);
-    setMutationError(null);
-    try {
-      await supabaseAnimalRepository.updateAnimal(selectedAnimalId, payload);
-      setSelectedAnimal((current) =>
-        current ? { ...current, ...payload } : current,
-      );
-      setDialogMode("details");
-      await load();
-    } catch (error) {
-      setMutationError(
-        error instanceof Error ? error.message : "We couldn't update this animal.",
-      );
-    } finally {
-      setMutating(false);
-    }
   };
 
   const deleteAnimal = async () => {
@@ -552,7 +467,7 @@ export function AnimalSpeciesView() {
       )}
 
       <Dialog
-        open={selectedAnimal !== null}
+        open={selectedAnimal !== null && dialogMode !== "edit"}
         onClose={closeDialog}
         fullWidth
         maxWidth="md"
@@ -560,9 +475,7 @@ export function AnimalSpeciesView() {
         {selectedAnimal && (
           <>
             <DialogTitle>
-              {dialogMode === "edit"
-                ? "Edit animal details"
-                : dialogMode === "delete"
+              {dialogMode === "delete"
                   ? "Delete animal?"
                   : readText(selectedAnimal.name) ??
                     readText(selectedAnimal.identifier_number) ??
@@ -612,108 +525,6 @@ export function AnimalSpeciesView() {
                 </Box>
               )}
 
-              {dialogMode === "edit" && (
-                <Stack
-                  id="edit-animal-form"
-                  component="form"
-                  spacing={2}
-                  onSubmit={(event: FormEvent<HTMLFormElement>) =>
-                    void updateAnimal(event)
-                  }
-                >
-                  <TextField
-                    required
-                    label="Name"
-                    value={editForm.name}
-                    onChange={(event) =>
-                      setEditForm((form) => ({
-                        ...form,
-                        name: event.target.value,
-                      }))
-                    }
-                  />
-                  <TextField
-                    required
-                    label="Identifier number"
-                    value={editForm.identifier_number}
-                    onChange={(event) =>
-                      setEditForm((form) => ({
-                        ...form,
-                        identifier_number: event.target.value,
-                      }))
-                    }
-                  />
-                  <TextField
-                    required
-                    type="number"
-                    label="Species ID"
-                    value={editForm.species_id}
-                    onChange={(event) =>
-                      setEditForm((form) => ({
-                        ...form,
-                        species_id: event.target.value,
-                      }))
-                    }
-                  />
-                  <TextField
-                    type="number"
-                    label="Breed ID"
-                    value={editForm.breed_id}
-                    onChange={(event) =>
-                      setEditForm((form) => ({
-                        ...form,
-                        breed_id: event.target.value,
-                      }))
-                    }
-                  />
-                  <TextField
-                    label="Animal group ID"
-                    value={editForm.animal_group_id}
-                    onChange={(event) =>
-                      setEditForm((form) => ({
-                        ...form,
-                        animal_group_id: event.target.value,
-                      }))
-                    }
-                  />
-                  <TextField
-                    required
-                    label="Sex"
-                    value={editForm.sex}
-                    onChange={(event) =>
-                      setEditForm((form) => ({
-                        ...form,
-                        sex: event.target.value,
-                      }))
-                    }
-                  />
-                  <TextField
-                    type="date"
-                    label="Birth date"
-                    InputLabelProps={{ shrink: true }}
-                    value={editForm.birth_date}
-                    onChange={(event) =>
-                      setEditForm((form) => ({
-                        ...form,
-                        birth_date: event.target.value,
-                      }))
-                    }
-                  />
-                  <TextField
-                    label="Remarks"
-                    multiline
-                    minRows={2}
-                    value={editForm.remarks}
-                    onChange={(event) =>
-                      setEditForm((form) => ({
-                        ...form,
-                        remarks: event.target.value,
-                      }))
-                    }
-                  />
-                </Stack>
-              )}
-
               {dialogMode === "delete" && (
                 <Typography>
                   Delete{" "}
@@ -754,25 +565,6 @@ export function AnimalSpeciesView() {
                 </Button>
               )}
 
-              {dialogMode === "edit" && (
-                <>
-                  <Button
-                    onClick={closeDialog}
-                    disabled={mutating}
-                  >
-                    Cancel
-                  </Button>
-                  <Button
-                    type="submit"
-                    form="edit-animal-form"
-                    variant="contained"
-                    disabled={mutating}
-                  >
-                    {mutating ? "Saving…" : "Save changes"}
-                  </Button>
-                </>
-              )}
-
               {dialogMode === "delete" && (
                 <>
                   <Button
@@ -799,11 +591,27 @@ export function AnimalSpeciesView() {
           </>
         )}
       </Dialog>
-      <CreateAnimalDialog
-        open={addOpen}
+      <AnimalFormDialog
+        open={addOpen || (dialogMode === "edit" && selectedAnimal !== null)}
         farmId={farmId}
-        onClose={() => setAddOpen(false)}
-        onCreated={load}
+        mode={dialogMode === "edit" ? "update" : "add"}
+        animal={dialogMode === "edit" ? selectedAnimal ?? undefined : undefined}
+        animalId={dialogMode === "edit" ? selectedAnimalId ?? undefined : undefined}
+        onClose={() => {
+          if (dialogMode === "edit") {
+            setDialogMode("details");
+            setMutationError(null);
+          } else {
+            setAddOpen(false);
+          }
+        }}
+        onSaved={async () => {
+          if (dialogMode === "edit") {
+            setSelectedAnimal(null);
+            setDialogMode("details");
+          }
+          await load();
+        }}
       />
     </Stack>
   );

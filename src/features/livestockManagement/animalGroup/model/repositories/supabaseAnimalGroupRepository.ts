@@ -3,6 +3,7 @@ import { AnimalEndpoints } from "../../../../../app/providers/endpoints/animal_e
 import type {
   AnimalGroupApiResponse,
   AnimalGroupListApiResponse,
+  AnimalGroupSpeciesCountsApiResponse,
   CreateAnimalGroupPayload,
   UpdateAnimalGroupPayload,
 } from "../entities/AnimalGroup";
@@ -12,6 +13,12 @@ export const supabaseAnimalGroupRepository: AnimalGroupRepository = {
   getMyAnimalGroups(farmId: string, page: number, pageSize: number) {
     return apiClient.get<AnimalGroupListApiResponse>(
       AnimalEndpoints.getGroupList(farmId, page, pageSize),
+    );
+  },
+
+  getAnimalGroupSpeciesCounts(farmId: string) {
+    return apiClient.get<AnimalGroupSpeciesCountsApiResponse>(
+      AnimalEndpoints.getGroupSpeciesCounts(farmId),
     );
   },
 

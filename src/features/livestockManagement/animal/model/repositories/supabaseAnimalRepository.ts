@@ -3,7 +3,10 @@ import { AnimalEndpoints } from "../../../../../app/providers/endpoints/animal_e
 import type {
   AnimalApiResponse,
   AnimalDetailApiResponse,
+  AnimalLifecycleEvent,
   AnimalListApiResponse,
+  AnimalSpeciesCountsApiResponse,
+  CreateAnimalLifecycleEventPayload,
   CreateAnimalPayload,
   UpdateAnimalPayload,
 } from "../entities/Animal";
@@ -52,9 +55,25 @@ export const supabaseAnimalRepository: AnimalRepository = {
     return animals;
   },
 
+  getAnimalSpeciesCounts(farmId: string) {
+    return apiClient.get<AnimalSpeciesCountsApiResponse>(
+      AnimalEndpoints.getSpeciesCounts(farmId),
+    );
+  },
+
   getAnimalById(animalId: string) {
     return apiClient.get<AnimalDetailApiResponse>(
       AnimalEndpoints.getById(animalId),
+    );
+  },
+
+  createAnimalLifecycleEvent(
+    animalId: string,
+    payload: CreateAnimalLifecycleEventPayload,
+  ) {
+    return apiClient.post<AnimalLifecycleEvent>(
+      AnimalEndpoints.createLifecycleEvent(animalId),
+      payload,
     );
   },
 

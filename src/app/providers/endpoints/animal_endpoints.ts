@@ -1,10 +1,6 @@
 export class AnimalEndpoints {
   // Animals
-  static getList = (
-    farmId: string,
-    page: number,
-    pageSize: number,
-  ) =>
+  static getList = (farmId: string, page: number, pageSize: number) =>
     `/me/animals/${farmId}?${new URLSearchParams({
       page: String(page),
       page_size: String(pageSize),
@@ -15,11 +11,17 @@ export class AnimalEndpoints {
     page: number,
     pageSize: number,
   ) =>
-    `/me/animals/${encodeURIComponent(farmId)}/species/${encodeURIComponent(String(speciesId))}?${new URLSearchParams({
-      page: String(page),
-      page_size: String(pageSize),
-    })}`;
-  static readonly create = '/me/animals';
+    `/me/animals/${encodeURIComponent(farmId)}/species/${encodeURIComponent(String(speciesId))}?${new URLSearchParams(
+      {
+        page: String(page),
+        page_size: String(pageSize),
+      },
+    )}`;
+  static getSpeciesCounts = (farmId: string) =>
+    `/me/animals/${encodeURIComponent(farmId)}/species-counts`;
+  static createLifecycleEvent = (animalId: string) =>
+    `/me/animals/${encodeURIComponent(animalId)}/lifecycle-events`;
+  static readonly create = "/me/animals";
 
   static getById = (animalId: string) => `/me/animals/id/${animalId}`;
   static update = (animalId: string) => `/me/animals/${animalId}`;
@@ -31,7 +33,9 @@ export class AnimalEndpoints {
       page: String(page),
       page_size: String(pageSize),
     })}`;
-  static readonly createGroup = '/me/animal-groups';
+  static getGroupSpeciesCounts = (farmId: string) =>
+    `/me/animal-groups/${encodeURIComponent(farmId)}/species-counts`;
+  static readonly createGroup = "/me/animal-groups";
 
   static getGroupById = (groupId: string) => `/me/animal-groups/id/${groupId}`;
   static updateGroup = (groupId: string) => `/me/animal-groups/${groupId}`;

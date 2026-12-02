@@ -28,4 +28,17 @@ export interface AnimalGroupListApiResponse {
   data: AnimalGroupRecord[];
   meta: PageMetaApi;
 }
+
+export interface AnimalGroupSpeciesCount {
+  species_id: number | string;
+  animal_count: number;
+  animal_group_count: number;
+}
+
+export interface AnimalGroupSpeciesCountsApiResponse {
+  data: AnimalGroupSpeciesCount[];
+  total_animal_count: number;
+  total_animal_group_count: number;
+}
+
 export type AnimalGroupApiResponse = AnimalGroupRecord;

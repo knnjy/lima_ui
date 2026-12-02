@@ -1,4 +1,5 @@
 import {
+  Add as AddIcon,
   ArrowBack as ArrowBackIcon,
   EditOutlined as EditOutlinedIcon,
   PetsOutlined as PetsOutlinedIcon,
@@ -18,18 +19,14 @@ import {
   TextField,
   Typography,
 } from "@mui/material";
-import {
-  useCallback,
-  useEffect,
-  useState,
-  type FormEvent,
-} from "react";
+import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
+import { ApiError } from "../../../../../app/providers/clients/api_client";
 import { tokens } from "../../../../../shared/theme/tokens";
 import {
   type AnimalLifecycleEvent,
   type AnimalRecord,
-  type UpdateAnimalPayload,
+  type CreateAnimalLifecycleEventPayload,
 } from "../../model/entities/Animal";
 import {
   speciesNameForId,
@@ -37,18 +34,71 @@ import {
 } from "../../model/entities/Species";
 import { supabaseAnimalRepository } from "../../model/repositories/supabaseAnimalRepository";
 import { supabaseSpeciesRepository } from "../../model/repositories/supabaseSpeciesRepository";
+import { AnimalFormDialog } from "../components/AnimalFormDialog";
 
 type LoadStatus = "loading" | "ready" | "error" | "notFound";
 
-interface AnimalEditForm {
-  species_id: string;
-  breed_id: string;
-  animal_group_id: string;
-  identifier_number: string;
-  name: string;
-  sex: string;
-  birth_date: string;
+interface LifecycleEventForm {
+  event_type: string;
+  event_date: string;
   remarks: string;
+}
+
+const lifecycleEventTypes = [
+  "initial",
+  "born",
+  "purchased",
+  "sold",
+  "died",
+  "harvested",
+  "culled",
+  "lost",
+  "correction_increase",
+  "correction_decrease",
+] as const;
+
+type LifecycleEventType = (typeof lifecycleEventTypes)[number];
+
+const lifecycleEventColors: Record<string, { background: string; foreground: string }> = {
+  initial: { background: "#EAF1E4", foreground: "#2E663A" },
+  born: { background: "#E1F3EC", foreground: "#146C43" },
+  purchased: { background: "#E8F1FB", foreground: "#215EA8" },
+  sold: { background: "#EFE9FA", foreground: "#6241A6" },
+  died: { background: "#FCE8E6", foreground: "#B3261E" },
+  harvested: { background: "#FFF0E1", foreground: "#A84A0A" },
+  culled: { background: "#F8E2E2", foreground: "#8E2323" },
+  lost: { background: "#FFF4D6", foreground: "#835900" },
+  correction_increase: { background: "#E2F4F2", foreground: "#126E66" },
+  correction_decrease: { background: "#E8EDF4", foreground: "#40566F" },
+};
+
+function getLifecycleEventColors(eventType?: string) {
+  return lifecycleEventColors[eventType ?? ""] ?? {
+    background: tokens.colors.background.subtle,
+    foreground: tokens.colors.text.secondary,
+  };
+}
+
+function formatLifecycleEventType(eventType?: string) {
+  return eventType?.replace(/_/g, " ") ?? "Lifecycle event";
+}
+
+function isLifecycleEventType(value: string): value is LifecycleEventType {
+  return lifecycleEventTypes.some((eventType) => eventType === value);
+}
+
+function createInitialLifecycleEventForm(): LifecycleEventForm {
+  const today = new Date();
+  const eventDate = [
+    today.getFullYear(),
+    String(today.getMonth() + 1).padStart(2, "0"),
+    String(today.getDate()).padStart(2, "0"),
+  ].join("-");
+  return {
+    event_type: "",
+    event_date: eventDate,
+    remarks: "",
+  };
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -81,22 +131,6 @@ function readAnimalField(animal: AnimalRecord, keys: string[]): string | null {
 
 function getAnimalId(animal: AnimalRecord): string | null {
   return readText(animal.animal_id) ?? readText(animal.id);
-}
-
-function toEditForm(
-  animal: AnimalRecord,
-  speciesId: string,
-): AnimalEditForm {
-  return {
-    species_id: readText(animal.species_id) ?? speciesId,
-    breed_id: readText(animal.breed_id) ?? "",
-    animal_group_id: readText(animal.animal_group_id) ?? "",
-    identifier_number: readText(animal.identifier_number) ?? "",
-    name: readText(animal.name) ?? "",
-    sex: readText(animal.sex) ?? "",
-    birth_date: readText(animal.birth_date) ?? "",
-    remarks: readText(animal.remarks) ?? "",
-  };
 }
 
 function formatDate(value: string | null): string | null {
@@ -152,18 +186,11 @@ export function AnimalRecordView() {
   const [status, setStatus] = useState<LoadStatus>("loading");
   const [loadError, setLoadError] = useState<string | null>(null);
   const [editOpen, setEditOpen] = useState(false);
-  const [editForm, setEditForm] = useState<AnimalEditForm>({
-    species_id: "",
-    breed_id: "",
-    animal_group_id: "",
-    identifier_number: "",
-    name: "",
-    sex: "",
-    birth_date: "",
-    remarks: "",
-  });
-  const [editError, setEditError] = useState<string | null>(null);
-  const [saving, setSaving] = useState(false);
+  const [addEventOpen, setAddEventOpen] = useState(false);
+  const [eventForm, setEventForm] = useState(createInitialLifecycleEventForm);
+  const [eventFormError, setEventFormError] = useState<string | null>(null);
+  const [eventSaving, setEventSaving] = useState(false);
+  const [unavailableEventTypes, setUnavailableEventTypes] = useState<string[]>([]);
 
   const load = useCallback(async () => {
     setStatus("loading");
@@ -236,44 +263,71 @@ export function AnimalRecordView() {
 
   const openEdit = () => {
     if (!animal) return;
-    setEditForm(toEditForm(animal, speciesId));
-    setEditError(null);
     setEditOpen(true);
   };
 
-  const saveChanges = async (event: FormEvent<HTMLFormElement>) => {
+  const recordedEventTypes = new Set(
+    [
+      ...history
+        .map((event) => event.event_type)
+        .filter((type): type is string => Boolean(type)),
+      ...unavailableEventTypes,
+    ],
+  );
+  const hasDiedEvent = recordedEventTypes.has("died");
+  const hasAvailableEventType = lifecycleEventTypes.some(
+    (eventType) => !recordedEventTypes.has(eventType),
+  );
+
+  const addLifecycleEvent = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    const id = animal ? getAnimalId(animal) : null;
-    if (!id) {
-      setEditError("This animal is missing an ID and cannot be updated.");
+    if (hasDiedEvent) {
+      setEventFormError("No lifecycle events can be added after a died event.");
+      return;
+    }
+    if (
+      !isLifecycleEventType(eventForm.event_type) ||
+      recordedEventTypes.has(eventForm.event_type)
+    ) {
+      setEventFormError("Choose an event type that has not already been recorded.");
       return;
     }
 
-    const payload: UpdateAnimalPayload = {
-      species_id: Number(editForm.species_id),
-      breed_id: editForm.breed_id ? Number(editForm.breed_id) : null,
-      animal_group_id: editForm.animal_group_id.trim() || null,
-      identifier_number: editForm.identifier_number.trim(),
-      name: editForm.name.trim(),
-      sex: editForm.sex.trim(),
-      birth_date: editForm.birth_date,
-      remarks: editForm.remarks.trim(),
+    const payload: CreateAnimalLifecycleEventPayload = {
+      event_type: eventForm.event_type,
+      event_date: eventForm.event_date,
+      remarks: eventForm.remarks.trim(),
     };
 
-    setSaving(true);
-    setEditError(null);
+    setEventSaving(true);
+    setEventFormError(null);
     try {
-      await supabaseAnimalRepository.updateAnimal(id, payload);
-      setEditOpen(false);
+      await supabaseAnimalRepository.createAnimalLifecycleEvent(
+        animalId,
+        payload,
+      );
+      setEventForm(createInitialLifecycleEventForm());
+      setAddEventOpen(false);
       await load();
     } catch (error) {
-      setEditError(
+      if (error instanceof ApiError && error.status === 409) {
+        setUnavailableEventTypes((current) =>
+          current.includes(eventForm.event_type)
+            ? current
+            : [...current, eventForm.event_type],
+        );
+        setEventFormError(error.message);
+        await load();
+        return;
+      }
+
+      setEventFormError(
         error instanceof Error
           ? error.message
-          : "We couldn't update this animal.",
+          : "We couldn't add this lifecycle event.",
       );
     } finally {
-      setSaving(false);
+      setEventSaving(false);
     }
   };
 
@@ -482,9 +536,33 @@ export function AnimalRecordView() {
           </Paper>
 
           <Paper variant="outlined" sx={{ p: 2.5, borderRadius: 3 }}>
-            <Typography variant="h6" component="h2" fontWeight={700}>
-              {animalName} · Lifecycle history
-            </Typography>
+            <Stack
+              direction={{ xs: "column", sm: "row" }}
+              justifyContent="space-between"
+              alignItems={{ xs: "stretch", sm: "center" }}
+              spacing={1.5}
+            >
+              <Typography variant="h6" component="h2" fontWeight={700}>
+                {animalName} · Lifecycle history
+              </Typography>
+              <Button
+                variant="outlined"
+                startIcon={<AddIcon />}
+                disabled={hasDiedEvent || !hasAvailableEventType}
+                onClick={() => {
+                  setEventForm(createInitialLifecycleEventForm());
+                  setEventFormError(null);
+                  setAddEventOpen(true);
+                }}
+              >
+                Add event
+              </Button>
+            </Stack>
+            {hasDiedEvent && (
+              <Alert severity="warning" sx={{ mt: 1.5 }}>
+                This animal has a died event. No further lifecycle events can be added.
+              </Alert>
+            )}
             {history.length === 0 ? (
               <Typography color="text.secondary" sx={{ mt: 1.5 }}>
                 Lifecycle events are not available for this animal yet.
@@ -506,9 +584,17 @@ export function AnimalRecordView() {
                       justifyContent="space-between"
                       spacing={0.5}
                     >
-                      <Typography fontWeight={700}>
-                        {event.event_type ?? "Lifecycle event"}
-                      </Typography>
+                      <Chip
+                        size="small"
+                        label={formatLifecycleEventType(event.event_type)}
+                        sx={{
+                          alignSelf: "flex-start",
+                          bgcolor: getLifecycleEventColors(event.event_type).background,
+                          color: getLifecycleEventColors(event.event_type).foreground,
+                          fontWeight: 700,
+                          textTransform: "capitalize",
+                        }}
+                      />
                       <Typography variant="body2" color="text.secondary">
                         {formatDate(readText(event.event_date)) ?? "Date unavailable"}
                       </Typography>
@@ -590,121 +676,93 @@ export function AnimalRecordView() {
       )}
 
       <Dialog
-        open={editOpen}
-        onClose={() => {
-          if (!saving) setEditOpen(false);
-        }}
+        open={addEventOpen}
+        onClose={() => !eventSaving && setAddEventOpen(false)}
         fullWidth
         maxWidth="sm"
       >
-        <DialogTitle>Edit animal details</DialogTitle>
-        <Box
-          component="form"
-          id="animal-record-edit-form"
-          onSubmit={(event: FormEvent<HTMLFormElement>) => void saveChanges(event)}
-        >
+        <DialogTitle>Add lifecycle event</DialogTitle>
+        <Box component="form" onSubmit={addLifecycleEvent}>
           <DialogContent dividers>
             <Stack spacing={2}>
               <TextField
                 required
-                label="Name"
-                value={editForm.name}
-                onChange={(event) =>
-                  setEditForm((form) => ({ ...form, name: event.target.value }))
-                }
-              />
+                select
+                label="Event type"
+                value={eventForm.event_type}
+                SelectProps={{ native: true }}
+                onChange={(event) => {
+                  setEventForm((current) => ({
+                    ...current,
+                    event_type: event.target.value,
+                  }));
+                  setEventFormError(null);
+                }}
+              >
+                <option value="" disabled>
+                  Choose event type
+                </option>
+                {lifecycleEventTypes.map((eventType) => (
+                  <option
+                    key={eventType}
+                    value={eventType}
+                    disabled={recordedEventTypes.has(eventType)}
+                  >
+                    {eventType.replace(/_/g, " ")}
+                  </option>
+                ))}
+              </TextField>
               <TextField
                 required
-                label="Identifier number"
-                value={editForm.identifier_number}
-                onChange={(event) =>
-                  setEditForm((form) => ({
-                    ...form,
-                    identifier_number: event.target.value,
-                  }))
-                }
-              />
-              <TextField
-                required
-                type="number"
-                label="Species ID"
-                value={editForm.species_id}
-                onChange={(event) =>
-                  setEditForm((form) => ({
-                    ...form,
-                    species_id: event.target.value,
-                  }))
-                }
-              />
-              <TextField
-                type="number"
-                label="Breed ID"
-                value={editForm.breed_id}
-                onChange={(event) =>
-                  setEditForm((form) => ({
-                    ...form,
-                    breed_id: event.target.value,
-                  }))
-                }
-              />
-              <TextField
-                label="Animal group ID"
-                value={editForm.animal_group_id}
-                onChange={(event) =>
-                  setEditForm((form) => ({
-                    ...form,
-                    animal_group_id: event.target.value,
-                  }))
-                }
-              />
-              <TextField
-                required
-                label="Sex"
-                value={editForm.sex}
-                onChange={(event) =>
-                  setEditForm((form) => ({ ...form, sex: event.target.value }))
-                }
-              />
-              <TextField
                 type="date"
-                label="Birth date"
+                label="Event date"
                 InputLabelProps={{ shrink: true }}
-                value={editForm.birth_date}
+                value={eventForm.event_date}
                 onChange={(event) =>
-                  setEditForm((form) => ({
-                    ...form,
-                    birth_date: event.target.value,
+                  setEventForm((current) => ({
+                    ...current,
+                    event_date: event.target.value,
                   }))
                 }
               />
               <TextField
-                label="Remarks"
+                label="Remarks (optional)"
                 multiline
                 minRows={2}
-                value={editForm.remarks}
+                value={eventForm.remarks}
                 onChange={(event) =>
-                  setEditForm((form) => ({
-                    ...form,
+                  setEventForm((current) => ({
+                    ...current,
                     remarks: event.target.value,
                   }))
                 }
               />
-              {editError && <Alert severity="error">{editError}</Alert>}
+              {eventFormError && <Alert severity="error">{eventFormError}</Alert>}
             </Stack>
           </DialogContent>
           <DialogActions sx={{ px: 3, py: 2 }}>
             <Button
-              onClick={() => setEditOpen(false)}
-              disabled={saving}
+              onClick={() => setAddEventOpen(false)}
+              disabled={eventSaving}
             >
               Cancel
             </Button>
-            <Button type="submit" variant="contained" disabled={saving}>
-              {saving ? "Saving…" : "Save changes"}
+            <Button type="submit" variant="contained" disabled={eventSaving}>
+              {eventSaving ? "Adding…" : "Add event"}
             </Button>
           </DialogActions>
         </Box>
       </Dialog>
+
+      <AnimalFormDialog
+        open={editOpen}
+        farmId={farmId}
+        mode="update"
+        animal={animal ?? undefined}
+        animalId={animal ? getAnimalId(animal) ?? undefined : undefined}
+        onClose={() => setEditOpen(false)}
+        onSaved={load}
+      />
     </Stack>
   );
 }

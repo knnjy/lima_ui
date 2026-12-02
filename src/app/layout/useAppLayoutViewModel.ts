@@ -1,12 +1,14 @@
 import { useCallback, useMemo, useState } from "react";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
 import type { NavItemId } from "../../shared/types/navigation";
+import { signOut } from "../../features/authentication/model/auth_model";
 import { FARM_NAV_ITEMS } from "./navigation/farmNavigation";
 
 export function useAppLayoutViewModel() {
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [hasNotifications, setHasNotifications] = useState(true);
+  const [logoutError, setLogoutError] = useState<string | null>(null);
   const [livestockExpandedOverride, setLivestockExpandedOverride] =
     useState<boolean | null>(null);
   const [healthExpandedOverride, setHealthExpandedOverride] =
@@ -116,9 +118,20 @@ export function useAppLayoutViewModel() {
     console.log("Log Activity clicked");
   }, []);
 
-  const onLogout = useCallback(() => {
-    console.log("Logout clicked");
-  }, []);
+  const onLogout = useCallback(async () => {
+    setLogoutError(null);
+    try {
+      const { error } = await signOut();
+      if (error) throw error;
+      navigate("/login", { replace: true });
+    } catch (error) {
+      setLogoutError(
+        error instanceof Error ? error.message : "We couldn't log you out.",
+      );
+    }
+  }, [navigate]);
+
+  const clearLogoutError = useCallback(() => setLogoutError(null), []);
 
   return {
     sidebarCollapsed,
@@ -131,6 +144,7 @@ export function useAppLayoutViewModel() {
         : null,
     searchQuery,
     hasNotifications,
+    logoutError,
     currentUser,
     farmProfile,
     navItems: FARM_NAV_ITEMS,
@@ -143,6 +157,7 @@ export function useAppLayoutViewModel() {
     clearNotifications,
     onLogActivity,
     onLogout,
+    clearLogoutError,
   };
 }
 

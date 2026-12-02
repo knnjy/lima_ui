@@ -21,6 +21,7 @@ export interface UpdateAnimalPayload {
   name?: string;
   sex?: string;
   birth_date?: string;
+  current_status?: string;
   remarks?: string;
 }
 
@@ -47,6 +48,16 @@ export interface AnimalListApiResponse {
   meta: PageMetaApi;
 }
 
+export interface AnimalSpeciesCount {
+  species_id: number | string;
+  animal_count: number;
+}
+
+export interface AnimalSpeciesCountsApiResponse {
+  data: AnimalSpeciesCount[];
+  total_animal_count: number;
+}
+
 export interface AnimalLifecycleEvent extends Record<string, unknown> {
   lifecycle_event_id?: string;
   event_type?: string;
@@ -57,6 +68,12 @@ export interface AnimalLifecycleEvent extends Record<string, unknown> {
   animal_name?: string | null;
   recorded_by_membership_id?: string;
   remarks?: string | null;
+}
+
+export interface CreateAnimalLifecycleEventPayload {
+  event_type: string;
+  event_date: string;
+  remarks: string;
 }
 
 export interface AnimalDetailApiResponse {

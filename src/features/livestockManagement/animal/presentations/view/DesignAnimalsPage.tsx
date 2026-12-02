@@ -18,9 +18,9 @@ import { FarmOverviewBanner } from "../../../presentations/components/FarmOvervi
 import cattleImage from "../assets/cattle.png";
 import chickenImage from "../assets/chickens.png";
 import pigImage from "../assets/pigs.png";
-import type { AnimalRecord } from "../../model/entities/Animal";
+import type { AnimalSpeciesCount } from "../../model/entities/Animal";
+import type { AnimalGroupSpeciesCount } from "../../../animalGroup/model/entities/AnimalGroup";
 import {
-  speciesIdForName,
   speciesNameForId,
   type SpeciesRecord,
 } from "../../model/entities/Species";
@@ -29,84 +29,55 @@ import { tokens } from "../../../../../shared/theme/tokens";
 interface AnimalType {
   key: string;
   name: string;
-  animals: AnimalRecord[];
-  groupCount: number;
+  animalCount: number;
+  animalGroupCount: number;
 }
 
 interface Props {
-  animals: AnimalRecord[];
+  speciesCounts: AnimalSpeciesCount[];
+  groupSpeciesCounts: AnimalGroupSpeciesCount[];
+  totalAnimalCount: number;
+  totalAnimalGroupCount: number;
   species: SpeciesRecord[];
   onAddAnimal: () => void;
   onSelectSpecies: (speciesId: string, speciesName: string) => void;
   children?: ReactNode;
 }
 
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
-}
+function getAnimalTypes(
+  speciesCounts: AnimalSpeciesCount[],
+  groupSpeciesCounts: AnimalGroupSpeciesCount[],
+  speciesList: SpeciesRecord[],
+): AnimalType[] {
+  const groupCountsBySpecies = new Map(
+    groupSpeciesCounts.map((item) => [
+      String(item.species_id),
+      item.animal_group_count,
+    ]),
+  );
 
-function readText(value: unknown): string | null {
-  if (typeof value === "string" && value.trim()) return value.trim();
-  if (typeof value === "number") return String(value);
-  return null;
-}
+  return speciesCounts
+    .filter((item) => item.animal_count > 0)
+    .map((item) => {
+      const key = String(item.species_id);
+      return {
+        key,
+        name: speciesNameForId(speciesList, key) ?? `Species ${key}`,
+        animalCount: item.animal_count,
+        animalGroupCount: groupCountsBySpecies.get(key) ?? 0,
+      };
+    })
+    .sort((left, right) => {
+      const leftId = Number(left.key);
+      const rightId = Number(right.key);
+      const leftHasNumericId = Number.isInteger(leftId);
+      const rightHasNumericId = Number.isInteger(rightId);
 
-function getSpecies(animal: AnimalRecord, speciesList: SpeciesRecord[]) {
-  const species = isRecord(animal.species) ? animal.species : null;
-  const id =
-    readText(animal.species_id) ??
-    speciesIdForName(speciesList, animal.species_name);
-  const embeddedName =
-    readText(animal.species_name) ??
-    readText(species?.species_name) ??
-    readText(species?.name);
-  const mappedSpeciesName = speciesNameForId(speciesList, id);
-
-  return {
-    key: id ?? embeddedName ?? readText(animal.species) ?? "other",
-    name:
-      mappedSpeciesName ??
-      embeddedName ??
-      readText(animal.species) ??
-      (id ? `Species ${id}` : "Other animals"),
-  };
-}
-
-function getAnimalTypes(animals: AnimalRecord[], speciesList: SpeciesRecord[]): AnimalType[] {
-  const types = new Map<string, AnimalType>();
-
-  for (const animal of animals) {
-    const species = getSpecies(animal, speciesList);
-    const type = types.get(species.key) ?? {
-      key: species.key,
-      name: species.name,
-      animals: [],
-      groupCount: 0,
-    };
-
-    type.animals.push(animal);
-    types.set(species.key, type);
-  }
-
-  for (const type of types.values()) {
-    type.groupCount = new Set(
-      type.animals
-        .map((animal) => readText(animal.animal_group_id))
-        .filter((groupId): groupId is string => groupId !== null),
-    ).size;
-  }
-
-  return [...types.values()].sort((left, right) => {
-    const leftId = Number(left.key);
-    const rightId = Number(right.key);
-    const leftHasNumericId = Number.isInteger(leftId);
-    const rightHasNumericId = Number.isInteger(rightId);
-
-    if (leftHasNumericId && rightHasNumericId) return leftId - rightId;
-    if (leftHasNumericId) return -1;
-    if (rightHasNumericId) return 1;
-    return left.name.localeCompare(right.name);
-  });
+      if (leftHasNumericId && rightHasNumericId) return leftId - rightId;
+      if (leftHasNumericId) return -1;
+      if (rightHasNumericId) return 1;
+      return left.name.localeCompare(right.name);
+    });
 }
 
 function getSpeciesImage(name: string) {
@@ -132,13 +103,19 @@ function getSpeciesImage(name: string) {
 }
 
 export function DesignAnimalsPage({
-  animals,
+  speciesCounts,
+  groupSpeciesCounts,
+  totalAnimalCount,
+  totalAnimalGroupCount,
   species,
   onAddAnimal,
   onSelectSpecies,
   children,
 }: Props) {
-  const animalTypes = useMemo(() => getAnimalTypes(animals, species), [animals, species]);
+  const animalTypes = useMemo(
+    () => getAnimalTypes(speciesCounts, groupSpeciesCounts, species),
+    [speciesCounts, groupSpeciesCounts, species],
+  );
 
   return (
     <Stack spacing={3}>
@@ -156,6 +133,12 @@ export function DesignAnimalsPage({
           </Typography>
           <Typography color="text.secondary" sx={{ mt: 0.5 }}>
             Choose an animal type to explore its animals and records.
+          </Typography>
+          <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5 }}>
+            {totalAnimalCount} {totalAnimalCount === 1 ? "animal" : "animals"} total
+            {" · "}
+            {totalAnimalGroupCount}{" "}
+            {totalAnimalGroupCount === 1 ? "group" : "groups"} total
           </Typography>
         </Box>
         <Button
@@ -251,11 +234,11 @@ export function DesignAnimalsPage({
                     {type.name}
                   </Typography>
                   <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5 }}>
-                    {type.animals.length}{" "}
-                    {type.animals.length === 1 ? "animal" : "animals"}
-                    {type.groupCount > 0 &&
-                      ` · ${type.groupCount} ${
-                        type.groupCount === 1 ? "group" : "groups"
+                    {type.animalCount}{" "}
+                    {type.animalCount === 1 ? "animal" : "animals"}
+                    {type.animalGroupCount > 0 &&
+                      ` · ${type.animalGroupCount} ${
+                        type.animalGroupCount === 1 ? "group" : "groups"
                       }`}
                   </Typography>
                   <Stack
