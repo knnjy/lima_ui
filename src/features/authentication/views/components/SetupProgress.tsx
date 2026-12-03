@@ -1,6 +1,6 @@
 import { Box, Step, StepLabel, Stepper } from "@mui/material";
 
-const steps = ["Verify email", "Profile & preferences", "Home"];
+const steps = ["Verify email", "Profile details", "Profile photo", "Home"];
 
 interface Props {
   activeStep: number;

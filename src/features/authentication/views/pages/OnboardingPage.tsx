@@ -14,12 +14,21 @@ import AuthLayout from "../../../../app/layout/AuthLayout";
 import { SetupProgress } from "../components/SetupProgress";
 import { isEmailVerified } from "../../model/auth_model";
 
+type ProfileField = "firstName" | "middleName" | "lastName" | "suffix" | "birthDate" | "gender";
+
 export default function OnboardingPage() {
   const navigate = useNavigate();
   const location = useLocation();
   const state = location.state as { email?: unknown } | null;
   const email = typeof state?.email === "string" ? state.email : "";
-  const [fullName, setFullName] = useState("");
+  const [profile, setProfile] = useState({
+    firstName: "",
+    middleName: "",
+    lastName: "",
+    suffix: "",
+    birthDate: "",
+    gender: "",
+  });
   const [emailUpdates, setEmailUpdates] = useState(true);
   const [verified, setVerified] = useState(false);
 
@@ -42,7 +51,13 @@ export default function OnboardingPage() {
 
   const finishSetup = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    navigate("/home");
+    navigate("/onboarding/photo", {
+      state: { email, profile, emailUpdates },
+    });
+  };
+
+  const updateProfileField = (field: ProfileField, value: string) => {
+    setProfile((current) => ({ ...current, [field]: value }));
   };
 
   if (!verified) {
@@ -66,14 +81,57 @@ export default function OnboardingPage() {
       <SetupProgress activeStep={1} />
       <Box component="form" onSubmit={finishSetup} noValidate>
         <Stack spacing={2.5}>
-          <TextField
-            fullWidth
-            label="Full name"
-            autoComplete="name"
-            value={fullName}
-            onChange={(event) => setFullName(event.target.value)}
-            required
-          />
+          <Box
+            sx={{
+              display: "grid",
+              gridTemplateColumns: { xs: "1fr", sm: "1fr 1fr" },
+              gap: 2,
+            }}
+          >
+            <TextField
+              fullWidth
+              label="First name"
+              autoComplete="given-name"
+              value={profile.firstName}
+              onChange={(event) => updateProfileField("firstName", event.target.value)}
+              required
+            />
+            <TextField
+              fullWidth
+              label="Middle name"
+              autoComplete="additional-name"
+              value={profile.middleName}
+              onChange={(event) => updateProfileField("middleName", event.target.value)}
+            />
+            <TextField
+              fullWidth
+              label="Last name"
+              autoComplete="family-name"
+              value={profile.lastName}
+              onChange={(event) => updateProfileField("lastName", event.target.value)}
+              required
+            />
+            <TextField
+              fullWidth
+              label="Suffix"
+              value={profile.suffix}
+              onChange={(event) => updateProfileField("suffix", event.target.value)}
+            />
+            <TextField
+              fullWidth
+              label="Birth date"
+              type="date"
+              value={profile.birthDate}
+              onChange={(event) => updateProfileField("birthDate", event.target.value)}
+              slotProps={{ inputLabel: { shrink: true } }}
+            />
+            <TextField
+              fullWidth
+              label="Gender"
+              value={profile.gender}
+              onChange={(event) => updateProfileField("gender", event.target.value)}
+            />
+          </Box>
 
           <Typography variant="subtitle1" fontWeight={700}>
             Preferences
@@ -92,7 +150,7 @@ export default function OnboardingPage() {
             type="submit"
             variant="contained"
             size="large"
-            disabled={!fullName.trim()}
+            disabled={!profile.firstName.trim() || !profile.lastName.trim()}
             sx={{ textTransform: "none", minHeight: 48 }}
           >
             Finish setup

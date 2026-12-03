@@ -38,14 +38,28 @@ export function useRegisterViewModel() {
       return;
     }
 
-    const { error: signUpError } = await signUp(
+    const { data: signUpData, error: signUpError } = await signUp(
       email.trim(),
       password,
     );
     setLoading(false);
 
     if (signUpError) {
+      if (
+        signUpError.code === 'user_already_exists' ||
+        signUpError.code === 'email_exists' ||
+        signUpError.code === 'identity_already_exists'
+      ) {
+        setError('An account with this email already exists. Please sign in instead.');
+        return;
+      }
+
       setError(signUpError.message);
+      return;
+    }
+
+    if (signUpData.user?.identities?.length === 0) {
+      setError('An account with this email already exists. Please sign in instead.');
       return;
     }
 

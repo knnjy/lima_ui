@@ -4,6 +4,7 @@ import LoginPage from '../../features/authentication/views/pages/LoginPage';
 import RegisterPage from '../../features/authentication/views/pages/RegisterPage';
 import VerifyEmailPage from '../../features/authentication/views/pages/VerifyEmailPage';
 import OnboardingPage from '../../features/authentication/views/pages/OnboardingPage';
+import OnboardingPhotoPage from '../../features/authentication/views/pages/OnboardingPhotoPage';
 import PlaceholderPage from '../../shared/components/PlaceholderPage';
 import { YourFarmsRoute } from '../../features/farm/presentation/view/YourFarmsRoute';
 import { DashboardView } from '../../features/dashboard/presentation/views/DashboardView';
@@ -33,6 +34,7 @@ export default function AppRouter() {
 
       {/* Onboarding & authenticated (placeholders for now) */}
       <Route path="/onboarding" element={<OnboardingPage />} />
+      <Route path="/onboarding/photo" element={<OnboardingPhotoPage />} />
       <Route path="/home" element={<YourFarmsRoute />} />
       <Route path="/farms/new" element={<PlaceholderPage title="Add Farm" />} />
       
