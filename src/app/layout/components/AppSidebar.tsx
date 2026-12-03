@@ -1,6 +1,7 @@
 import {
-  Add as AddIcon,
   ChevronLeft as ChevronLeftIcon,
+  ExpandMore as ExpandMoreIcon,
+  HomeWorkOutlined as HomeWorkOutlinedIcon,
   Logout as LogoutIcon,
   Search as SearchIcon,
 } from "@mui/icons-material";
@@ -19,15 +20,21 @@ import type { AppLayoutViewModel } from "../useAppLayoutViewModel";
 import { AppSidebarNavItem } from "./AppSidebarNavItem";
 
 export function AppSidebar({ vm }: { vm: AppLayoutViewModel }) {
-  const width = vm.sidebarCollapsed ? 72 : 280;
-
   return (
     <Box
       component="aside"
       sx={{
-        display: { xs: "none", md: "flex" },
-        width,
-        minWidth: width,
+        display: { xs: "none", sm: "flex" },
+        width: {
+          xs: 0,
+          sm: vm.sidebarCollapsed ? 68 : 205,
+          lg: vm.sidebarCollapsed ? 68 : 250,
+        },
+        minWidth: {
+          xs: 0,
+          sm: vm.sidebarCollapsed ? 68 : 205,
+          lg: vm.sidebarCollapsed ? 68 : 250,
+        },
         height: "100%",
         bgcolor: "background.paper",
         borderRight: "1px solid",
@@ -83,24 +90,30 @@ export function AppSidebar({ vm }: { vm: AppLayoutViewModel }) {
         </IconButton>
       </Box>
 
-      <Box sx={{ px: 2, mb: 1.5 }}>
+      <Box sx={{ px: 1.5, mb: 1.25 }}>
         <Button
           fullWidth
-          variant="contained"
-          startIcon={!vm.sidebarCollapsed ? <AddIcon /> : undefined}
-          onClick={vm.onLogActivity}
+          variant="text"
+          startIcon={!vm.sidebarCollapsed ? <HomeWorkOutlinedIcon fontSize="small" /> : undefined}
+          endIcon={!vm.sidebarCollapsed ? <ExpandMoreIcon fontSize="small" /> : undefined}
+          onClick={(event) => vm.openFarmMenu(event.currentTarget)}
+          aria-label={`Current farm: ${vm.farmProfile.name}. Open farm list`}
           sx={{
-            bgcolor: "primary.main",
-            color: "#fff",
-            py: 1.1,
-            fontSize: 14,
-            fontWeight: 600,
-            justifyContent: vm.sidebarCollapsed ? "center" : "flex-start",
             minWidth: 0,
-            "&:hover": { bgcolor: "primary.dark" },
+            minHeight: 40,
+            justifyContent: vm.sidebarCollapsed ? "center" : "flex-start",
+            px: 1.25,
+            borderRadius: 1.5,
+            bgcolor: "#EDF2E6",
+            color: "primary.main",
+            fontSize: 12,
+            fontWeight: 600,
+            textTransform: "none",
+            "&:hover": { bgcolor: "#E2EAD9" },
+            "& .MuiButton-endIcon": { ml: "auto" },
           }}
         >
-          {vm.sidebarCollapsed ? <AddIcon /> : "Log Activity"}
+          {vm.sidebarCollapsed ? <HomeWorkOutlinedIcon fontSize="small" /> : vm.farmProfile.name}
         </Button>
       </Box>
 

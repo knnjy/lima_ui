@@ -1,5 +1,5 @@
 import AddIcon from "@mui/icons-material/Add";
-import { Alert, Box, Button, Stack, Typography } from "@mui/material";
+import { Alert, Box, Button, Stack } from "@mui/material";
 import { useCallback, useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { FarmOverviewBanner } from "../../../../livestockManagement/presentations/components/FarmOverviewBanner";
@@ -93,36 +93,32 @@ export function HealthObservationsView() {
   };
 
   return (
-    <Stack spacing={2.5}>
+    <Stack spacing={2.5} useFlexGap>
       <FarmOverviewBanner
-        title="Health records"
-        description="Monitor observations, treatments, and vaccinations across your farm."
+        title="Health observations"
+        titleComponent="h1"
+        description="Review health observation records for this farm."
+        action={
+          <Button
+            variant="contained"
+            startIcon={<AddIcon />}
+            disabled
+            title="Observation creation is not supported by the current API."
+            sx={{
+              whiteSpace: "nowrap",
+              "&.Mui-disabled": {
+                bgcolor: "rgba(255,255,255,0.94)",
+                color: "primary.main",
+                border: "1px solid rgba(22,61,41,0.18)",
+                boxShadow: "none",
+                opacity: 1,
+              },
+            }}
+          >
+            Create Observation Report
+          </Button>
+        }
       />
-
-      <Stack
-        direction={{ xs: "column", sm: "row" }}
-        alignItems={{ xs: "stretch", sm: "center" }}
-        justifyContent="space-between"
-        spacing={2}
-      >
-        <Box>
-          <Typography variant="h5" component="h1" fontWeight={700} color="primary">
-            Health observations
-          </Typography>
-          <Typography color="text.secondary" sx={{ mt: 0.5 }}>
-            Review health observation records for this farm.
-          </Typography>
-        </Box>
-        <Button
-          variant="contained"
-          startIcon={<AddIcon />}
-          disabled
-          title="Observation creation is not supported by the current API."
-          sx={{ alignSelf: { xs: "flex-start", sm: "center" } }}
-        >
-          Create Observation Report
-        </Button>
-      </Stack>
 
       <HealthRecordTabs
         onVaccinationsClick={() =>

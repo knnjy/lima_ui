@@ -15,6 +15,7 @@ import { LivestockManagementView } from '../../features/livestockManagement/pres
 import { HealthObservationsView } from '../../features/health/presentations/healthObservations/views/HealthObservationsView';
 import { VaccinationsTreatmentsView } from '../../features/health/presentations/vaccinationsTreatments/views/VaccinationsTreatmentsView';
 import ProfilePage from '../../features/profile/presentation/ProfilePage';
+import { supabaseFarmsRepository } from '../../features/farm/model/repositories/supabaseFarmsRepository';
 
 export default function AppRouter() {
   return (
@@ -34,7 +35,7 @@ export default function AppRouter() {
       <Route path="/home" element={<YourFarmsRoute />} />
       <Route path="/farms/new" element={<PlaceholderPage title="Add Farm" />} />
       
-      <Route path="/farms/:farmId" element={<AppLayout />}>
+      <Route path="/farms/:farmId" element={<AppLayout farmsRepository={supabaseFarmsRepository} />}>
         <Route path="dashboard" element={<DashboardView />} />
         <Route path="livestock" element={<LivestockManagementView />}>
           <Route index element={<AnimalView />} />

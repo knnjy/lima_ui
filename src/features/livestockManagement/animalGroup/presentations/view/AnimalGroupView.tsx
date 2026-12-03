@@ -318,37 +318,24 @@ export function AnimalGroupView() {
   }, [groups, search, speciesOptions]);
 
   return (
-    <Stack spacing={3}>
-      <FarmOverviewBanner />
-
-      <Stack
-        direction={{ xs: "column", sm: "row" }}
-        alignItems={{ xs: "stretch", sm: "center" }}
-        justifyContent="space-between"
-        spacing={2}
-      >
-        <Box>
-          <Typography
-            variant="h5"
-            component="h1"
-            fontWeight={700}
-            color="primary"
+    <Stack spacing={3} useFlexGap>
+      <FarmOverviewBanner
+        title="Animal groups"
+        titleComponent="h1"
+        description={`${totalGroups} registered ${
+          totalGroups === 1 ? "group" : "groups"
+        } · this farm`}
+        action={
+          <Button
+            variant="contained"
+            startIcon={<AddIcon />}
+            onClick={() => setAddOpen(true)}
+            sx={{ whiteSpace: "nowrap" }}
           >
-            Animal groups
-          </Typography>
-          <Typography color="text.secondary" sx={{ mt: 0.5 }}>
-            {totalGroups} registered {totalGroups === 1 ? "group" : "groups"} · this farm
-          </Typography>
-        </Box>
-        <Button
-          variant="contained"
-          startIcon={<AddIcon />}
-          onClick={() => setAddOpen(true)}
-          sx={{ alignSelf: { xs: "flex-start", sm: "center" } }}
-        >
-          Add group
-        </Button>
-      </Stack>
+            Add group
+          </Button>
+        }
+      />
 
       {speciesError && !addOpen && (
         <Alert severity="error">{speciesError}</Alert>

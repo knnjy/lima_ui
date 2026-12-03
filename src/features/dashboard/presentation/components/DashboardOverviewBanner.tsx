@@ -1,0 +1,67 @@
+import { Box, Typography } from "@mui/material";
+import farmImage from "../assets/dashboard_farm_hero.png";
+
+interface Props {
+  farmName: string;
+}
+
+export function DashboardOverviewBanner({ farmName }: Props) {
+  return (
+    <Box
+      component="section"
+      aria-label="Farm overview"
+      sx={{
+        position: "relative",
+        display: "flex",
+        alignItems: "flex-end",
+        minHeight: { xs: 138, md: 158 },
+        overflow: "hidden",
+        px: { xs: 2, sm: 3, md: 4 },
+        py: { xs: 2, md: 2.5 },
+        color: "common.white",
+        bgcolor: "primary.dark",
+      }}
+    >
+      <Box
+        component="img"
+        src={farmImage}
+        alt=""
+        aria-hidden="true"
+        sx={{
+          position: "absolute",
+          inset: 0,
+          width: "100%",
+          height: "100%",
+          objectFit: "cover",
+          objectPosition: "center 53%",
+        }}
+      />
+      <Box
+        aria-hidden="true"
+        sx={{
+          position: "absolute",
+          inset: 0,
+          background:
+            "linear-gradient(90deg, rgba(15, 42, 28, 0.76), rgba(15, 42, 28, 0.18))",
+        }}
+      />
+      <Box sx={{ position: "relative" }}>
+        <Typography
+          component="h1"
+          sx={{
+            m: 0,
+            fontSize: { xs: 26, sm: 30 },
+            lineHeight: 1.15,
+            fontWeight: 700,
+            letterSpacing: -0.5,
+          }}
+        >
+          Overview
+        </Typography>
+        <Typography sx={{ mt: 0.6, color: "rgba(255,255,255,0.9)", fontSize: 11 }}>
+          {farmName} · Livestock and care overview
+        </Typography>
+      </Box>
+    </Box>
+  );
+}

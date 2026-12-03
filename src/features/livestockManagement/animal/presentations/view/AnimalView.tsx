@@ -10,6 +10,7 @@ import { supabaseSpeciesRepository } from "../../model/repositories/supabaseSpec
 import type { SpeciesRecord } from "../../model/entities/Species";
 import { supabaseAnimalGroupRepository } from "../../../animalGroup/model/repositories/supabaseAnimalGroupRepository";
 import type { AnimalGroupSpeciesCount } from "../../../animalGroup/model/entities/AnimalGroup";
+import { apiHealthRepository } from "../../../../health/model/repositories/apiHealthRepository";
 
 export function AnimalView() {
   const { farmId = "" } = useParams();
@@ -17,11 +18,17 @@ export function AnimalView() {
   const [speciesCounts, setSpeciesCounts] = useState<AnimalSpeciesCount[]>([]);
   const [groupSpeciesCounts, setGroupSpeciesCounts] = useState<AnimalGroupSpeciesCount[]>([]);
   const [totalAnimalCount, setTotalAnimalCount] = useState(0);
-  const [totalAnimalGroupCount, setTotalAnimalGroupCount] = useState(0);
   const [species, setSpecies] = useState<SpeciesRecord[]>([]);
   const [status, setStatus] = useState<"loading" | "ready" | "error">("loading");
   const [loadError, setLoadError] = useState<string | null>(null);
   const [addOpen, setAddOpen] = useState(false);
+  const [reviewCount, setReviewCount] = useState(0);
+  const [reviewSummary, setReviewSummary] = useState<string | null>(null);
+  const [reviewStatus, setReviewStatus] = useState<
+    "loading" | "ready" | "error"
+  >("loading");
+  const [reviewError, setReviewError] = useState<string | null>(null);
+
   const load = useCallback(async () => {
     setStatus("loading");
     setLoadError(null);
@@ -35,28 +42,75 @@ export function AnimalView() {
       setSpeciesCounts(countResponse.data);
       setGroupSpeciesCounts(groupCountResponse.data);
       setTotalAnimalCount(countResponse.total_animal_count);
-      setTotalAnimalGroupCount(groupCountResponse.total_animal_group_count);
       setStatus("ready");
     } catch (error) {
       setLoadError(error instanceof Error ? error.message : "Unexpected error while loading animals.");
       setStatus("error");
     }
   }, [farmId]);
+
+  const loadHealthReview = useCallback(async () => {
+    if (!farmId) {
+      setReviewStatus("error");
+      setReviewError("A farm must be selected to load health observations.");
+      return;
+    }
+
+    setReviewStatus("loading");
+    setReviewError(null);
+    try {
+      const response = await apiHealthRepository.listObservations(farmId, 1, 50);
+      const activeObservations = response.data.filter(
+        (observation) => observation.status === "active",
+      );
+      const latestObservation = [...activeObservations].sort(
+        (left, right) =>
+          (Date.parse(right.observed_at) || 0) -
+          (Date.parse(left.observed_at) || 0),
+      )[0];
+      const targetName =
+        latestObservation?.animal_group_name ??
+        latestObservation?.animal_name;
+
+      setReviewCount(activeObservations.length);
+      setReviewSummary(
+        latestObservation?.notes?.trim() ||
+          (targetName ? `Latest active record: ${targetName}.` : null),
+      );
+      setReviewStatus("ready");
+    } catch (error) {
+      setReviewStatus("error");
+      setReviewError(
+        error instanceof Error
+          ? error.message
+          : "We couldn't load health observations.",
+      );
+    }
+  }, [farmId]);
+
   useEffect(() => { void load(); }, [load]);
+  useEffect(() => { void loadHealthReview(); }, [loadHealthReview]);
+
   return (
     <>
       <DesignAnimalsPage
         speciesCounts={status === "ready" ? speciesCounts : []}
         groupSpeciesCounts={status === "ready" ? groupSpeciesCounts : []}
         totalAnimalCount={status === "ready" ? totalAnimalCount : 0}
-        totalAnimalGroupCount={status === "ready" ? totalAnimalGroupCount : 0}
+        animalDataStatus={status}
         species={species}
+        reviewCount={reviewCount}
+        reviewSummary={reviewSummary}
+        reviewStatus={reviewStatus}
+        reviewError={reviewError}
         onAddAnimal={() => setAddOpen(true)}
         onSelectSpecies={(speciesId, speciesName) =>
           navigate(
             `/farms/${farmId}/livestock/animals/${encodeURIComponent(speciesId)}?name=${encodeURIComponent(speciesName)}`,
           )
         }
+        onReviewHealth={() => navigate(`/farms/${farmId}/health-records`)}
+        onRetryHealthReview={() => void loadHealthReview()}
       >
         {status === "loading" && (
           <Stack direction="row" spacing={2} alignItems="center" role="status">

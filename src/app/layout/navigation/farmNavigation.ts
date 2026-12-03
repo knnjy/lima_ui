@@ -26,11 +26,5 @@ export const FARM_NAV_ITEMS: NavItem[] = [
       },
     ],
   },
-  { id: "activities", label: "Daily Activities", path: "daily-activities", icon: "activity" },
-  { id: "feed", label: "Feed & Inventory", path: "feed-inventory", icon: "inventory" },
-  { id: "sales", label: "Sales & Expenses", path: "sales-expenses", icon: "sales" },
-  { id: "ai", label: "AI Insights & Weather", path: "ai-insights", icon: "ai" },
-  { id: "reports", label: "Reports", path: "reports", icon: "reports" },
-  { id: "announcements", label: "Announcements & Notice Board", path: "announcements", icon: "announcements" },
   { id: "settings", label: "Settings / Profile", path: "settings", icon: "settings" },
 ];
