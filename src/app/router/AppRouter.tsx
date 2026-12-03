@@ -1,7 +1,5 @@
-import { Routes, Route } from 'react-router-dom';
+import { Routes, Route, Navigate } from 'react-router-dom';
 import LandingPage from '../../features/landing/views/pages/LandingPage';
-import LoginPage from '../../features/authentication/views/pages/LoginPage';
-import RegisterPage from '../../features/authentication/views/pages/RegisterPage';
 import VerifyEmailPage from '../../features/authentication/views/pages/VerifyEmailPage';
 import OnboardingPage from '../../features/authentication/views/pages/OnboardingPage';
 import OnboardingPhotoPage from '../../features/authentication/views/pages/OnboardingPhotoPage';
@@ -26,8 +24,8 @@ export default function AppRouter() {
       <Route path="/" element={<LandingPage />} />
 
       {/* Authentication */}
-      <Route path="/login" element={<LoginPage />} />
-      <Route path="/register" element={<RegisterPage />} />
+      <Route path="/login" element={<Navigate to="/?auth=sign-in" replace />} />
+      <Route path="/register" element={<Navigate to="/?auth=sign-up" replace />} />
       <Route path="/forgot-password" element={<PlaceholderPage title="Forgot password" description="Password recovery flow (placeholder)." />} />
       <Route path="/reset-password" element={<PlaceholderPage title="Reset password" description="Set a new password (placeholder)." />} />
       <Route path="/verify-email" element={<VerifyEmailPage />} />

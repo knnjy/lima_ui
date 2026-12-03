@@ -1,5 +1,6 @@
-import { Link as RouterLink } from 'react-router-dom';
+import { Link as RouterLink, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import AuthDialog, { type AuthDialogMode } from '../../../authentication/views/components/AuthDialog';
 import farmPhoto from '../../../../shared/assets/landing_hero_image.png';
 import cattlePhoto from '../../assets/animal-cattle.jpg';
 import chickenPhoto from '../../assets/animal-chicken.jpg';
@@ -13,7 +14,21 @@ import ctaPhoto from '../../assets/cta-pasture.jpg';
 
 export default function LandingPage() {
   const { t, i18n } = useTranslation('landing');
+  const [searchParams, setSearchParams] = useSearchParams();
   const currentLanguage = i18n.resolvedLanguage?.startsWith('tl') ? 'tl' : 'en';
+  const authQuery = searchParams.get('auth');
+  const authMode: AuthDialogMode | null =
+    authQuery === 'sign-in' || authQuery === 'sign-up' ? authQuery : null;
+
+  const updateAuthMode = (mode: AuthDialogMode | null) => {
+    const nextSearchParams = new URLSearchParams(searchParams);
+    if (mode) {
+      nextSearchParams.set('auth', mode);
+    } else {
+      nextSearchParams.delete('auth');
+    }
+    setSearchParams(nextSearchParams, { replace: mode === null });
+  };
   const features = [
     {
       title: t('features.animalRecords.title'),
@@ -83,8 +98,8 @@ export default function LandingPage() {
               {t('languages.filipino')}
             </button>
           </div>
-          <RouterLink className="login" to="/login">{t('nav.signIn')}</RouterLink>
-          <RouterLink className="create-account" to="/register">{t('nav.createAccount')}</RouterLink>
+          <RouterLink className="login" to="/?auth=sign-in">{t('nav.signIn')}</RouterLink>
+          <RouterLink className="create-account" to="/?auth=sign-up">{t('nav.createAccount')}</RouterLink>
         </div>
       </header>
 
@@ -94,7 +109,7 @@ export default function LandingPage() {
             <div className="eyebrow"><span /> {t('hero.eyebrow')}</div>
             <h1>{t('hero.title')}</h1>
             <p>{t('hero.description')}</p>
-            <RouterLink className="hero-cta" to="/register">{t('hero.getStarted')}</RouterLink>
+            <RouterLink className="hero-cta" to="/?auth=sign-up">{t('hero.getStarted')}</RouterLink>
           </div>
         </section>
 
@@ -145,7 +160,7 @@ export default function LandingPage() {
           <div className="closing-cta">
             <h2>{t('cta.heading')}</h2>
             <p>{t('cta.description')}</p>
-            <RouterLink to="/register" className="closing-button">{t('cta.button')}</RouterLink>
+            <RouterLink to="/?auth=sign-up" className="closing-button">{t('cta.button')}</RouterLink>
           </div>
         </section>
       </main>
@@ -158,6 +173,12 @@ export default function LandingPage() {
           <a href="#contact">{t('footer.contact')}</a>
         </div>
       </footer>
+
+      <AuthDialog
+        mode={authMode}
+        onClose={() => updateAuthMode(null)}
+        onSwitchMode={updateAuthMode}
+      />
 
       <style>{`
         .landing{--green:#193f2d;--green-dark:#163d29;--olive:#71894d;--cream:#f7f8f2;--muted:#68766a;--line:#e4e9df;color:var(--green-dark);font-family:Inter,Arial,sans-serif;background:#fff}
