@@ -1,4 +1,4 @@
-import { Box } from "@mui/material";
+import { Alert, Box, Snackbar } from "@mui/material";
 import { Outlet } from "react-router-dom";
 import { AppBottomNav } from "./components/AppBottomNav";
 import { AppSidebar } from "./components/AppSidebar";
@@ -34,6 +34,15 @@ export function AppLayout() {
         </Box>
         <AppBottomNav vm={vm} />
       </Box>
+      <Snackbar
+        open={Boolean(vm.logoutError)}
+        autoHideDuration={6000}
+        onClose={vm.clearLogoutError}
+      >
+        <Alert severity="error" onClose={vm.clearLogoutError}>
+          {vm.logoutError}
+        </Alert>
+      </Snackbar>
     </Box>
   );
 }

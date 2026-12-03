@@ -1,8 +1,9 @@
 import AddIcon from "@mui/icons-material/Add";
+import ArrowBackIcon from "@mui/icons-material/ArrowBack";
 import CloseIcon from "@mui/icons-material/Close";
 import DeleteOutlineIcon from "@mui/icons-material/DeleteOutline";
 import EditOutlinedIcon from "@mui/icons-material/EditOutlined";
-import VisibilityOutlinedIcon from "@mui/icons-material/VisibilityOutlined";
+import SearchIcon from "@mui/icons-material/Search";
 import {
   Alert,
   Box,
@@ -14,7 +15,7 @@ import {
   DialogContent,
   DialogTitle,
   IconButton,
-  Pagination,
+  InputAdornment,
   Paper,
   Stack,
   Table,
@@ -26,7 +27,7 @@ import {
   TextField,
   Typography,
 } from "@mui/material";
-import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { FarmOverviewBanner } from "../../../presentations/components/FarmOverviewBanner";
 import { speciesNameForId, type SpeciesRecord } from "../../../animal/model/entities/Species";
@@ -95,6 +96,7 @@ export function AnimalGroupView() {
   const [totalGroups, setTotalGroups] = useState(0);
   const [totalPages, setTotalPages] = useState(1);
   const [page, setPage] = useState(1);
+  const [search, setSearch] = useState("");
   const [status, setStatus] = useState<"loading" | "ready" | "error">("loading");
   const [addOpen, setAddOpen] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -294,6 +296,27 @@ export function AnimalGroupView() {
     }
   }, [addOpen]);
 
+  const filteredGroups = useMemo(() => {
+    const query = search.trim().toLowerCase();
+    if (!query) return groups;
+
+    return groups.filter((group, index) => {
+      const groupStatus =
+        readText(group.status) ?? readText(group.current_status) ?? "";
+      return [
+        getGroupName(group),
+        getGroupId(group, index),
+        getGroupSpecies(group, speciesOptions),
+        readText(group.sex),
+        readText(group.initial_head_count),
+        readText(group.current_head_count),
+        groupStatus,
+      ]
+        .filter((value): value is string => value !== null)
+        .some((value) => value.toLowerCase().includes(query));
+    });
+  }, [groups, search, speciesOptions]);
+
   return (
     <Stack spacing={3}>
       <FarmOverviewBanner />
@@ -314,7 +337,7 @@ export function AnimalGroupView() {
             Animal groups
           </Typography>
           <Typography color="text.secondary" sx={{ mt: 0.5 }}>
-            Manage your groups and record changes in animal numbers.
+            {totalGroups} registered {totalGroups === 1 ? "group" : "groups"} · this farm
           </Typography>
         </Box>
         <Button
@@ -369,16 +392,23 @@ export function AnimalGroupView() {
             >
               <Stack
                 direction="row"
-                alignItems="center"
-                justifyContent="space-between"
-                sx={{ px: 2.25, py: 2 }}
+                sx={{ p: 2, borderBottom: 1, borderColor: "divider" }}
               >
-                <Typography variant="h6" component="h2" fontWeight={700}>
-                  Registered groups
-                </Typography>
-                <Typography variant="body2" color="text.secondary">
-                  {totalGroups} {totalGroups === 1 ? "group" : "groups"}
-                </Typography>
+                <TextField
+                  size="small"
+                  value={search}
+                  onChange={(event) => setSearch(event.target.value)}
+                  placeholder="Search groups by name, species or ID"
+                  inputProps={{ "aria-label": "Search animal groups" }}
+                  InputProps={{
+                    startAdornment: (
+                      <InputAdornment position="start">
+                        <SearchIcon fontSize="small" />
+                      </InputAdornment>
+                    ),
+                  }}
+                  sx={{ width: { xs: "100%", sm: 360 } }}
+                />
               </Stack>
               <TableContainer>
                 <Table
@@ -398,17 +428,17 @@ export function AnimalGroupView() {
                     }}
                   >
                     <TableRow>
-                      <TableCell>Group / ID</TableCell>
+                      <TableCell>Group name / ID</TableCell>
                       <TableCell>Species</TableCell>
                       <TableCell>Sex</TableCell>
-                      <TableCell>Starting count</TableCell>
-                      <TableCell>Now</TableCell>
+                      <TableCell>Initial head count</TableCell>
+                      <TableCell>Current head count</TableCell>
                       <TableCell>Status</TableCell>
                       <TableCell align="right">Actions</TableCell>
                     </TableRow>
                   </TableHead>
                   <TableBody>
-                    {groups.map((group, index) => {
+                    {filteredGroups.map((group, index) => {
                       const persistedGroupId = getPersistedGroupId(group);
                       const groupId = persistedGroupId ?? getGroupId(group, index);
                       const groupStatus =
@@ -417,7 +447,42 @@ export function AnimalGroupView() {
                         "—";
 
                       return (
-                        <TableRow key={groupId}>
+                        <TableRow
+                          key={groupId}
+                          hover
+                          tabIndex={persistedGroupId ? 0 : undefined}
+                          aria-label={`View details for ${getGroupName(group)}`}
+                          onClick={() => {
+                            if (persistedGroupId) {
+                              navigate(
+                                `/farms/${farmId}/livestock/animal-groups/${encodeURIComponent(persistedGroupId)}`,
+                              );
+                            }
+                          }}
+                          onKeyDown={(event) => {
+                            if (
+                              event.target === event.currentTarget &&
+                              persistedGroupId &&
+                              (event.key === "Enter" || event.key === " ")
+                            ) {
+                              event.preventDefault();
+                              navigate(
+                                `/farms/${farmId}/livestock/animal-groups/${encodeURIComponent(persistedGroupId)}`,
+                              );
+                            }
+                          }}
+                          sx={{
+                            cursor: persistedGroupId ? "pointer" : "default",
+                            "&:hover": {
+                              bgcolor: tokens.colors.background.subtle,
+                            },
+                            "&:focus-visible": {
+                              outline: "2px solid",
+                              outlineColor: "primary.main",
+                              outlineOffset: -2,
+                            },
+                          }}
+                        >
                           <TableCell>
                             <Typography fontWeight={600}>
                               {getGroupName(group)}
@@ -465,22 +530,12 @@ export function AnimalGroupView() {
                             >
                               <Button
                                 size="small"
-                                startIcon={<VisibilityOutlinedIcon />}
-                                disabled={!persistedGroupId}
-                                onClick={() =>
-                                  persistedGroupId &&
-                                  navigate(
-                                    `/farms/${farmId}/livestock/animal-groups/${encodeURIComponent(persistedGroupId)}`,
-                                  )
-                                }
-                              >
-                                View
-                              </Button>
-                              <Button
-                                size="small"
                                 startIcon={<EditOutlinedIcon />}
                                 disabled={!persistedGroupId || saving}
-                                onClick={() => openEditDialog(group)}
+                                onClick={(event) => {
+                                  event.stopPropagation();
+                                  openEditDialog(group);
+                                }}
                               >
                                 Edit
                               </Button>
@@ -489,7 +544,8 @@ export function AnimalGroupView() {
                                 color="error"
                                 startIcon={<DeleteOutlineIcon />}
                                 disabled={!persistedGroupId || saving}
-                                onClick={() => {
+                                onClick={(event) => {
+                                  event.stopPropagation();
                                   setDeletingGroup(group);
                                   setActionError(null);
                                 }}
@@ -501,19 +557,66 @@ export function AnimalGroupView() {
                         </TableRow>
                       );
                     })}
+                    {filteredGroups.length === 0 && (
+                      <TableRow>
+                        <TableCell colSpan={7} align="center" sx={{ py: 5 }}>
+                          No animal groups match your search on this page.
+                        </TableCell>
+                      </TableRow>
+                    )}
                   </TableBody>
                 </Table>
               </TableContainer>
-              {totalPages > 1 && (
-                <Stack alignItems="center" sx={{ p: 2 }}>
-                  <Pagination
-                    count={totalPages}
-                    page={page}
-                    onChange={(_, selectedPage) => setPage(selectedPage)}
-                    color="primary"
-                  />
+              <Stack
+                direction="row"
+                justifyContent="space-between"
+                alignItems="center"
+                sx={{
+                  px: 2,
+                  py: 1,
+                  borderTop: 1,
+                  borderColor: "divider",
+                }}
+              >
+                <Typography variant="body2" color="text.secondary">
+                  {search.trim()
+                    ? `${filteredGroups.length} matching ${
+                        filteredGroups.length === 1 ? "group" : "groups"
+                      } on this page · ${totalGroups} total`
+                    : `Showing ${
+                        groups.length === 0
+                          ? 0
+                          : (page - 1) * ANIMAL_GROUPS_PAGE_SIZE + 1
+                      }–${Math.min(
+                        page * ANIMAL_GROUPS_PAGE_SIZE,
+                        totalGroups,
+                      )} of ${totalGroups} groups`}
+                </Typography>
+                <Stack direction="row" spacing={1} alignItems="center">
+                  <IconButton
+                    aria-label="Previous page"
+                    size="small"
+                    disabled={page <= 1}
+                    onClick={() => setPage((current) => current - 1)}
+                  >
+                    <ArrowBackIcon fontSize="small" />
+                  </IconButton>
+                  <Typography variant="body2" color="text.secondary">
+                    Page {page} of {totalPages}
+                  </Typography>
+                  <IconButton
+                    aria-label="Next page"
+                    size="small"
+                    disabled={page >= totalPages}
+                    onClick={() => setPage((current) => current + 1)}
+                  >
+                    <ArrowBackIcon
+                      fontSize="small"
+                      sx={{ transform: "rotate(180deg)" }}
+                    />
+                  </IconButton>
                 </Stack>
-              )}
+              </Stack>
             </Paper>
           </Stack>
         ))}

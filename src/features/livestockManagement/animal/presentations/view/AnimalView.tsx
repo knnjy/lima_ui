@@ -2,18 +2,22 @@ import { Alert, Button, CircularProgress, Stack, Typography } from "@mui/materia
 import { useCallback, useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { supabaseAnimalRepository } from "../../model/repositories/supabaseAnimalRepository";
-import type { AnimalRecord } from "../../model/entities/Animal";
+import type { AnimalSpeciesCount } from "../../model/entities/Animal";
 import { EmptyAnimalState } from "../components/EmptyAnimalState";
-import { CreateAnimalDialog } from "../components/CreateAnimalDialog";
+import { AnimalFormDialog } from "../components/AnimalFormDialog";
 import { DesignAnimalsPage } from "./DesignAnimalsPage";
 import { supabaseSpeciesRepository } from "../../model/repositories/supabaseSpeciesRepository";
 import type { SpeciesRecord } from "../../model/entities/Species";
-import { ApiError } from "../../../../../app/providers/clients/api_client";
+import { supabaseAnimalGroupRepository } from "../../../animalGroup/model/repositories/supabaseAnimalGroupRepository";
+import type { AnimalGroupSpeciesCount } from "../../../animalGroup/model/entities/AnimalGroup";
 
 export function AnimalView() {
   const { farmId = "" } = useParams();
   const navigate = useNavigate();
-  const [animals, setAnimals] = useState<AnimalRecord[]>([]);
+  const [speciesCounts, setSpeciesCounts] = useState<AnimalSpeciesCount[]>([]);
+  const [groupSpeciesCounts, setGroupSpeciesCounts] = useState<AnimalGroupSpeciesCount[]>([]);
+  const [totalAnimalCount, setTotalAnimalCount] = useState(0);
+  const [totalAnimalGroupCount, setTotalAnimalGroupCount] = useState(0);
   const [species, setSpecies] = useState<SpeciesRecord[]>([]);
   const [status, setStatus] = useState<"loading" | "ready" | "error">("loading");
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -22,25 +26,16 @@ export function AnimalView() {
     setStatus("loading");
     setLoadError(null);
     try {
-      let speciesList: SpeciesRecord[] = [];
-      try {
-        speciesList = await supabaseSpeciesRepository.getSpecies();
-        setSpecies(speciesList);
-      } catch {
-        // The animals can still be displayed when the species catalog is unavailable.
-        setSpecies([]);
-      }
-      let allAnimals: AnimalRecord[];
-      try {
-        allAnimals = await supabaseAnimalRepository.getAllMyAnimals(farmId, 10);
-      } catch (error) {
-        if (!(error instanceof ApiError) || error.status !== 405 || speciesList.length === 0) throw error;
-        const bySpecies = await Promise.all(speciesList.map((item) =>
-          supabaseAnimalRepository.getAllMyAnimalsBySpecies(farmId, item.species_id, 10),
-        ));
-        allAnimals = bySpecies.flat();
-      }
-      setAnimals(allAnimals);
+      const [speciesList, countResponse, groupCountResponse] = await Promise.all([
+        supabaseSpeciesRepository.getSpecies(),
+        supabaseAnimalRepository.getAnimalSpeciesCounts(farmId),
+        supabaseAnimalGroupRepository.getAnimalGroupSpeciesCounts(farmId),
+      ]);
+      setSpecies(speciesList);
+      setSpeciesCounts(countResponse.data);
+      setGroupSpeciesCounts(groupCountResponse.data);
+      setTotalAnimalCount(countResponse.total_animal_count);
+      setTotalAnimalGroupCount(groupCountResponse.total_animal_group_count);
       setStatus("ready");
     } catch (error) {
       setLoadError(error instanceof Error ? error.message : "Unexpected error while loading animals.");
@@ -51,7 +46,10 @@ export function AnimalView() {
   return (
     <>
       <DesignAnimalsPage
-        animals={status === "ready" ? animals : []}
+        speciesCounts={status === "ready" ? speciesCounts : []}
+        groupSpeciesCounts={status === "ready" ? groupSpeciesCounts : []}
+        totalAnimalCount={status === "ready" ? totalAnimalCount : 0}
+        totalAnimalGroupCount={status === "ready" ? totalAnimalGroupCount : 0}
         species={species}
         onAddAnimal={() => setAddOpen(true)}
         onSelectSpecies={(speciesId, speciesName) =>
@@ -82,15 +80,16 @@ export function AnimalView() {
             {loadError ? `We couldn't load the animals: ${loadError}` : "We couldn't load the animals for your account."}
           </Alert>
         )}
-        {status === "ready" && animals.length === 0 && (
+        {status === "ready" && totalAnimalCount === 0 && (
           <EmptyAnimalState onAddAnimal={() => setAddOpen(true)} />
         )}
       </DesignAnimalsPage>
-      <CreateAnimalDialog
+      <AnimalFormDialog
         open={addOpen}
         farmId={farmId}
+        mode="add"
         onClose={() => setAddOpen(false)}
-        onCreated={load}
+        onSaved={load}
       />
     </>
   );

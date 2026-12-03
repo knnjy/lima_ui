@@ -13,29 +13,25 @@ import {
   Typography,
 } from "@mui/material";
 import { useEffect, useState, type FormEvent } from "react";
-import type { CreateAnimalPayload } from "../../model/entities/Animal";
+import type { AnimalRecord } from "../../model/entities/Animal";
 import type { AnimalGroupRecord } from "../../../animalGroup/model/entities/AnimalGroup";
 import { supabaseAnimalGroupRepository } from "../../../animalGroup/model/repositories/supabaseAnimalGroupRepository";
 import type { SpeciesRecord } from "../../model/entities/Species";
-import { supabaseAnimalRepository } from "../../model/repositories/supabaseAnimalRepository";
 import { supabaseSpeciesRepository } from "../../model/repositories/supabaseSpeciesRepository";
+import {
+  useAnimalFormViewModel,
+  type AnimalFormMode,
+  type AnimalFormValues,
+} from "../viewmodel/useAnimalFormViewModel";
 
 interface Props {
   open: boolean;
   farmId: string;
+  mode: AnimalFormMode;
+  animal?: AnimalRecord;
+  animalId?: string;
   onClose: () => void;
-  onCreated: () => Promise<void>;
-}
-
-interface AnimalForm {
-  name: string;
-  identifier_number: string;
-  species_id: string;
-  sex: string;
-  birth_date: string;
-  remarks: string;
-  animal_group_id: string;
-  current_status: string;
+  onSaved: () => Promise<void>;
 }
 
 interface AnimalGroupOption {
@@ -44,6 +40,20 @@ interface AnimalGroupOption {
 }
 
 const ANIMAL_GROUPS_PAGE_SIZE = 10;
+
+function getInitialForm(animal?: AnimalRecord): AnimalFormValues {
+  return {
+    name: readText(animal?.name) ?? "",
+    identifier_number: readText(animal?.identifier_number) ?? "",
+    species_id: readText(animal?.species_id) ?? "",
+    sex: readText(animal?.sex) ?? "",
+    birth_date: readText(animal?.birth_date) ?? "",
+    remarks: readText(animal?.remarks) ?? "",
+    animal_group_id: readText(animal?.animal_group_id) ?? "",
+    breed_id: readText(animal?.breed_id) ?? "",
+    current_status: readText(animal?.current_status) ?? "active",
+  };
+}
 
 function readText(value: unknown): string | null {
   if (typeof value !== "string" && typeof value !== "number") return null;
@@ -65,41 +75,31 @@ function getAnimalGroupOptions(groups: AnimalGroupRecord[]): AnimalGroupOption[]
   });
 }
 
-function createInitialForm(): AnimalForm {
-  return {
-    name: "",
-    identifier_number: "",
-    species_id: "",
-    sex: "",
-    birth_date: "",
-    remarks: "",
-    animal_group_id: "",
-    current_status: "active",
-  };
-}
-
-export function CreateAnimalDialog({
+export function AnimalFormDialog({
   open,
   farmId,
+  mode,
+  animal,
+  animalId,
   onClose,
-  onCreated,
+  onSaved,
 }: Props) {
-  const [saving, setSaving] = useState(false);
-  const [formError, setFormError] = useState<string | null>(null);
   const [groupLoadError, setGroupLoadError] = useState<string | null>(null);
   const [speciesOptions, setSpeciesOptions] = useState<SpeciesRecord[]>([]);
   const [groupOptions, setGroupOptions] = useState<AnimalGroupOption[]>([]);
   const [speciesLoading, setSpeciesLoading] = useState(false);
   const [groupsLoading, setGroupsLoading] = useState(false);
-  const [form, setForm] = useState(() => createInitialForm());
+  const [form, setForm] = useState(() => getInitialForm(animal));
+  const { saving, formError, saveAnimal, clearError, reportError } =
+    useAnimalFormViewModel({ mode, farmId, animalId, onSaved, onClose });
 
   useEffect(() => {
     if (open) {
-      setForm(createInitialForm());
-      setFormError(null);
+      setForm(getInitialForm(animal));
+      clearError();
       setGroupLoadError(null);
     }
-  }, [open]);
+  }, [animal, clearError, open]);
 
   useEffect(() => {
     if (!open) return;
@@ -110,19 +110,21 @@ export function CreateAnimalDialog({
       .then((species) => {
         if (active) {
           setSpeciesOptions(species);
-          setForm((current) => ({
-            ...current,
-            species_id: species.some(
-              (item) => String(item.species_id) === current.species_id,
-            )
-              ? current.species_id
-              : "",
-          }));
+          if (mode === "add") {
+            setForm((current) => ({
+              ...current,
+              species_id: species.some(
+                (item) => String(item.species_id) === current.species_id,
+              )
+                ? current.species_id
+                : "",
+            }));
+          }
         }
       })
       .catch((error: unknown) => {
         if (active) {
-          setFormError(
+          reportError(
             error instanceof Error
               ? error.message
               : "We couldn't load the species list.",
@@ -135,7 +137,7 @@ export function CreateAnimalDialog({
     return () => {
       active = false;
     };
-  }, [open]);
+  }, [mode, open, reportError]);
 
   useEffect(() => {
     if (!open) return;
@@ -186,36 +188,13 @@ export function CreateAnimalDialog({
     };
   }, [farmId, open]);
 
-  const createAnimal = async (event: FormEvent<HTMLFormElement>) => {
+  const submitForm = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    setSaving(true);
-    setFormError(null);
-
-    const payload: CreateAnimalPayload = {
-      farm_id: farmId,
-      species_id: Number(form.species_id),
-      breed_id: null,
-      animal_group_id: form.animal_group_id || null,
-      identifier_number: form.identifier_number,
-      name: form.name,
-      sex: form.sex,
-      birth_date: form.birth_date,
-      current_status: form.current_status,
-      remarks: form.remarks.trim() || null,
-    };
-
-    try {
-      await supabaseAnimalRepository.createAnimal(payload);
-      await onCreated();
-      onClose();
-    } catch (error) {
-      setFormError(
-        error instanceof Error ? error.message : "We couldn't add the animal.",
-      );
-    } finally {
-      setSaving(false);
-    }
+    await saveAnimal(form);
   };
+
+  const isUpdate = mode === "update";
+  const title = isUpdate ? "Edit animal details" : "Add an animal";
 
   return (
     <Dialog
@@ -241,7 +220,7 @@ export function CreateAnimalDialog({
       >
         <Box>
           <Typography variant="h5" component="h2" fontWeight={700}>
-            Add an animal
+            {title}
           </Typography>
           <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5 }}>
             * Required fields
@@ -256,13 +235,13 @@ export function CreateAnimalDialog({
           <CloseIcon fontSize="small" />
         </IconButton>
       </DialogTitle>
-      <form onSubmit={(event) => void createAnimal(event)}>
+      <form onSubmit={(event) => void submitForm(event)}>
         <DialogContent sx={{ px: { xs: 2.5, sm: 4 }, pt: 2 }}>
           <Stack spacing={2}>
             {formError && <Alert severity="error">{formError}</Alert>}
             {groupLoadError && (
               <Alert severity="warning">
-                Animal groups could not be loaded. You can still add the animal
+                Animal groups could not be loaded. You can still save the animal
                 without assigning a group.
               </Alert>
             )}
@@ -292,6 +271,7 @@ export function CreateAnimalDialog({
                   size="small"
                   placeholder="e.g. P221"
                   value={form.identifier_number}
+                  InputProps={{ readOnly: isUpdate }}
                   onChange={(event) =>
                     setForm((current) => ({
                       ...current,
@@ -317,6 +297,7 @@ export function CreateAnimalDialog({
                   select
                   SelectProps={{ native: true }}
                   value={form.sex}
+                  disabled={isUpdate}
                   onChange={(event) =>
                     setForm((current) => ({
                       ...current,
@@ -366,6 +347,30 @@ export function CreateAnimalDialog({
               <Stack spacing={0.75}>
                 <Typography
                   component="label"
+                  htmlFor="animal-breed"
+                  variant="body2"
+                  fontWeight={500}
+                >
+                  Breed ID (optional)
+                </Typography>
+                <TextField
+                  id="animal-breed"
+                  fullWidth
+                  size="small"
+                  type="number"
+                  placeholder="Breed ID"
+                  value={form.breed_id}
+                  onChange={(event) =>
+                    setForm((current) => ({
+                      ...current,
+                      breed_id: event.target.value,
+                    }))
+                  }
+                />
+              </Stack>
+              <Stack spacing={0.75}>
+                <Typography
+                  component="label"
                   htmlFor="animal-species"
                   variant="body2"
                   fontWeight={500}
@@ -380,7 +385,7 @@ export function CreateAnimalDialog({
                   select
                   SelectProps={{ native: true }}
                   value={form.species_id}
-                  disabled={speciesLoading || speciesOptions.length === 0}
+                  disabled={isUpdate || speciesLoading || speciesOptions.length === 0}
                   onChange={(event) =>
                     setForm((current) => ({
                       ...current,
@@ -513,7 +518,7 @@ export function CreateAnimalDialog({
             disabled={saving}
             sx={{ minHeight: 46 }}
           >
-            {saving ? "Saving…" : "Save animal"}
+            {saving ? "Saving…" : isUpdate ? "Save changes" : "Save animal"}
           </Button>
         </DialogActions>
       </form>
