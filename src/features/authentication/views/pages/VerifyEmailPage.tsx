@@ -4,12 +4,15 @@ import {
   Box,
   Button,
   CircularProgress,
+  Dialog,
+  DialogContent,
+  IconButton,
   Stack,
   Typography,
 } from "@mui/material";
 import { useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-import AuthLayout from "../../../../app/layout/AuthLayout";
+import CloseIcon from "@mui/icons-material/Close";
 import { tokens } from "../../../../shared/theme/tokens";
 import { SetupProgress } from "../components/SetupProgress";
 import {
@@ -74,69 +77,158 @@ export default function VerifyEmailPage() {
   };
 
   return (
-    <AuthLayout
-      title="Verify your email"
-      subtitle="Confirm your email address to continue setting up your account."
+    <Dialog
+      open
+      onClose={() => navigate("/", { replace: true })}
+      fullWidth
+      maxWidth="sm"
+      aria-labelledby="verify-email-title"
+      aria-describedby="verify-email-description"
+      slotProps={{
+        backdrop: {
+          sx: {
+            backdropFilter: "blur(3px)",
+          },
+        },
+      }}
+      PaperProps={{
+        sx: {
+          maxWidth: 520,
+          borderRadius: "12px",
+          border: `1px solid ${tokens.colors.border}`,
+          boxShadow: "0 24px 70px rgba(16, 32, 23, 0.28)",
+        },
+      }}
     >
-      <SetupProgress activeStep={0} />
-      <Stack spacing={2.5} alignItems="center">
-        <Box
+      <Box
+        sx={{
+          position: "relative",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          minHeight: 56,
+          px: 3,
+          pt: 1,
+          color: tokens.colors.primary.main,
+        }}
+      >
+        <Typography component="span" sx={{ fontSize: 20, fontWeight: 700 }}>
+          LiMa
+        </Typography>
+        <IconButton
+          aria-label="Close verification dialog"
+          onClick={() => navigate("/", { replace: true })}
+          size="small"
           sx={{
-            width: 64,
-            height: 64,
-            borderRadius: "50%",
-            bgcolor: tokens.colors.background.features,
-            color: tokens.colors.primary.main,
-            display: "grid",
-            placeItems: "center",
+            position: "absolute",
+            top: "50%",
+            right: 16,
+            transform: "translateY(-50%)",
           }}
         >
-          <MarkEmailUnreadOutlinedIcon fontSize="large" />
-        </Box>
-
-        <Typography color="text.secondary" textAlign="center">
-          We sent a verification link to
-        </Typography>
-        <Typography fontWeight={700} textAlign="center" sx={{ overflowWrap: "anywhere" }}>
-          {email || "your email address"}
-        </Typography>
-
-        <Alert severity="info" sx={{ width: "100%" }}>
-          Open the email and follow its verification link. Check your spam
-          folder if you don’t see it.
-        </Alert>
-
-        {error && (
-          <Alert severity="error" sx={{ width: "100%" }}>
-            {error}
-          </Alert>
-        )}
-        {message && (
-          <Alert severity="success" sx={{ width: "100%" }}>
-            {message}
-          </Alert>
-        )}
-
-        <Button
-          fullWidth
-          variant="contained"
-          size="large"
-          onClick={continueToOnboarding}
-          disabled={checking}
-          sx={{ textTransform: "none", minHeight: 48 }}
+          <CloseIcon fontSize="small" />
+        </IconButton>
+      </Box>
+      <DialogContent sx={{ pt: "8px !important", pb: 3.5, px: { xs: 3, sm: 4 } }}>
+        <Typography
+          id="verify-email-title"
+          component="h2"
+          sx={{
+            m: 0,
+            color: tokens.colors.text.primary,
+            fontSize: 22,
+            fontWeight: 700,
+            textAlign: "center",
+          }}
         >
-          {checking ? <CircularProgress size={24} color="inherit" /> : "I’ve verified my email"}
-        </Button>
-
-        <Button
-          variant="text"
-          onClick={resendEmail}
-          disabled={resending || !email}
-          sx={{ textTransform: "none" }}
+          Verify your email
+        </Typography>
+        <Typography
+          id="verify-email-description"
+          sx={{
+            mt: 0.75,
+            mb: 2.5,
+            color: tokens.colors.text.secondary,
+            fontSize: 12,
+            lineHeight: 1.6,
+            textAlign: "center",
+          }}
         >
-          {resending ? <CircularProgress size={20} /> : "Resend verification email"}
-        </Button>
-      </Stack>
-    </AuthLayout>
+          Confirm your email address to continue setting up your account.
+        </Typography>
+
+        <SetupProgress activeStep={0} />
+        <Stack spacing={2.5} alignItems="center" sx={{ mt: 2.5 }}>
+          <Box
+            sx={{
+              width: 64,
+              height: 64,
+              borderRadius: "50%",
+              bgcolor: tokens.colors.background.features,
+              color: tokens.colors.primary.main,
+              display: "grid",
+              placeItems: "center",
+            }}
+          >
+            <MarkEmailUnreadOutlinedIcon fontSize="large" />
+          </Box>
+
+          <Typography color="text.secondary" textAlign="center">
+            We sent a verification link to
+          </Typography>
+          <Typography
+            fontWeight={700}
+            textAlign="center"
+            sx={{ overflowWrap: "anywhere" }}
+          >
+            {email || "your email address"}
+          </Typography>
+
+          <Alert severity="info" sx={{ width: "100%" }}>
+            Open the email and follow its verification link. Check your spam
+            folder if you don’t see it.
+          </Alert>
+
+          {error && (
+            <Alert severity="error" sx={{ width: "100%" }}>
+              {error}
+            </Alert>
+          )}
+          {message && (
+            <Alert severity="success" sx={{ width: "100%" }}>
+              {message}
+            </Alert>
+          )}
+
+          <Button
+            fullWidth
+            variant="contained"
+            size="large"
+            onClick={continueToOnboarding}
+            disabled={checking}
+            sx={{ textTransform: "none", minHeight: 48 }}
+          >
+            {checking ? (
+              <CircularProgress size={24} color="inherit" />
+            ) : (
+              "I’ve verified my email"
+            )}
+          </Button>
+
+          <Button
+            variant="text"
+            onClick={resendEmail}
+            disabled={resending || !email}
+            sx={{ textTransform: "none" }}
+          >
+            {resending ? (
+              <CircularProgress size={20} />
+            ) : (
+              "Resend verification email"
+            )}
+          </Button>
+        </Stack>
+      </DialogContent>
+    </Dialog>
   );
 }

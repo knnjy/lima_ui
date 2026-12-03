@@ -28,7 +28,15 @@ export default function AppRouter() {
       <Route path="/register" element={<Navigate to="/?auth=sign-up" replace />} />
       <Route path="/forgot-password" element={<PlaceholderPage title="Forgot password" description="Password recovery flow (placeholder)." />} />
       <Route path="/reset-password" element={<PlaceholderPage title="Reset password" description="Set a new password (placeholder)." />} />
-      <Route path="/verify-email" element={<VerifyEmailPage />} />
+      <Route
+        path="/verify-email"
+        element={
+          <>
+            <LandingPage />
+            <VerifyEmailPage />
+          </>
+        }
+      />
 
       {/* Onboarding & authenticated (placeholders for now) */}
       <Route path="/onboarding" element={<OnboardingPage />} />
