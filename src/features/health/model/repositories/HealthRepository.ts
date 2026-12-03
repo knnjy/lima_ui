@@ -1,3 +1,8 @@
+import type {
+  HealthObservationDetailApiResponse,
+  HealthObservationListApiResponse,
+} from "../entities/HealthObservation";
+
 export interface CreateVaccinationSchedulePayload {
   animal_id: string;
   vaccine_id: string;
@@ -22,7 +27,8 @@ export interface HealthRepository {
   getSymptomById(id: string): Promise<unknown>;
   listMedicines(search?: string, page?: number, pageSize?: number): Promise<unknown>;
   getMedicineById(id: string): Promise<unknown>;
-  listObservations(farmId: string, speciesId: string | number): Promise<unknown>;
+  listObservations(farmId: string, page?: number, pageSize?: number): Promise<HealthObservationListApiResponse>;
+  getObservationById(farmId: string, observationId: string): Promise<HealthObservationDetailApiResponse>;
   listVaccinationSchedules(farmId: string): Promise<unknown>;
   createVaccinationSchedule(farmId: string, payload: CreateVaccinationSchedulePayload): Promise<unknown>;
   updateVaccinationScheduleStatus(farmId: string, scheduleId: string, payload: UpdateVaccinationScheduleStatusPayload): Promise<unknown>;

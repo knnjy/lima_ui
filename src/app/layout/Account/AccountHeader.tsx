@@ -1,4 +1,16 @@
-import { Box, Button, Divider, Link, Stack, Typography } from "@mui/material";
+import AccountCircleOutlinedIcon from "@mui/icons-material/AccountCircleOutlined";
+import {
+  Box,
+  Divider,
+  IconButton,
+  Link,
+  Menu,
+  MenuItem,
+  Stack,
+  Typography,
+} from "@mui/material";
+import { useState } from "react";
+import { Link as RouterLink } from "react-router-dom";
 
 interface Props {
   helpHref: string;
@@ -6,6 +18,11 @@ interface Props {
 }
 
 export function AccountHeader({ helpHref, onLogout }: Props) {
+  const [profileMenuAnchor, setProfileMenuAnchor] =
+    useState<HTMLElement | null>(null);
+
+  const closeProfileMenu = () => setProfileMenuAnchor(null);
+
   return (
     <Box
       component="header"
@@ -34,9 +51,36 @@ export function AccountHeader({ helpHref, onLogout }: Props) {
         <Link href={helpHref} underline="none" color="text.secondary" fontWeight={500} variant="body2">
           Need help?
         </Link>
-        <Button color="primary" onClick={onLogout} sx={{ minHeight: 44, fontWeight: 500 }}>
-          Log out
-        </Button>
+        <IconButton
+          color="primary"
+          aria-label="Open profile menu"
+          aria-haspopup="true"
+          aria-expanded={Boolean(profileMenuAnchor)}
+          onClick={(event) => setProfileMenuAnchor(event.currentTarget)}
+        >
+          <AccountCircleOutlinedIcon />
+        </IconButton>
+        <Menu
+          anchorEl={profileMenuAnchor}
+          open={Boolean(profileMenuAnchor)}
+          onClose={closeProfileMenu}
+        >
+          <MenuItem
+            component={RouterLink}
+            to="/profile"
+            onClick={closeProfileMenu}
+          >
+            Profile
+          </MenuItem>
+          <MenuItem
+            onClick={() => {
+              closeProfileMenu();
+              onLogout();
+            }}
+          >
+            Log out
+          </MenuItem>
+        </Menu>
       </Stack>
     </Box>
   );

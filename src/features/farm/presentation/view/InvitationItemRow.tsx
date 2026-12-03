@@ -1,19 +1,18 @@
-import { Button, ListItem, Stack, Typography } from "@mui/material";
+import { ListItemButton, Stack, Typography } from "@mui/material";
 import { formatExpiry, formatInvitationMeta } from "../../model/yourFarms.format";
 import type { InvitationItem } from "../../model/entities/InvitationItem";
 
 interface Props {
   invitation: InvitationItem;
-  busy: boolean;
-  onAccept: (id: string) => void;
-  onDecline: (id: string) => void;
+  onSelect: (invitation: InvitationItem) => void;
 }
 
-export function InvitationItemRow({ invitation, busy, onAccept, onDecline }: Props) {
+export function InvitationItemRow({ invitation, onSelect }: Props) {
   return (
-    <ListItem
-      disableGutters
+    <ListItemButton
       divider
+      onClick={() => onSelect(invitation)}
+      aria-label={`View invitation to join ${invitation.farmName}`}
       sx={{ flexWrap: "wrap", justifyContent: "space-between", gap: 2, minHeight: 94 }}
     >
       <Stack spacing={0.5} sx={{ flex: "1 1 320px" }}>
@@ -27,25 +26,6 @@ export function InvitationItemRow({ invitation, busy, onAccept, onDecline }: Pro
           {formatExpiry(invitation.expiresAt)}
         </Typography>
       </Stack>
-
-      <Stack direction="row" spacing={1}>
-        <Button
-          variant="contained"
-          disabled={busy}
-          onClick={() => onAccept(invitation.id)}
-          sx={{ minWidth: 160 }}
-        >
-          Accept invitation
-        </Button>
-        <Button
-          variant="outlined"
-          disabled={busy}
-          onClick={() => onDecline(invitation.id)}
-          sx={{ minWidth: 120 }}
-        >
-          Decline
-        </Button>
-      </Stack>
-    </ListItem>
+    </ListItemButton>
   );
 }

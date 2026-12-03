@@ -1,21 +1,57 @@
 import ExpandLessIcon from "@mui/icons-material/ExpandLess";
 import MailOutlineIcon from "@mui/icons-material/MailOutline";
-import { Alert, ButtonBase, Chip, Collapse, List, Paper, Stack, Typography } from "@mui/material";
+import {
+  Alert,
+  Button,
+  ButtonBase,
+  Chip,
+  CircularProgress,
+  Collapse,
+  Dialog,
+  DialogActions,
+  DialogContent,
+  DialogTitle,
+  List,
+  Paper,
+  Stack,
+  Typography,
+} from "@mui/material";
 import type { InvitationItem } from "../../model/entities/InvitationItem";
+import { formatExpiry, formatInvitationMeta } from "../../model/yourFarms.format";
 import { InvitationItemRow } from "./InvitationItemRow";
 
 interface Props {
   invitations: InvitationItem[];
   isOpen: boolean;
   actionError: string | null;
-  isBusy: (id: string) => boolean;
+  selectedInvitation: InvitationItem | null;
+  isInvitationDetailsLoading: boolean;
+  invitationDetailsError: string | null;
+  invitationActionBusy: boolean;
+  canAcceptInvitation: boolean;
   onToggle: () => void;
-  onAccept: (id: string) => void;
-  onDecline: (id: string) => void;
+  onSelectInvitation: (invitation: InvitationItem) => void;
+  onCloseInvitation: () => void;
+  onAccept: () => void;
+  onDecline: () => void;
 }
 
 export function InvitationsPanel(props: Props) {
-  const { invitations, isOpen, actionError, isBusy, onToggle, onAccept, onDecline } = props;
+  const {
+    invitations,
+    isOpen,
+    actionError,
+    selectedInvitation,
+    isInvitationDetailsLoading,
+    invitationDetailsError,
+    invitationActionBusy,
+    canAcceptInvitation,
+    onToggle,
+    onSelectInvitation,
+    onCloseInvitation,
+    onAccept,
+    onDecline,
+  } = props;
   const count = invitations.length;
 
   return (
@@ -55,9 +91,7 @@ export function InvitationsPanel(props: Props) {
               <InvitationItemRow
                 key={invitation.id}
                 invitation={invitation}
-                busy={isBusy(invitation.id)}
-                onAccept={onAccept}
-                onDecline={onDecline}
+                onSelect={onSelectInvitation}
               />
             ))}
           </List>
@@ -67,6 +101,64 @@ export function InvitationsPanel(props: Props) {
           </Typography>
         </Stack>
       </Collapse>
+
+      <Dialog
+        open={selectedInvitation !== null}
+        onClose={invitationActionBusy ? undefined : onCloseInvitation}
+        fullWidth
+        maxWidth="sm"
+      >
+        {selectedInvitation && (
+          <>
+            <DialogTitle>Farm invitation</DialogTitle>
+            <DialogContent dividers>
+              <Stack spacing={1.5}>
+                <Typography variant="h6" fontWeight={600}>
+                  {selectedInvitation.farmName}
+                </Typography>
+                <Typography variant="body2" color="text.secondary">
+                  {formatInvitationMeta(selectedInvitation)}
+                </Typography>
+                <Typography variant="body2" color="text.secondary">
+                  {formatExpiry(selectedInvitation.expiresAt)}
+                </Typography>
+                {isInvitationDetailsLoading && (
+                  <Stack direction="row" spacing={1.5} alignItems="center" role="status">
+                    <CircularProgress size={20} />
+                    <Typography variant="body2">Loading invitation details…</Typography>
+                  </Stack>
+                )}
+                {invitationDetailsError && (
+                  <Alert severity="error">{invitationDetailsError}</Alert>
+                )}
+                {actionError && <Alert severity="error">{actionError}</Alert>}
+              </Stack>
+            </DialogContent>
+            <DialogActions sx={{ px: 3, py: 2 }}>
+              <Button onClick={onCloseInvitation} disabled={invitationActionBusy}>
+                Close
+              </Button>
+              <Button
+                onClick={onDecline}
+                disabled={invitationActionBusy || isInvitationDetailsLoading}
+              >
+                {invitationActionBusy ? "Updating…" : "Decline"}
+              </Button>
+              <Button
+                variant="contained"
+                onClick={onAccept}
+                disabled={
+                  invitationActionBusy ||
+                  isInvitationDetailsLoading ||
+                  !canAcceptInvitation
+                }
+              >
+                {invitationActionBusy ? "Updating…" : "Accept invitation"}
+              </Button>
+            </DialogActions>
+          </>
+        )}
+      </Dialog>
     </Paper>
   );
 }
