@@ -5,6 +5,7 @@ import {
   Alert,
   Box,
   Button,
+  CircularProgress,
   Dialog,
   DialogActions,
   DialogContent,
@@ -175,7 +176,6 @@ export function TreatmentsVaccinationsView() {
         </Button>
       </Stack>
 
-      {loading && <Alert severity="info">Loading vaccination schedules and vaccine catalog…</Alert>}
       {loadError && <Alert severity="error" action={<Button color="inherit" size="small" onClick={() => void load()}>Retry</Button>}>{loadError}</Alert>}
       <Box
         sx={{
@@ -299,6 +299,16 @@ export function TreatmentsVaccinationsView() {
               </TableRow>
             </TableHead>
             <TableBody>
+              {loading && (
+                <TableRow>
+                  <TableCell colSpan={5} align="center" sx={{ py: 4 }}>
+                    <CircularProgress
+                      size={24}
+                      aria-label="Loading vaccination schedules"
+                    />
+                  </TableCell>
+                </TableRow>
+              )}
               {schedules.map((schedule, index) => {
                 const vaccineId = readText(schedule, "vaccine_id");
                 const vaccine = isRecord(schedule.vaccine) ? schedule.vaccine : null;

@@ -6,6 +6,7 @@ import {
   Box,
   Button,
   Chip,
+  CircularProgress,
   Dialog,
   DialogActions,
   DialogContent,
@@ -361,7 +362,6 @@ export function HealthObservationsView() {
         </Button>
       </Stack>
 
-      {loadStatus === "loading" && <Alert severity="info">Loading observations from the health API…</Alert>}
       {loadStatus === "error" && <Alert severity="error" action={<Button color="inherit" size="small" onClick={() => void loadObservations()}>Retry</Button>}>{loadError ?? "We couldn't load observations."}</Alert>}
       {loadStatus === "ready" && loadError && <Alert severity="warning">{loadError}</Alert>}
       <>
@@ -432,6 +432,16 @@ export function HealthObservationsView() {
                     </TableRow>
                   </TableHead>
                   <TableBody>
+                    {loadStatus === "loading" && (
+                      <TableRow>
+                        <TableCell colSpan={5} align="center" sx={{ py: 4 }}>
+                          <CircularProgress
+                            size={24}
+                            aria-label="Loading observations"
+                          />
+                        </TableCell>
+                      </TableRow>
+                    )}
                     {filteredObservations.map((observation) => (
                       <TableRow
                         key={observation.id}
@@ -491,7 +501,8 @@ export function HealthObservationsView() {
                         <TableCell>{observation.observedAt}</TableCell>
                       </TableRow>
                     ))}
-                    {filteredObservations.length === 0 && (
+                    {loadStatus === "ready" &&
+                      filteredObservations.length === 0 && (
                       <TableRow>
                         <TableCell colSpan={5} align="center">
                           {observations.length === 0
