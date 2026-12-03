@@ -1,7 +1,7 @@
 // VIEW (container): connects the ViewModel to the small view components.
 // It decides WHAT to show; the child components decide HOW it looks.
 // The header and footer come from AccountLayout, so they are not repeated here.
-import { Alert, Button, CircularProgress, Stack, Typography } from "@mui/material";
+import { Alert, Box, Button, CircularProgress, Stack, Typography } from "@mui/material";
 import type { YourFarmsDeps } from "../../model/repositories/FarmsRepository";
 import { FarmList } from "../components/FarmList";
 import { AccountLayout } from "../../../../app/layout/Account";
@@ -10,6 +10,7 @@ import { InvitationsPanel } from "./InvitationPanel";
 import { EmptyFarmsState } from "../components/EmptyFarmState";
 import { useYourFarmsViewModel } from "../viewmodel/useYourFarmsViewModel";
 import FarmCreateView from "./FormView";
+import farmDashboardBackground from "../../assets/farm-dashboard-background.png";
 
 interface Props {
   deps: YourFarmsDeps;
@@ -33,60 +34,65 @@ export function YourFarmsPage({
       onLogout={onLogout}
       helpHref={helpHref}
       footerNote="You can own a farm and work with other farms using the same account."
+      backgroundImage={farmDashboardBackground}
     >
-      <Stack spacing={3}>
-        <FarmsHeader userName={userName} onCreateFarm={vm.showFarmForm} />
+      <Box sx={{ width: "100%", maxWidth: 1040, mx: "auto" }}>
+        <Stack spacing={2}>
+          <FarmsHeader userName={userName} onCreateFarm={vm.showFarmForm} />
 
-        {profileError && <Alert severity="warning">{profileError}</Alert>}
+          {profileError && <Alert severity="warning">{profileError}</Alert>}
 
-        {vm.status === "loading" && (
-          <Stack direction="row" spacing={2} alignItems="center" role="status">
-            <CircularProgress size={20} />
-            <Typography>Loading your farms…</Typography>
-          </Stack>
-        )}
+          {vm.status === "loading" && (
+            <Stack direction="row" spacing={2} alignItems="center" role="status">
+              <CircularProgress size={20} />
+              <Typography>Loading your farms…</Typography>
+            </Stack>
+          )}
 
-        {vm.status === "error" && (
-          <Alert
-            severity="error"
-            action={<Button color="inherit" size="small" onClick={vm.retry}>Try again</Button>}
-          >
-            We couldn't load your farms.
-          </Alert>
-        )}
+          {vm.status === "error" && (
+            <Alert
+              severity="error"
+              action={<Button color="inherit" size="small" onClick={vm.retry}>Try again</Button>}
+            >
+              We couldn't load your farms.
+            </Alert>
+          )}
 
-        {vm.status === "ready" && (
-          <>
-            {vm.pendingCount > 0 && (
-              <InvitationsPanel
-                invitations={vm.invitations}
-                isOpen={vm.invitationsOpen}
-                actionError={vm.actionError}
-                selectedInvitation={vm.selectedInvitation}
-                isInvitationDetailsLoading={vm.isInvitationDetailsLoading}
-                invitationDetailsError={vm.invitationDetailsError}
-                invitationActionBusy={vm.invitationActionBusy}
-                canAcceptInvitation={vm.canAcceptInvitation}
-                onToggle={vm.toggleInvitations}
-                onSelectInvitation={vm.selectInvitation}
-                onCloseInvitation={vm.closeInvitation}
-                onAccept={vm.acceptInvitation}
-                onDecline={vm.declineInvitation}
-              />
-            )}
+          {vm.status === "ready" && (
+            <>
+              {vm.pendingCount > 0 && (
+                <InvitationsPanel
+                  invitations={vm.invitations}
+                  isOpen={vm.invitationsOpen}
+                  actionError={vm.actionError}
+                  selectedInvitation={vm.selectedInvitation}
+                  isInvitationDetailsLoading={vm.isInvitationDetailsLoading}
+                  invitationDetailsError={vm.invitationDetailsError}
+                  invitationActionBusy={vm.invitationActionBusy}
+                  canAcceptInvitation={vm.canAcceptInvitation}
+                  onToggle={vm.toggleInvitations}
+                  onSelectInvitation={vm.selectInvitation}
+                  onCloseInvitation={vm.closeInvitation}
+                  onAccept={vm.acceptInvitation}
+                  onDecline={vm.declineInvitation}
+                  onAcceptInvitation={vm.acceptInvitationById}
+                  onDeclineInvitation={vm.declineInvitationById}
+                  isInvitationBusy={vm.isInvitationBusy}
+                />
+              )}
 
-            {vm.isEmpty ? (
-              <EmptyFarmsState hasInvitations={vm.pendingCount > 0} onCreateFarm={vm.showFarmForm} />
-            ) : (
-              <FarmList
-                farms={vm.farms}
-                onOpen={vm.openFarm}
-                onSettings={vm.openFarmSettings}
-              />
-            )}
-          </>
-        )}
-      </Stack>
+              {vm.isEmpty ? (
+                <EmptyFarmsState hasInvitations={vm.pendingCount > 0} onCreateFarm={vm.showFarmForm} />
+              ) : (
+                <FarmList
+                  farms={vm.farms}
+                  onOpen={vm.openFarm}
+                />
+              )}
+            </>
+          )}
+        </Stack>
+      </Box>
       <FarmCreateView
         open={vm.farmFormOpen}
         onClose={vm.hideFarmForm}

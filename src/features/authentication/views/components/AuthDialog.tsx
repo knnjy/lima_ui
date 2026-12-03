@@ -47,6 +47,13 @@ export default function AuthDialog({ mode, onClose, onSwitchMode }: AuthDialogPr
       maxWidth="sm"
       aria-labelledby="landing-auth-title"
       aria-describedby="landing-auth-description"
+      slotProps={{
+        backdrop: {
+          sx: {
+            backdropFilter: 'blur(3px)',
+          },
+        },
+      }}
       PaperProps={{
         sx: {
           maxWidth: 430,

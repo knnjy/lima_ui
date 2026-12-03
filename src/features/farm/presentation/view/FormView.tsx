@@ -8,7 +8,6 @@ import {
   Button,
   IconButton,
   Stack,
-  Grid,
   Alert,
   CircularProgress,
 } from "@mui/material";
@@ -54,16 +53,26 @@ export default function FarmCreateView({
       onClose={closeForm}
       maxWidth="sm"
       fullWidth
+      sx={{
+        "& .MuiDialog-container": {
+          alignItems: "center",
+          justifyContent: "center",
+          px: 2,
+          py: 3,
+        },
+      }}
       PaperProps={{
         sx: {
-          borderRadius: 4,
-          p: { xs: 1, sm: 2 },
-          maxWidth: 608,
+          width: "100%",
+          maxWidth: 560,
+          m: 0,
+          borderRadius: 3,
+          p: 0,
         },
       }}
     >
-      <DialogContent sx={{ p: { xs: 2, sm: 3 } }}>
-        <Stack spacing={3}>
+      <DialogContent sx={{ p: { xs: 2.5, sm: 3.5 } }}>
+        <Stack spacing={2}>
           {/* Header */}
           <Box position="relative">
             <IconButton
@@ -71,8 +80,8 @@ export default function FarmCreateView({
               disabled={vm.isSubmitting}
               sx={{
                 position: "absolute",
-                right: -8,
-                top: -8,
+                right: -12,
+                top: -12,
                 color: "#64756a",
               }}
             >
@@ -108,33 +117,9 @@ export default function FarmCreateView({
             </Typography>
           </Box>
 
-          {/* Farm Banner */}
-          <Box
-            sx={{
-              minHeight: 125,
-              borderRadius: 3,
-              background:
-                "linear-gradient(120deg, #174d2d 0%, #39834d 55%, #8dbb72 100%)",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-            }}
-          >
-            <Typography
-              sx={{
-                color: "rgba(255,255,255,0.8)",
-                fontSize: 12,
-                fontWeight: 600,
-                letterSpacing: 2,
-              }}
-            >
-              FARM PANORAMA
-            </Typography>
-          </Box>
-
           {/* Form Fields */}
           <Box component="form" onSubmit={submitForm} noValidate>
-            <Stack spacing={2.5}>
+            <Stack spacing={2}>
               <TextField
                 fullWidth
                 label="Farm name"
@@ -146,41 +131,43 @@ export default function FarmCreateView({
                 helperText={vm.fieldErrors.farm_name}
               />
 
-              <Grid container spacing={2}>
-                <Grid item xs={12} sm={6}>
-                  <TextField
-                    fullWidth
-                    label="Province"
-                    required
-                    value={vm.values.province}
-                    onChange={(event) => vm.setField("province", event.target.value)}
-                    error={Boolean(vm.fieldErrors.province)}
-                    helperText={vm.fieldErrors.province}
-                  />
-                </Grid>
-
-                <Grid item xs={12} sm={6}>
-                  <TextField
-                    fullWidth
-                    label="City / municipality"
-                    required
-                    value={vm.values.city_municipality}
-                    onChange={(event) =>
-                      vm.setField("city_municipality", event.target.value)
-                    }
-                    error={Boolean(vm.fieldErrors.city_municipality)}
-                    helperText={vm.fieldErrors.city_municipality}
-                  />
-                </Grid>
-              </Grid>
+              <Box
+                sx={{
+                  display: "grid",
+                  gridTemplateColumns: { xs: "1fr", sm: "repeat(2, minmax(0, 1fr))" },
+                  gap: 2,
+                }}
+              >
+                <TextField
+                  fullWidth
+                  label="Province"
+                  required
+                  value={vm.values.province}
+                  onChange={(event) => vm.setField("province", event.target.value)}
+                  error={Boolean(vm.fieldErrors.province)}
+                  helperText={vm.fieldErrors.province}
+                />
 
                 <TextField
                   fullWidth
-                  label="Barangay / street address"
-                  placeholder="Enter your barangay or street address"
-                  value={vm.values.address_line}
-                  onChange={(event) => vm.setField("address_line", event.target.value)}
+                  label="City / municipality"
+                  required
+                  value={vm.values.city_municipality}
+                  onChange={(event) =>
+                    vm.setField("city_municipality", event.target.value)
+                  }
+                  error={Boolean(vm.fieldErrors.city_municipality)}
+                  helperText={vm.fieldErrors.city_municipality}
                 />
+              </Box>
+
+              <TextField
+                fullWidth
+                label="Barangay / street address"
+                placeholder="Enter your barangay or street address"
+                value={vm.values.address_line}
+                onChange={(event) => vm.setField("address_line", event.target.value)}
+              />
               {vm.error && <Alert severity="error">{vm.error}</Alert>}
               {vm.isLoading && <CircularProgress size={24} />}
 

@@ -9,10 +9,17 @@ interface Props {
   onLogout: () => void;
   helpHref?: string;
   footerNote?: ReactNode;
+  backgroundImage?: string;
   children: ReactNode;
 }
 
-export function AccountLayout({ onLogout, helpHref = "/help", footerNote, children }: Props) {
+export function AccountLayout({
+  onLogout,
+  helpHref = "/help",
+  footerNote,
+  backgroundImage,
+  children,
+}: Props) {
   return (
     <Box
       sx={{
@@ -20,6 +27,25 @@ export function AccountLayout({ onLogout, helpHref = "/help", footerNote, childr
         display: "flex",
         flexDirection: "column",
         bgcolor: "background.default",
+        position: "relative",
+        isolation: "isolate",
+        "&::before": backgroundImage
+          ? {
+              content: '""',
+              position: "absolute",
+              inset: -8,
+              zIndex: -1,
+              pointerEvents: "none",
+              backgroundImage: `linear-gradient(rgba(247, 248, 242, 0.48), rgba(247, 248, 242, 0.48)), url("${backgroundImage}")`,
+              backgroundPosition: "center",
+              backgroundSize: "cover",
+              filter: "blur(3px)",
+            }
+          : undefined,
+        "& > header, & > main, & > footer": {
+          position: "relative",
+          zIndex: 1,
+        },
       }}
     >
       <AccountHeader helpHref={helpHref} onLogout={onLogout} />

@@ -97,10 +97,12 @@ export function useYourFarmsViewModel(deps: YourFarmsDeps) {
       setBusyIds((ids) => [...ids, invitationId]);
       try {
         if (answer === "accept") {
-          if (!token) {
+          const invitationToken =
+            token ?? (await invitationRepository.getInvitation(invitationId)).invitation_token;
+          if (!invitationToken) {
             throw new Error("An invitation token is required to accept.");
           }
-          await invitationRepository.acceptInvitation(token);
+          await invitationRepository.acceptInvitation(invitationToken);
           setFarms(await repository.getMyFarms()); // the new farm shows up in the list
         } else {
           await repository.declineInvitation(invitationId);
@@ -117,6 +119,7 @@ export function useYourFarmsViewModel(deps: YourFarmsDeps) {
     },
     [invitationRepository, repository],
   );
+  const isInvitationBusy = (invitationId: string) => busyIds.includes(invitationId);
 
   return {
     // state for the View to show
@@ -130,9 +133,7 @@ export function useYourFarmsViewModel(deps: YourFarmsDeps) {
     selectedInvitation,
     isInvitationDetailsLoading,
     invitationDetailsError,
-    invitationActionBusy: selectedInvitation
-      ? busyIds.includes(selectedInvitation.id)
-      : false,
+    invitationActionBusy: selectedInvitation ? isInvitationBusy(selectedInvitation.id) : false,
     canAcceptInvitation: invitationToken !== null,
     farmFormOpen,
 
@@ -166,8 +167,14 @@ export function useYourFarmsViewModel(deps: YourFarmsDeps) {
         void respond(selectedInvitation.id, "decline");
       }
     },
+    acceptInvitationById: (invitationId: string) => {
+      void respond(invitationId, "accept");
+    },
+    declineInvitationById: (invitationId: string) => {
+      void respond(invitationId, "decline");
+    },
+    isInvitationBusy,
     openFarm: (farmId: string) => navigate(`/farms/${farmId}/dashboard`),
-    openFarmSettings: (farmId: string) => navigate(`/farms/${farmId}/settings`),
     createFarm: () => navigate("/farms/new"),
   };
 }

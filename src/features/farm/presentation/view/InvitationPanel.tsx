@@ -34,6 +34,9 @@ interface Props {
   onCloseInvitation: () => void;
   onAccept: () => void;
   onDecline: () => void;
+  onAcceptInvitation: (invitationId: string) => void;
+  onDeclineInvitation: (invitationId: string) => void;
+  isInvitationBusy: (invitationId: string) => boolean;
 }
 
 export function InvitationsPanel(props: Props) {
@@ -51,40 +54,47 @@ export function InvitationsPanel(props: Props) {
     onCloseInvitation,
     onAccept,
     onDecline,
+    onAcceptInvitation,
+    onDeclineInvitation,
+    isInvitationBusy,
   } = props;
   const count = invitations.length;
 
   return (
-    <Paper variant="outlined" sx={{ borderRadius: 4 }}>
+    <Paper variant="outlined" sx={{ borderRadius: 2.5, overflow: "hidden" }}>
       <ButtonBase
         onClick={onToggle}
         aria-expanded={isOpen}
         aria-controls="invitations-list"
         sx={{
           width: "100%",
-          minHeight: 80,
-          px: 3,
-          gap: 2,
+          minHeight: 58,
+          px: 2,
+          gap: 1.5,
           justifyContent: "flex-start",
           textAlign: "left",
-          borderRadius: 4,
+          borderRadius: 2.5,
         }}
       >
         <MailOutlineIcon color="primary" />
-        <Typography variant="subtitle1" fontWeight={600}>
-          Invitations
-        </Typography>
-        <Chip label={count} size="small" color="secondary" />
-        <Typography variant="body2" color="text.secondary" sx={{ flex: 1 }}>
-          You have {count} pending farm {count === 1 ? "invitation" : "invitations"}
-        </Typography>
+        <Stack direction={{ xs: "column", sm: "row" }} spacing={{ xs: 0, sm: 1.25 }} flex={1}>
+          <Stack direction="row" spacing={1} alignItems="center">
+            <Typography variant="subtitle2" fontWeight={700}>
+              Invitations
+            </Typography>
+            <Chip label={count} size="small" color="secondary" sx={{ height: 20, fontSize: 10 }} />
+          </Stack>
+          <Typography variant="caption" color="text.secondary" sx={{ alignSelf: { sm: "center" } }}>
+            You have {count} pending farm {count === 1 ? "invitation" : "invitations"}
+          </Typography>
+        </Stack>
         <ExpandLessIcon
           sx={{ transform: isOpen ? "none" : "rotate(180deg)", transition: "transform .15s" }}
         />
       </ButtonBase>
 
       <Collapse in={isOpen} id="invitations-list" unmountOnExit>
-        <Stack sx={{ px: 3, pb: 2.5 }} spacing={1}>
+        <Stack sx={{ px: { xs: 1, sm: 2 }, pb: 1.5 }} spacing={1}>
           {actionError && <Alert severity="error">{actionError}</Alert>}
           <List disablePadding>
             {invitations.map((invitation) => (
@@ -92,6 +102,9 @@ export function InvitationsPanel(props: Props) {
                 key={invitation.id}
                 invitation={invitation}
                 onSelect={onSelectInvitation}
+                onAccept={() => onAcceptInvitation(invitation.id)}
+                onDecline={() => onDeclineInvitation(invitation.id)}
+                isBusy={isInvitationBusy(invitation.id)}
               />
             ))}
           </List>

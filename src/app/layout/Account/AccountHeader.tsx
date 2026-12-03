@@ -1,16 +1,15 @@
 import AccountCircleOutlinedIcon from "@mui/icons-material/AccountCircleOutlined";
 import {
   Box,
+  Button,
   Divider,
   IconButton,
   Link,
-  Menu,
-  MenuItem,
   Stack,
   Typography,
 } from "@mui/material";
-import { useState } from "react";
 import { Link as RouterLink } from "react-router-dom";
+import { tokens } from "../../../shared/theme/tokens";
 
 interface Props {
   helpHref: string;
@@ -18,11 +17,6 @@ interface Props {
 }
 
 export function AccountHeader({ helpHref, onLogout }: Props) {
-  const [profileMenuAnchor, setProfileMenuAnchor] =
-    useState<HTMLElement | null>(null);
-
-  const closeProfileMenu = () => setProfileMenuAnchor(null);
-
   return (
     <Box
       component="header"
@@ -31,10 +25,12 @@ export function AccountHeader({ helpHref, onLogout }: Props) {
         flexWrap: "wrap",
         alignItems: "center",
         justifyContent: "space-between",
-        gap: 2,
-        minHeight: 92,
-        px: { xs: 3, md: 12 },
-        bgcolor: "background.paper",
+        gap: 1.5,
+        minHeight: 58,
+        px: { xs: 2, sm: 3, md: 6 },
+        bgcolor: tokens.colors.background.subtle,
+        borderBottom: 1,
+        borderColor: "divider",
       }}
     >
       <Stack direction="row" alignItems="center" spacing={2}>
@@ -47,40 +43,25 @@ export function AccountHeader({ helpHref, onLogout }: Props) {
         </Typography>
       </Stack>
 
-      <Stack component="nav" aria-label="Account" direction="row" alignItems="center" spacing={2}>
+      <Stack component="nav" aria-label="Account" direction="row" alignItems="center" spacing={1.5}>
         <Link href={helpHref} underline="none" color="text.secondary" fontWeight={500} variant="body2">
           Need help?
         </Link>
         <IconButton
+          component={RouterLink}
+          to="/profile"
           color="primary"
-          aria-label="Open profile menu"
-          aria-haspopup="true"
-          aria-expanded={Boolean(profileMenuAnchor)}
-          onClick={(event) => setProfileMenuAnchor(event.currentTarget)}
+          aria-label="Profile"
         >
           <AccountCircleOutlinedIcon />
         </IconButton>
-        <Menu
-          anchorEl={profileMenuAnchor}
-          open={Boolean(profileMenuAnchor)}
-          onClose={closeProfileMenu}
+        <Button
+          color="inherit"
+          onClick={onLogout}
+          sx={{ px: 0, minWidth: 0, color: "text.primary", fontSize: 13, textTransform: "none" }}
         >
-          <MenuItem
-            component={RouterLink}
-            to="/profile"
-            onClick={closeProfileMenu}
-          >
-            Profile
-          </MenuItem>
-          <MenuItem
-            onClick={() => {
-              closeProfileMenu();
-              onLogout();
-            }}
-          >
-            Log out
-          </MenuItem>
-        </Menu>
+          Log out
+        </Button>
       </Stack>
     </Box>
   );

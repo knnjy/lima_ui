@@ -12,29 +12,36 @@ export function EmptyFarmsState({ hasInvitations, onCreateFarm }: Props) {
     <Paper
       variant="outlined"
       sx={{
-        borderRadius: 4,
-        minHeight: 320,
-        p: 3,
+        borderRadius: 2.5,
+        minHeight: 190,
+        p: 2.5,
         display: "flex",
         flexDirection: "column",
         alignItems: "center",
         justifyContent: "center",
-        gap: 2,
+        gap: 1,
         textAlign: "center",
+        bgcolor: "background.paper",
       }}
     >
-      <Avatar sx={{ width: 64, height: 64, bgcolor: "secondary.light", color: "primary.main" }}>
-        <HomeWorkOutlinedIcon fontSize="large" />
+      <Avatar sx={{ width: 44, height: 44, bgcolor: "rgba(112, 141, 54, 0.12)", color: "secondary.dark" }}>
+        <HomeWorkOutlinedIcon fontSize="medium" />
       </Avatar>
-      <Typography variant="h5" component="h2" fontWeight={700} color="primary">
+      <Typography variant="subtitle1" component="h2" fontWeight={700} color="primary.dark">
         No farms yet
       </Typography>
-      <Typography color="text.secondary" sx={{ maxWidth: 700 }}>
+      <Typography variant="caption" color="text.secondary" sx={{ maxWidth: 420 }}>
         {hasInvitations
           ? "Accept an invitation above to join a farm as a worker, or create your own farm as an owner."
           : "Create your own farm as an owner to start keeping records."}
       </Typography>
-      <Button variant="contained" size="large" startIcon={<AddIcon />} onClick={onCreateFarm}>
+      <Button
+        variant="contained"
+        size="small"
+        startIcon={<AddIcon />}
+        onClick={onCreateFarm}
+        sx={{ mt: 0.5, px: 2, textTransform: "none", fontWeight: 600 }}
+      >
         Create your first farm
       </Button>
     </Paper>
