@@ -1,5 +1,5 @@
 import { Link as RouterLink } from 'react-router-dom';
-<<<<<<< HEAD
+import { useTranslation } from 'react-i18next';
 import farmPhoto from '../../../../shared/assets/landing_hero_image.png';
 import cattlePhoto from '../../assets/animal-cattle.jpg';
 import chickenPhoto from '../../assets/animal-chicken.jpg';
@@ -10,37 +10,10 @@ import farmerPhoto from '../../assets/about-farmer.jpg';
 import farmersPhoto from '../../assets/about-farmers.jpg';
 import pasturePhoto from '../../assets/about-pasture.jpg';
 import ctaPhoto from '../../assets/cta-pasture.jpg';
-=======
-import { tokens } from '../../../../shared/theme/tokens';
-import farmPhoto from '../../../../shared/assets/landing_hero_image.png'
-import { useTranslation } from 'react-i18next';
->>>>>>> c397cdc2ed9b6dd8610b1855b1c1de82cad53011
-
-const features = [
-  { title: 'Animal records', text: 'Keep animal details, growth, and farm history together in one place.' },
-  { title: 'Feed tracking', text: 'Record feed use and costs so you can plan supplies ahead.' },
-  { title: 'Health reminders', text: 'Keep track of vaccinations, treatments, and upcoming checkups.' },
-  { title: 'Sales and expenses', text: "Log what comes in and what goes out to understand your farm's profit." },
-  { title: 'Weather warnings', text: 'Stay aware of weather changes so you can prepare your animals.' },
-  { title: 'AI suggestions', text: 'Get practical suggestions to help you make sense of your farm data.' },
-];
-
-const animals = [
-  { name: 'Cattle', image: cattlePhoto },
-  { name: 'Pig', image: pigPhoto },
-  { name: 'Goat', image: goatPhoto },
-  { name: 'Duck', image: duckPhoto },
-  { name: 'Chicken', image: chickenPhoto },
-];
-
-const aboutPhotos = [
-  { image: farmersPhoto, alt: 'Farmers working with cattle' },
-  { image: farmerPhoto, alt: 'Farmer caring for a chicken' },
-  { image: pasturePhoto, alt: 'Cattle grazing on a farm' },
-];
 
 export default function LandingPage() {
-  const { t } = useTranslation('landing');
+  const { t, i18n } = useTranslation('landing');
+  const currentLanguage = i18n.resolvedLanguage?.startsWith('tl') ? 'tl' : 'en';
   const features = [
     {
       title: t('features.animalRecords.title'),
@@ -67,64 +40,74 @@ export default function LandingPage() {
       desc: t('features.aiSuggestions.description'),
     },
   ];
-  const steps = [
-    {
-      n: 1,
-      title: t('how.createFarm.title'),
-      desc: t('how.createFarm.description'),
-    },
-    {
-      n: 2,
-      title: t('how.addAnimals.title'),
-      desc: t('how.addAnimals.description'),
-    },
-    {
-      n: 3,
-      title: t('how.trackDay.title'),
-      desc: t('how.trackDay.description'),
-    },
+  const animals = [
+    { name: t('animals.cattle'), image: cattlePhoto },
+    { name: t('animals.pig'), image: pigPhoto },
+    { name: t('animals.goat'), image: goatPhoto },
+    { name: t('animals.duck'), image: duckPhoto },
+    { name: t('animals.chicken'), image: chickenPhoto },
+  ];
+  const aboutPhotos = [
+    { image: farmersPhoto, alt: t('about.photos.farmers') },
+    { image: farmerPhoto, alt: t('about.photos.farmer') },
+    { image: pasturePhoto, alt: t('about.photos.pasture') },
   ];
 
   return (
-<<<<<<< HEAD
     <div className="landing">
       <header className="site-header">
-        <RouterLink className="logo" to="/" aria-label="LiMa home">LiMa</RouterLink>
-        <nav className="main-nav" aria-label="Main navigation">
-          <a href="#features">Features</a>
-          <a href="#how-it-works">How it works</a>
-          <a href="#about">About us</a>
+        <RouterLink className="logo" to="/" aria-label={t('nav.home')}>LiMa</RouterLink>
+        <nav className="main-nav" aria-label={t('nav.mainNavigation')}>
+          <a href="#features">{t('nav.features')}</a>
+          <a href="#how-it-works">{t('nav.howItWorks')}</a>
+          <a href="#about">{t('nav.about')}</a>
         </nav>
         <div className="header-actions">
-          <div className="language-switch" role="group" aria-label="Language">
-            <button className="language is-active" type="button" aria-pressed="true">EN</button>
-            <button className="language" type="button" aria-pressed="false">FIL</button>
+          <div className="language-switch" role="group" aria-label={t('nav.language')}>
+            <button
+              className={`language${currentLanguage === 'en' ? ' is-active' : ''}`}
+              type="button"
+              aria-pressed={currentLanguage === 'en'}
+              aria-label={t('languages.english')}
+              onClick={() => void i18n.changeLanguage('en')}
+            >
+              {t('languages.english')}
+            </button>
+            <button
+              className={`language${currentLanguage === 'tl' ? ' is-active' : ''}`}
+              type="button"
+              aria-pressed={currentLanguage === 'tl'}
+              aria-label={t('languages.filipino')}
+              onClick={() => void i18n.changeLanguage('tl')}
+            >
+              {t('languages.filipino')}
+            </button>
           </div>
-          <RouterLink className="login" to="/login">Log in</RouterLink>
-          <RouterLink className="create-account" to="/register">Create account</RouterLink>
+          <RouterLink className="login" to="/login">{t('nav.signIn')}</RouterLink>
+          <RouterLink className="create-account" to="/register">{t('nav.createAccount')}</RouterLink>
         </div>
       </header>
 
       <main id="home">
         <section className="hero">
           <div className="hero-copy">
-            <div className="eyebrow"><span /> BUILT FOR YOUR HARVEST</div>
-            <h1>Manage your livestock and believe in a better harvest.</h1>
-            <p>Built for Filipino farm owners and workers.</p>
-            <RouterLink className="hero-cta" to="/register">Get started</RouterLink>
+            <div className="eyebrow"><span /> {t('hero.eyebrow')}</div>
+            <h1>{t('hero.title')}</h1>
+            <p>{t('hero.description')}</p>
+            <RouterLink className="hero-cta" to="/register">{t('hero.getStarted')}</RouterLink>
           </div>
         </section>
 
         <section className="features-section" id="features">
           <div className="section-intro">
-            <h2>What LiMa does</h2>
-            <p>Everything you need to run your farm, in one simple place.</p>
+            <h2>{t('features.heading')}</h2>
+            <p>{t('features.subtitle')}</p>
           </div>
           <div className="feature-grid">
             {features.map((feature) => (
               <article className="feature" key={feature.title}>
                 <h3>{feature.title}</h3>
-                <p>{feature.text}</p>
+                <p>{feature.desc}</p>
               </article>
             ))}
           </div>
@@ -132,12 +115,9 @@ export default function LandingPage() {
 
         <section className="records-section" id="how-it-works">
           <div className="records-copy">
-            <span className="kicker">YOUR ANIMALS, ALL IN ONE PLACE</span>
-            <h2>Record every animal you want</h2>
-            <p>
-              From cattle to pigs, goats, ducks, and chickens, LiMa provides a connected record system for every animal,
-              tracking growth, health, feed, and farm details.
-            </p>
+            <span className="kicker">{t('records.kicker')}</span>
+            <h2>{t('records.heading')}</h2>
+            <p>{t('records.description')}</p>
           </div>
           <div className="animal-gallery">
             {animals.map((animal) => (
@@ -150,13 +130,9 @@ export default function LandingPage() {
         </section>
 
         <section className="about-section" id="about">
-          <h2>About us</h2>
+          <h2>{t('about.heading')}</h2>
           <div className="about-content">
-            <p>
-              LiMa helps Filipino livestock farmers turn everyday farm records into confident decisions. By bringing
-              records and daily operations into one place, LiMa provides clear insights, timely reminders, and
-              AI-driven suggestions—so farmers can plan ahead and care for their livestock.
-            </p>
+            <p>{t('about.description')}</p>
             <div className="about-gallery">
               {aboutPhotos.map((photo) => (
                 <img key={photo.alt} src={photo.image} alt={photo.alt} loading="lazy" />
@@ -167,9 +143,9 @@ export default function LandingPage() {
 
         <section className="closing-section" id="signup">
           <div className="closing-cta">
-            <h2>Ready to organize your farm?</h2>
-            <p>Start with simple records. Build better farm habits, one day at a time.</p>
-            <RouterLink to="/register" className="closing-button">Get started</RouterLink>
+            <h2>{t('cta.heading')}</h2>
+            <p>{t('cta.description')}</p>
+            <RouterLink to="/register" className="closing-button">{t('cta.button')}</RouterLink>
           </div>
         </section>
       </main>
@@ -177,9 +153,9 @@ export default function LandingPage() {
       <footer className="footer">
         <RouterLink className="footer-logo" to="/">LiMa</RouterLink>
         <div className="footer-links">
-          <a href="#privacy">Privacy</a>
-          <a href="#terms">Terms</a>
-          <a href="#contact">Contact</a>
+          <a href="#privacy">{t('footer.privacy')}</a>
+          <a href="#terms">{t('footer.terms')}</a>
+          <a href="#contact">{t('footer.contact')}</a>
         </div>
       </footer>
 
@@ -259,520 +235,5 @@ export default function LandingPage() {
         @media(max-width:370px){.main-nav{gap:13px}.main-nav a{font-size:9px}.header-actions{gap:7px}.login{display:none}.hero h1{font-size:35px}}
       `}</style>
     </div>
-=======
-    <Box
-      sx={{
-        backgroundColor: tokens.colors.background.default,
-        fontFamily: tokens.fontFamily.body,
-        color: tokens.colors.text.primary,
-        display: 'flex',
-        flexDirection: 'column',
-        boxSizing: 'border-box',
-        minHeight: '100vh',
-      }}
-    >
-      {/* NAV */}
-      <Box
-        component="nav"
-        sx={{
-          display: 'flex',
-          flexWrap: 'wrap',
-          justifyContent: 'space-between',
-          alignItems: { xs: 'stretch', md: 'center' },
-          flexDirection: { xs: 'column', md: 'row' },
-          gap: 2,
-          px: { xs: 2, md: '80px' },
-          py: '23px',
-          pl: { xs: 2, md: '132px' },
-          backgroundColor: '#FFFFFF',
-          position: 'sticky',
-          top: 0,
-          zIndex: 1100,
-          boxSizing: 'border-box',
-        }}
-      >
-        <Box
-          sx={{
-            display: 'flex',
-            flexWrap: 'wrap',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            width: { xs: '100%', md: 'auto' },
-            gap: { xs: 1.5, md: 5 },
-          }}
-        >
-          <MuiLink
-            component={RouterLink}
-            to="/"
-            sx={{
-              fontWeight: 700,
-              fontSize: { xs: 26, sm: 30 },
-              lineHeight: 1.15,
-              mr: { xs: 0, md: 4.5 },
-              color: tokens.colors.text.primary,
-              textDecoration: 'none',
-              '&:hover': { opacity: 0.8 },
-            }}
-          >
-            LiMa
-          </MuiLink>
-          <MuiLink
-            href="#features"
-            sx={{
-              fontWeight: 500,
-              fontSize: 14,
-              color: tokens.colors.text.primary,
-              textDecoration: 'none',
-              '&:hover': { opacity: 0.8 },
-            }}
-          >
-            {t('nav.features')}
-          </MuiLink>
-          <MuiLink
-            href="#how"
-            sx={{
-              fontWeight: 500,
-              fontSize: 14,
-              color: tokens.colors.text.primary,
-              textDecoration: 'none',
-              '&:hover': { opacity: 0.8 },
-            }}
-          >
-            {t('nav.howItWorks')}
-          </MuiLink>
-        </Box>
-
-        <Box
-          sx={{
-            display: 'flex',
-            flexWrap: 'wrap',
-            alignItems: 'center',
-            justifyContent: 'flex-end',
-            width: { xs: '100%', md: 'auto' },
-            gap: { xs: 2, md: 3.5 },
-          }}
-        >
-          
-          <MuiLink
-            component={RouterLink}
-            to="/login"
-            sx={{
-              fontWeight: 500,
-              fontSize: 14,
-              color: tokens.colors.text.primary,
-              textDecoration: 'none',
-              '&:hover': { opacity: 0.8 },
-            }}
-          >
-            {t('nav.signIn')}
-          </MuiLink>
-          <Button
-            component={RouterLink}
-            to="/register"
-            sx={{
-              width: { xs: 'auto', md: 156 },
-              minWidth: 0,
-              height: { xs: 42, md: 46 },
-              px: { xs: 1.5, sm: 2 },
-              whiteSpace: 'nowrap',
-              backgroundColor: tokens.colors.primary.main,
-              borderRadius: tokens.radius.sm,
-              color: '#FFFFFF',
-              fontWeight: 500,
-              fontSize: { xs: 14, md: 16 },
-              '&:hover': { backgroundColor: tokens.colors.primary.dark },
-            }}
-          >
-            {t('nav.createAccount')}
-          </Button>
-        </Box>
-      </Box>
-
-      {/* HERO */}
-      <Box
-        component="section"
-        sx={{
-          position: 'relative',
-          overflow: 'hidden',
-          display: 'flex',
-          flexDirection: { xs: 'column', md: 'row' },
-          alignItems: 'flex-start',
-          minHeight: { xs: 580, md: 658 },
-          px: { xs: 3, md: '80px' },
-          pt: { xs: 4, md: '54px' },
-          pb: { xs: 5, md: '80px' },
-          boxSizing: 'border-box',
-          backgroundColor: tokens.colors.background.default,
-        }}
-      >
-        {/* Hero image */}
-        <Box
-          component="img"
-          src={farmPhoto}
-          alt={t('hero.imageAlt')}
-          sx={{
-            position: 'absolute',
-            top: 0,
-            right: 0,
-            bottom: 0,
-            width: { xs: '100%', md: '70%' },
-            height: '100%',
-            objectFit: 'cover',
-            zIndex: 0,
-          }}
-        />
-        {/* Left fade overlay */}
-        <Box
-          sx={{
-            position: 'absolute',
-            inset: 0,
-            background: {
-              xs: 'linear-gradient(180deg, rgba(247,248,242,0.97) 0%, rgba(247,248,242,0.93) 58%, rgba(247,248,242,0.78) 100%)',
-              md: 'linear-gradient(90deg, #F7F8F2 0%, rgba(247,248,242,0.97) 42%, rgba(247,248,242,0.7) 62%, rgba(247,248,242,0.05) 80%, rgba(247,248,242,0) 100%)',
-            },
-            display: 'block',
-            zIndex: 1,
-          }}
-        />
-
-        <Box
-          sx={{
-            position: 'relative',
-            display: 'flex',
-            flexDirection: 'column',
-            alignItems: 'flex-start',
-            gap: { xs: 2.5, md: '45px' },
-            pt: 2,
-            flex: { xs: '1 1 auto', md: '1 1 460px' },
-            width: { xs: '100%', md: 'auto' },
-            maxWidth: 646,
-            zIndex: 1,
-          }}
-        >
-          <Typography
-            sx={{
-              m: 0,
-              fontWeight: 600,
-              fontSize: 13,
-              letterSpacing: '0.08em',
-              color: tokens.colors.secondary.dark,
-            }}
-          >
-            {t('hero.eyebrow')}
-          </Typography>
-          <Typography
-            component="h1"
-            sx={{
-              m: 0,
-              fontWeight: 700,
-              fontSize: {
-                xs: 'clamp(32px, 8vw, 40px)',
-                sm: 'clamp(36px, 5vw, 46px)',
-                md: 'clamp(38px, 4.4vw, 54px)',
-              },
-              lineHeight: 1.15,
-              color: tokens.colors.text.primary,
-              fontFamily: tokens.fontFamily.heading,
-              overflowWrap: 'break-word',
-            }}
-          >
-            {t('hero.titleLine1')}
-            <br />
-            {t('hero.titleLine2')}
-            <br />
-            <Box component="span" sx={{ color: tokens.colors.secondary.main }}>
-              {t('hero.titleHighlight')}
-            </Box>
-          </Typography>
-          <Typography
-            sx={{
-              m: 0,
-              fontSize: { xs: 16, sm: 18, md: 20 },
-              lineHeight: 1.5,
-              color: tokens.colors.text.secondary,
-            }}
-          >
-            {t('hero.description')}
-          </Typography>
-          <Button
-            component={RouterLink}
-            to="/register"
-            sx={{
-              width: 220,
-              height: 68,
-              backgroundColor: tokens.colors.primary.main,
-              borderRadius: tokens.radius.sm,
-              color: '#FFFFFF',
-              fontWeight: 500,
-              fontSize: 16,
-              '&:hover': { backgroundColor: tokens.colors.primary.dark },
-            }}
-          >
-            {t('hero.getStarted')}
-          </Button>
-        </Box>
-      </Box>
-
-      {/* FEATURES */}
-      <Box
-        id="features"
-        component="section"
-        sx={{
-          display: 'flex',
-          flexDirection: 'column',
-          justifyContent: 'center',
-          gap: 4,
-          px: { xs: 2, sm: 3, md: '80px' },
-          py: 7,
-          backgroundColor: tokens.colors.background.features,
-          boxSizing: 'border-box',
-        }}
-      >
-        <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.5 }}>
-          <Typography
-            component="h2"
-            sx={{
-              m: 0,
-              fontFamily: tokens.fontFamily.heading,
-              fontWeight: 700,
-              fontSize: { xs: 26, sm: 32 },
-              lineHeight: 1.2,
-              color: tokens.colors.text.primary,
-            }}
-          >
-            {t('features.heading')}
-          </Typography>
-          <Typography
-            sx={{
-              m: 0,
-              fontSize: { xs: 16, sm: 18 },
-              lineHeight: 1.5,
-              color: tokens.colors.text.muted,
-            }}
-          >
-            {t('features.subtitle')}
-          </Typography>
-        </Box>
-
-        <Box
-          sx={{
-            display: 'grid',
-            width: '100%',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 280px), 1fr))',
-            gap: 2.5,
-            
-          }}
-        >
-          {features.map((f) => (
-            <Box
-              key={f.title}
-              sx={{
-                boxSizing: 'border-box',
-                display: 'flex',
-                flexDirection: 'column',
-                gap: 1,
-                p: 3,
-                minHeight: 144,
-                backgroundColor: '#FFFFFF',
-                border: `1px solid ${tokens.colors.primary.main}`,
-                borderRadius: tokens.radius.lg,
-              }}
-            >
-              <Typography
-                component="h3"
-                sx={{
-                  m: 0,
-                  fontFamily: tokens.fontFamily.heading,
-                  fontWeight: 700,
-                  fontSize: 17,
-                  lineHeight: 1.4,
-                  color: '#1B241E',
-                }}
-              >
-                {f.title}
-              </Typography>
-              <Typography
-                sx={{
-                  m: 0,
-                  fontSize: 14,
-                  lineHeight: 1.55,
-                  color: tokens.colors.text.muted,
-                }}
-              >
-                {f.desc}
-              </Typography>
-            </Box>
-          ))}
-        </Box>
-      </Box>
-
-      {/* HOW IT WORKS */}
-      <Box
-        id="how"
-        component="section"
-        sx={{
-          display: 'flex',
-          flexDirection: 'column',
-          gap: 3.5,
-          px: { xs: 2, sm: 3, md: '85px' },
-          pt: '70px',
-          pb: 7,
-          boxSizing: 'border-box',
-        }}
-      >
-        <Typography
-          component="h2"
-          sx={{
-            m: 0,
-            fontFamily: tokens.fontFamily.heading,
-            fontWeight: 700,
-            fontSize: { xs: 26, sm: 32 },
-            lineHeight: 1.25,
-            color: '#1B241E',
-          }}
-        >
-          {t('how.heading')}
-        </Typography>
-        <Box
-          sx={{
-            display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 260px), 1fr))',
-            gap: 2.5,
-          }}
-        >
-          {steps.map((s) => (
-            <Box key={s.n} sx={{ display: 'flex', flexDirection: 'column', gap: 1.5 }}>
-              <Box
-                sx={{
-                  display: 'flex',
-                  justifyContent: 'center',
-                  alignItems: 'center',
-                  width: 32,
-                  height: 32,
-                  borderRadius: '999px',
-                  backgroundColor: tokens.colors.accent.orange,
-                  color: '#FFFFFF',
-                  fontWeight: 700,
-                  fontSize: 14,
-                }}
-              >
-                {s.n}
-              </Box>
-              <Typography
-                component="h3"
-                sx={{
-                  m: 0,
-                  fontWeight: 700,
-                  fontSize: { xs: 18, sm: 20 },
-                  lineHeight: 1.4,
-                  color: '#1B241E',
-                }}
-              >
-                {s.title}
-              </Typography>
-              <Typography
-                sx={{
-                  m: 0,
-                  fontSize: { xs: 16, sm: 18 },
-                  lineHeight: 1.55,
-                  color: tokens.colors.text.muted,
-                }}
-              >
-                {s.desc}
-              </Typography>
-            </Box>
-          ))}
-        </Box>
-      </Box>
-
-      {/* CTA */}
-      <Box
-        component="section"
-        sx={{
-          px: { xs: 2, md: '160px' },
-          pb: 7,
-          boxSizing: 'border-box',
-        }}
-      >
-        <Box
-          sx={{
-            display: 'flex',
-            flexDirection: 'column',
-            alignItems: 'center',
-            gap: 2.25,
-            py: 7,
-            px: 3,
-            backgroundColor: tokens.colors.background.cta,
-            borderRadius: tokens.radius.xl,
-            boxSizing: 'border-box',
-            textAlign: 'center',
-          }}
-        >
-          <Typography
-            component="h2"
-            sx={{
-              m: 0,
-              fontFamily: tokens.fontFamily.heading,
-              fontWeight: 700,
-              fontSize: { xs: 24, sm: 30 },
-              lineHeight: 1.25,
-              color: '#FFFFFF',
-            }}
-          >
-            {t('cta.heading')}
-          </Typography>
-          <Typography
-            sx={{
-              m: 0,
-              fontSize: 15,
-              lineHeight: 1.55,
-              color: tokens.colors.text.light,
-            }}
-          >
-            {t('cta.description')}
-          </Typography>
-          <Button
-            component={RouterLink}
-            to="/register"
-            sx={{
-              minHeight: 47,
-              px: 3.5,
-              backgroundColor: '#FFFFFF',
-              borderRadius: tokens.radius.md,
-              color: tokens.colors.background.cta,
-              fontWeight: 700,
-              fontSize: 15,
-              '&:hover': { backgroundColor: '#f0f0f0' },
-            }}
-          >
-            {t('cta.button')}
-          </Button>
-        </Box>
-      </Box>
-
-      {/* FOOTER */}
-      <Box
-        component="footer"
-        sx={{
-          display: 'flex',
-          flexWrap: 'wrap',
-          justifyContent: 'space-between',
-          alignItems: 'center',
-          gap: 3,
-          px: { xs: 3, md: '160px' },
-          py: 3.5,
-          borderTop: `1px solid ${tokens.colors.border}`,
-          boxSizing: 'border-box',
-        }}
-      >
-        <Typography sx={{ fontSize: 13, lineHeight: 1.5, color: tokens.colors.text.muted }}>
-          LiMa
-        </Typography>
-        <Typography sx={{ fontSize: 13, lineHeight: 1.5, color: tokens.colors.text.muted }}>
-          {t('footer.legal')}
-        </Typography>
-      </Box>
-    </Box>
->>>>>>> c397cdc2ed9b6dd8610b1855b1c1de82cad53011
   );
 }
