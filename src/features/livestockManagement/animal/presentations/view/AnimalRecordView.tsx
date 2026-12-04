@@ -35,6 +35,7 @@ import {
 import { supabaseAnimalRepository } from "../../model/repositories/supabaseAnimalRepository";
 import { supabaseSpeciesRepository } from "../../model/repositories/supabaseSpeciesRepository";
 import { AnimalFormDialog } from "../components/AnimalFormDialog";
+import { WeightHistoryCard } from "../../../presentations/components/WeightHistoryCard";
 
 type LoadStatus = "loading" | "ready" | "error" | "notFound";
 
@@ -534,6 +535,11 @@ export function AnimalRecordView() {
               </Box>
             )}
           </Paper>
+
+          <WeightHistoryCard
+            target={{ animal_id: animalId }}
+            targetName={animalName}
+          />
 
           <Paper variant="outlined" sx={{ p: 2.5, borderRadius: 3 }}>
             <Stack

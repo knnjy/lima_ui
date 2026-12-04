@@ -31,6 +31,7 @@ import type {
 } from "../../model/entities/AnimalGroup";
 import { supabaseAnimalGroupRepository } from "../../model/repositories/supabaseAnimalGroupRepository";
 import { tokens } from "../../../../../shared/theme/tokens";
+import { WeightHistoryCard } from "../../../presentations/components/WeightHistoryCard";
 
 type LoadStatus = "loading" | "ready" | "error";
 
@@ -521,6 +522,11 @@ export function AnimalGroupDetailView() {
               </Box>
             )}
           </Paper>
+
+          <WeightHistoryCard
+            target={{ animal_group_id: groupId }}
+            targetName={groupName}
+          />
 
           <Paper variant="outlined" sx={{ p: 2.5, borderRadius: 3 }}>
             <Stack spacing={1.5}>
