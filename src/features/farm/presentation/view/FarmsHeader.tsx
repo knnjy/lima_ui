@@ -16,14 +16,20 @@ export function FarmsHeader({ userName, onCreateFarm }: Props) {
       gap={2}
     >
       <div>
-        <Typography variant="h4" component="h1" fontWeight={700} color="primary" gutterBottom>
-          Welcome, {userName}, to your farms
+        <Typography variant="h4" component="h1" fontWeight={700} color="primary.dark" gutterBottom>
+          Welcome back, {userName}!
         </Typography>
-        <Typography color="text.secondary">
+        <Typography variant="body2" color="text.secondary">
           Choose a farm to open, accept an invitation, or create your own.
         </Typography>
       </div>
-      <Button variant="contained" size="large" startIcon={<AddIcon />} onClick={onCreateFarm}>
+      <Button
+        variant="contained"
+        size="small"
+        startIcon={<AddIcon />}
+        onClick={onCreateFarm}
+        sx={{ px: 2, py: 1, borderRadius: 1.5, textTransform: "none", fontWeight: 600 }}
+      >
         Create farm
       </Button>
     </Stack>

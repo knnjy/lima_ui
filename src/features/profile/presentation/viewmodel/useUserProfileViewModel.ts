@@ -1,0 +1,280 @@
+import { useEffect, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
+import i18n from "../../../../app/localization/i18n";
+import { profileRepositoriesImpl } from "../../model/repositories/profileRepositoriesImpl";
+import {
+  emptyUserProfile,
+  publishUserProfilePreview,
+  readUserProfile,
+  writeUserProfile,
+  type ProfileGender,
+  type ProfileLanguage,
+  type UserProfileData,
+} from "../../model/userProfileStorage";
+
+function currentLanguage(): ProfileLanguage {
+  return i18n.resolvedLanguage?.startsWith("tl") ? "tl" : "en";
+}
+
+function todayLocalDate(): string {
+  const today = new Date();
+  return [
+    today.getFullYear(),
+    String(today.getMonth() + 1).padStart(2, "0"),
+    String(today.getDate()).padStart(2, "0"),
+  ].join("-");
+}
+
+function mapGender(value: string | null): ProfileGender {
+  const normalized = value?.trim().toLowerCase();
+  if (normalized === "female") return "female";
+  if (normalized === "male") return "male";
+  if (
+    normalized === "prefer-not-to-say" ||
+    normalized === "prefer not to say"
+  ) return "prefer-not-to-say";
+  return "";
+}
+
+function mapLanguage(value: string | null | undefined): ProfileLanguage {
+  return value?.trim().toLowerCase().startsWith("tl") ? "tl" : "en";
+}
+
+function downscalePhoto(file: File): Promise<string> {
+  const objectUrl = URL.createObjectURL(file);
+
+  return new Promise((resolve, reject) => {
+    const image = new Image();
+    image.onload = () => {
+      try {
+        const scale = Math.min(1, 256 / Math.max(image.width, image.height));
+        const canvas = document.createElement("canvas");
+        canvas.width = Math.max(1, Math.round(image.width * scale));
+        canvas.height = Math.max(1, Math.round(image.height * scale));
+        const context = canvas.getContext("2d");
+        if (!context) {
+          throw new Error("This browser could not prepare the selected photo.");
+        }
+
+        context.drawImage(image, 0, 0, canvas.width, canvas.height);
+        resolve(canvas.toDataURL(file.type));
+      } catch (error) {
+        reject(error);
+      } finally {
+        URL.revokeObjectURL(objectUrl);
+      }
+    };
+    image.onerror = () => {
+      URL.revokeObjectURL(objectUrl);
+      reject(new Error("This photo could not be opened."));
+    };
+    image.src = objectUrl;
+  });
+}
+
+export function useUserProfileViewModel(
+  onLogout: () => void | Promise<void>,
+) {
+  const { t } = useTranslation("userProfile");
+  const [initialRead] = useState(() => readUserProfile());
+  const [savedProfile, setSavedProfile] = useState<UserProfileData>(() => {
+    if (initialRead.ok && initialRead.value) return initialRead.value;
+    return emptyUserProfile(currentLanguage());
+  });
+  const [draft, setDraft] = useState<UserProfileData>(() => {
+    if (initialRead.ok && initialRead.value) return initialRead.value;
+    return emptyUserProfile(currentLanguage());
+  });
+  const [showRequiredError, setShowRequiredError] = useState(false);
+  const [birthDateError, setBirthDateError] = useState(false);
+  const [photoError, setPhotoError] = useState<string | null>(null);
+  const [storageError, setStorageError] = useState(
+    initialRead.ok ? null : initialRead.message,
+  );
+  const [savedConfirmation, setSavedConfirmation] = useState(false);
+  const [hasNotifications, setHasNotifications] = useState(true);
+  const [isLoading, setIsLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    void i18n.changeLanguage(savedProfile.language);
+  }, [savedProfile.language]);
+
+  useEffect(() => {
+    let active = true;
+
+    const loadProfile = async () => {
+      try {
+        const response = await profileRepositoriesImpl.getProfileView();
+        if (!active) return;
+
+        const localProfile =
+          initialRead.ok && initialRead.value
+            ? initialRead.value
+            : emptyUserProfile(
+                mapLanguage(response.preferences?.language_code),
+              );
+        const apiProfile: UserProfileData = {
+          firstName: response.profile?.first_name?.trim() ?? localProfile.firstName,
+          lastName: response.profile?.last_name?.trim() ?? localProfile.lastName,
+          middleName:
+            response.profile?.middle_name?.trim() ?? localProfile.middleName,
+          suffix: response.profile?.suffix?.trim() ?? localProfile.suffix,
+          birthDate: response.profile?.birth_date ?? localProfile.birthDate,
+          gender: response.profile?.gender
+            ? mapGender(response.profile.gender)
+            : localProfile.gender,
+          photoDataUrl: localProfile.photoDataUrl,
+          language: response.preferences?.language_code
+            ? mapLanguage(response.preferences.language_code)
+            : localProfile.language,
+        };
+
+        setSavedProfile(apiProfile);
+        setDraft(apiProfile);
+        setLoadError(null);
+        publishUserProfilePreview(apiProfile);
+      } catch (error) {
+        if (!active) return;
+        setLoadError(
+          error instanceof Error
+            ? error.message
+            : t("profileLoadError"),
+        );
+      } finally {
+        if (active) setIsLoading(false);
+      }
+    };
+
+    void loadProfile();
+    return () => {
+      active = false;
+    };
+  }, [initialRead, t]);
+
+  const updateField = <K extends keyof UserProfileData>(
+    field: K,
+    value: UserProfileData[K],
+  ) => {
+    setDraft((current) => ({ ...current, [field]: value }));
+    setShowRequiredError(false);
+    setBirthDateError(false);
+    setStorageError(null);
+    setSavedConfirmation(false);
+  };
+
+  const changeLanguage = (language: ProfileLanguage) => {
+    updateField("language", language);
+    void i18n.changeLanguage(language);
+  };
+
+  const selectPhoto = async (file: File | null) => {
+    if (!file) return;
+    setSavedConfirmation(false);
+    setStorageError(null);
+    if (
+      !["image/jpeg", "image/png"].includes(file.type) ||
+      file.size > 5 * 1024 * 1024
+    ) {
+      setPhotoError(t("photoTypeError"));
+      return;
+    }
+
+    try {
+      const photoDataUrl = await downscalePhoto(file);
+      setDraft((current) => ({ ...current, photoDataUrl }));
+      setPhotoError(null);
+      setSavedConfirmation(false);
+      publishUserProfilePreview({ ...savedProfile, photoDataUrl });
+    } catch (error) {
+      setPhotoError(
+        error instanceof Error ? error.message : t("photoReadError"),
+      );
+    }
+  };
+
+  const removePhoto = () => {
+    setDraft((current) => ({ ...current, photoDataUrl: null }));
+    setPhotoError(null);
+    setSavedConfirmation(false);
+    publishUserProfilePreview({ ...savedProfile, photoDataUrl: null });
+  };
+
+  const save = () => {
+    const normalized: UserProfileData = {
+      ...draft,
+      firstName: draft.firstName.trim(),
+      lastName: draft.lastName.trim(),
+      middleName: draft.middleName.trim(),
+      suffix: draft.suffix.trim(),
+    };
+
+    const missingRequiredName = !normalized.firstName || !normalized.lastName;
+    const hasFutureBirthDate =
+      normalized.birthDate !== "" && normalized.birthDate > todayLocalDate();
+    setShowRequiredError(missingRequiredName);
+    setBirthDateError(hasFutureBirthDate);
+    setSavedConfirmation(false);
+    setStorageError(null);
+
+    if (missingRequiredName || hasFutureBirthDate) return;
+
+    const result = writeUserProfile(normalized);
+    if (!result.ok) {
+      setStorageError(result.message || t("storageWriteError"));
+      return;
+    }
+
+    setSavedProfile(normalized);
+    setDraft(normalized);
+    setSavedConfirmation(true);
+  };
+
+  const cancel = () => {
+    setDraft(savedProfile);
+    setShowRequiredError(false);
+    setBirthDateError(false);
+    setPhotoError(null);
+    setStorageError(null);
+    setSavedConfirmation(false);
+    void i18n.changeLanguage(savedProfile.language);
+    publishUserProfilePreview(savedProfile);
+    if (fileInputRef.current) fileInputRef.current.value = "";
+  };
+
+  const fullName = [draft.firstName, draft.middleName, draft.lastName, draft.suffix]
+    .map((part) => part.trim())
+    .filter(Boolean)
+    .join(" ");
+  const initials = `${draft.firstName.trim().charAt(0)}${draft.lastName
+    .trim()
+    .charAt(0)}`.toUpperCase();
+
+  return {
+    draft,
+    isLoading,
+    loadError,
+    fullName,
+    initials,
+    savedConfirmation,
+    hasNotifications,
+    showRequiredError,
+    firstNameError: showRequiredError && !draft.firstName.trim(),
+    lastNameError: showRequiredError && !draft.lastName.trim(),
+    birthDateError,
+    photoError,
+    storageError,
+    fileInputRef,
+    onLogout,
+    clearNotifications: () => setHasNotifications(false),
+    updateField,
+    changeLanguage,
+    selectPhoto,
+    removePhoto,
+    save,
+    cancel,
+  };
+}
+
+export type UserProfileViewModel = ReturnType<typeof useUserProfileViewModel>;

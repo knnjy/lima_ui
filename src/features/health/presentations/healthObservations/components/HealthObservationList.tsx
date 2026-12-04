@@ -1,0 +1,156 @@
+import {
+  Chip,
+  Paper,
+  Stack,
+  Table,
+  TableBody,
+  TableCell,
+  TableContainer,
+  TableHead,
+  TableRow,
+  Typography,
+} from "@mui/material";
+import { tokens } from "../../../../../shared/theme/tokens";
+import type { HealthObservationApiRecord } from "../../../model/entities/HealthObservation";
+
+interface Props {
+  observations: HealthObservationApiRecord[];
+  selectedObservationId: string | null;
+  onSelectObservation: (observationId: string) => void;
+}
+
+const tableHeadSx = {
+  bgcolor: tokens.colors.background.subtle,
+  "& .MuiTableCell-root": {
+    color: "text.secondary",
+    fontSize: 11,
+    fontWeight: 700,
+    py: 1.25,
+    textTransform: "uppercase" as const,
+  },
+};
+
+function formatDateTime(value: string): string {
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return value;
+
+  return new Intl.DateTimeFormat("en", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    hour: "numeric",
+    minute: "2-digit",
+  }).format(date);
+}
+
+function formatDate(value: string | null | undefined): string {
+  if (!value) return "—";
+  const date = new Date(`${value}T00:00:00`);
+  if (Number.isNaN(date.getTime())) return value;
+
+  return new Intl.DateTimeFormat("en", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  }).format(date);
+}
+
+export function HealthObservationList({
+  observations,
+  selectedObservationId,
+  onSelectObservation,
+}: Props) {
+  return (
+    <Paper variant="outlined" sx={{ borderRadius: 3, overflow: "hidden" }}>
+      <Stack sx={{ px: 2, py: 1.5, borderBottom: 1, borderColor: "divider" }}>
+        <Typography variant="h6" component="h2" fontWeight={700}>
+          Observation records
+        </Typography>
+      </Stack>
+      <TableContainer>
+        <Table aria-label="Observation records" sx={{ minWidth: 680 }}>
+          <TableHead sx={tableHeadSx}>
+            <TableRow>
+              <TableCell>Animal / group</TableCell>
+              <TableCell>Severity</TableCell>
+              <TableCell>Status</TableCell>
+              <TableCell>Affected</TableCell>
+              <TableCell>Symptom start</TableCell>
+              <TableCell>Observed at</TableCell>
+            </TableRow>
+          </TableHead>
+          <TableBody>
+            {observations.map((observation) => (
+              <TableRow
+                key={observation.observation_id}
+                hover
+                selected={selectedObservationId === observation.observation_id}
+                tabIndex={0}
+                role="button"
+                aria-label={`View ${observation.animal_name ?? observation.animal_group_name ?? "health observation"}`}
+                onClick={() => onSelectObservation(observation.observation_id)}
+                onKeyDown={(event) => {
+                  if (event.key === "Enter" || event.key === " ") {
+                    event.preventDefault();
+                    onSelectObservation(observation.observation_id);
+                  }
+                }}
+                sx={{
+                  cursor: "pointer",
+                  "&.Mui-selected, &.Mui-selected:hover": {
+                    bgcolor: "action.selected",
+                  },
+                }}
+              >
+                <TableCell>
+                  <Typography variant="body2" fontWeight={600}>
+                    {observation.animal_name ??
+                      observation.animal_group_name ??
+                      (observation.animal_group_id ? "Animal group" : "Animal")}
+                  </Typography>
+                  {observation.animal_identifier_number && (
+                    <Typography variant="caption" color="text.secondary">
+                      {observation.animal_identifier_number}
+                    </Typography>
+                  )}
+                </TableCell>
+                <TableCell>
+                  <Chip
+                    label={
+                      observation.severity.charAt(0).toUpperCase() +
+                      observation.severity.slice(1)
+                    }
+                    size="small"
+                    sx={{
+                      bgcolor:
+                        observation.severity === "severe"
+                          ? "#FCEDEA"
+                          : observation.severity === "moderate"
+                            ? "#FFF3E3"
+                            : "#EEF4E9",
+                      color:
+                        observation.severity === "severe"
+                          ? "#A4382C"
+                          : observation.severity === "moderate"
+                            ? tokens.colors.accent.orange
+                            : tokens.colors.accent.green,
+                      border: 0,
+                      fontWeight: 600,
+                    }}
+                  />
+                </TableCell>
+                <TableCell>
+                  {observation.status.charAt(0).toUpperCase() +
+                    observation.status.slice(1)}
+                </TableCell>
+                <TableCell>{observation.affected_count}</TableCell>
+                <TableCell>{formatDate(observation.symptom_start_date)}</TableCell>
+                <TableCell>{formatDateTime(observation.observed_at)}</TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      </TableContainer>
+    </Paper>
+  );
+}

@@ -1,12 +1,18 @@
-import { Box } from "@mui/material";
+import { Alert, Box, Snackbar } from "@mui/material";
 import { Outlet } from "react-router-dom";
 import { AppBottomNav } from "./components/AppBottomNav";
 import { AppSidebar } from "./components/AppSidebar";
 import { AppTopBar } from "./components/AppTopBar";
 import { useAppLayoutViewModel } from "./useAppLayoutViewModel";
+import { LogoutConfirmationDialog } from "../../shared/components/LogoutConfirmationDialog";
+import type { FarmsRepository } from "../../features/farm/model/repositories/FarmsRepository";
 
-export function AppLayout() {
-  const vm = useAppLayoutViewModel();
+interface Props {
+  farmsRepository: Pick<FarmsRepository, "getMyFarms">;
+}
+
+export function AppLayout({ farmsRepository }: Props) {
+  const vm = useAppLayoutViewModel(farmsRepository);
 
   return (
     <Box
@@ -30,10 +36,24 @@ export function AppLayout() {
       >
         <AppTopBar vm={vm} />
         <Box component="main" sx={{ flex: 1, p: { xs: 2, md: 4 }, overflow: "auto" }}>
-          <Outlet />
+          <Outlet context={vm} />
         </Box>
         <AppBottomNav vm={vm} />
       </Box>
+      <Snackbar
+        open={Boolean(vm.logoutError)}
+        autoHideDuration={6000}
+        onClose={vm.clearLogoutError}
+      >
+        <Alert severity="error" onClose={vm.clearLogoutError}>
+          {vm.logoutError}
+        </Alert>
+      </Snackbar>
+      <LogoutConfirmationDialog
+        open={vm.logoutConfirmOpen}
+        onClose={vm.cancelLogout}
+        onConfirm={() => void vm.confirmLogout()}
+      />
     </Box>
   );
 }

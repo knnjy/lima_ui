@@ -20,15 +20,23 @@ export function useLoginViewModel() {
     }
 
     setLoading(true);
-    const { error: signInError } = await signIn(email.trim(), password);
-    setLoading(false);
+    try {
+      const { error: signInError } = await signIn(email.trim(), password);
+      if (signInError) {
+        setError(signInError.message);
+        return;
+      }
 
-    if (signInError) {
-      setError(signInError.message);
-      return;
+      navigate('/home');
+    } catch (loginError) {
+      setError(
+        loginError instanceof Error
+          ? loginError.message
+          : 'Unable to sign in. Please try again.',
+      );
+    } finally {
+      setLoading(false);
     }
-
-    navigate('/home');
   };
 
   return {

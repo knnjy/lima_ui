@@ -1,31 +1,101 @@
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
+import type { FarmItem } from "../../features/farm/model/entities/FarmItem";
+import type { FarmsRepository } from "../../features/farm/model/repositories/FarmsRepository";
+import { signOut } from "../../features/authentication/model/auth_model";
+import {
+  isUserProfileData,
+  readUserProfile,
+  USER_PROFILE_UPDATED_EVENT,
+  type UserProfileData,
+} from "../../features/profile/model/userProfileStorage";
 import type { NavItemId } from "../../shared/types/navigation";
 import { FARM_NAV_ITEMS } from "./navigation/farmNavigation";
 
-export function useAppLayoutViewModel() {
+type FarmsRepositoryPort = Pick<FarmsRepository, "getMyFarms">;
+
+export function useAppLayoutViewModel(farmsRepository: FarmsRepositoryPort) {
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [hasNotifications, setHasNotifications] = useState(true);
+  const [logoutError, setLogoutError] = useState<string | null>(null);
+  const [logoutConfirmOpen, setLogoutConfirmOpen] = useState(false);
+  const [farms, setFarms] = useState<FarmItem[]>([]);
+  const [farmListLoading, setFarmListLoading] = useState(true);
+  const [farmListError, setFarmListError] = useState<string | null>(null);
+  const [farmMenuAnchor, setFarmMenuAnchor] = useState<HTMLElement | null>(null);
   const [livestockExpandedOverride, setLivestockExpandedOverride] =
     useState<boolean | null>(null);
+  const [healthExpandedOverride, setHealthExpandedOverride] =
+    useState<boolean | null>(null);
+  const [userProfile, setUserProfile] = useState<UserProfileData | null>(() => {
+    const result = readUserProfile();
+    return result.ok ? result.value : null;
+  });
   const { farmId } = useParams<"farmId">();
   const location = useLocation();
   const navigate = useNavigate();
 
+  const loadFarms = useCallback(async () => {
+    setFarmListLoading(true);
+    setFarmListError(null);
+    try {
+      setFarms(await farmsRepository.getMyFarms());
+    } catch (error) {
+      setFarmListError(
+        error instanceof Error ? error.message : "We couldn't load your farms.",
+      );
+    } finally {
+      setFarmListLoading(false);
+    }
+  }, [farmsRepository]);
+
+  useEffect(() => {
+    void loadFarms();
+  }, [loadFarms]);
+
+  useEffect(() => {
+    const syncProfile = (event: Event) => {
+      if (event instanceof CustomEvent && isUserProfileData(event.detail)) {
+        setUserProfile(event.detail);
+        return;
+      }
+
+      const result = readUserProfile();
+      setUserProfile(result.ok ? result.value : null);
+    };
+
+    window.addEventListener(USER_PROFILE_UPDATED_EVENT, syncProfile);
+    window.addEventListener("storage", syncProfile);
+    return () => {
+      window.removeEventListener(USER_PROFILE_UPDATED_EVENT, syncProfile);
+      window.removeEventListener("storage", syncProfile);
+    };
+  }, []);
+
+  const profileName = [userProfile?.firstName, userProfile?.lastName]
+    .filter((name): name is string => Boolean(name?.trim()))
+    .join(" ");
+  const currentFarm = farms.find((farm) => farm.id === farmId);
   const currentUser = useMemo(
     () => ({
-      id: "1",
-      firstName: "Emma",
-      lastName: "Miller",
-      role: "Owner",
-      initials: "EM",
+      name: profileName,
+      role:
+        currentFarm?.role === "owner"
+          ? "Owner"
+          : currentFarm?.role === "worker"
+            ? "Worker"
+            : undefined,
+      initials: `${userProfile?.firstName.trim().charAt(0) ?? ""}${userProfile?.lastName
+        .trim()
+        .charAt(0) ?? ""}`.toUpperCase(),
+      photoUrl: userProfile?.photoDataUrl ?? null,
     }),
-    [],
+    [currentFarm, profileName, userProfile],
   );
   const farmProfile = useMemo(
-    () => ({ name: "Example Farm", owner: currentUser }),
-    [currentUser],
+    () => ({ name: currentFarm?.name ?? "", owner: currentUser }),
+    [currentFarm, currentUser],
   );
 
   const activeNavItem =
@@ -36,15 +106,20 @@ export function useAppLayoutViewModel() {
         location.pathname.startsWith(`${itemPath}/`)
       );
     }) ?? FARM_NAV_ITEMS[0];
-  const activeNavChild = activeNavItem.children?.find(
-    (child) => location.pathname === `/farms/${farmId}/${child.path}`,
-  );
+  const activeNavChild =
+    activeNavItem.children?.find(
+      (child) => location.pathname === `/farms/${farmId}/${child.path}`,
+    ) ??
+    activeNavItem.children?.find((child) =>
+      location.pathname.startsWith(`/farms/${farmId}/${child.path}/`),
+    );
   const livestockExpanded =
     livestockExpandedOverride ?? activeNavItem.id === "livestock";
-  const breadcrumb =
-    activeNavItem.id === "dashboard"
-      ? "Livestock Management / Home"
-      : `Livestock Management / ${activeNavItem.label}`;
+  const healthExpanded =
+    healthExpandedOverride ?? activeNavItem.id === "health";
+  const breadcrumb = activeNavChild
+    ? `${activeNavItem.label} / ${activeNavChild.label}`
+    : activeNavItem.label;
 
   const toggleSidebar = useCallback(() => {
     setSidebarCollapsed((collapsed) => !collapsed);
@@ -53,13 +128,12 @@ export function useAppLayoutViewModel() {
   const selectNav = useCallback(
     (id: NavItemId) => {
       const item = FARM_NAV_ITEMS.find((navItem) => navItem.id === id);
-      if (!item) {
-        return;
-      }
+      if (!item) return;
       if (!farmId) {
         throw new Error("AppLayout requires a farmId route parameter.");
       }
       setLivestockExpandedOverride(null);
+      setHealthExpandedOverride(null);
       navigate(`/farms/${farmId}/${item.path}`);
     },
     [farmId, navigate],
@@ -71,6 +145,7 @@ export function useAppLayoutViewModel() {
         throw new Error("AppLayout requires a farmId route parameter.");
       }
       setLivestockExpandedOverride(path.startsWith("livestock"));
+      setHealthExpandedOverride(path.startsWith("health-records"));
       navigate(`/farms/${farmId}/${path}`);
     },
     [farmId, navigate],
@@ -79,8 +154,14 @@ export function useAppLayoutViewModel() {
   const toggleNavItem = useCallback(
     (id: NavItemId) => {
       if (id === "livestock") {
+        setHealthExpandedOverride(false);
         setLivestockExpandedOverride(
           (expanded) => !(expanded ?? activeNavItem.id === "livestock"),
+        );
+      } else if (id === "health") {
+        setLivestockExpandedOverride(false);
+        setHealthExpandedOverride(
+          (expanded) => !(expanded ?? activeNavItem.id === "health"),
         );
       }
     },
@@ -91,25 +172,80 @@ export function useAppLayoutViewModel() {
     setSearchQuery(value);
   }, []);
 
+  const openFarmMenu = useCallback((anchor: HTMLElement) => {
+    setFarmMenuAnchor(anchor);
+  }, []);
+
+  const closeFarmMenu = useCallback(() => {
+    setFarmMenuAnchor(null);
+  }, []);
+
+  const selectFarm = useCallback(
+    (selectedFarmId: string) => {
+      const selectedFarm = farms.find((farm) => farm.id === selectedFarmId);
+      if (!selectedFarm) {
+        setFarmListError(
+          "That farm is no longer available. Refresh the list and try again.",
+        );
+        return;
+      }
+      setFarmMenuAnchor(null);
+      navigate(`/farms/${selectedFarm.id}/dashboard`);
+    },
+    [farms, navigate],
+  );
+
+  const viewAllFarms = useCallback(() => {
+    setFarmMenuAnchor(null);
+    navigate("/home");
+  }, [navigate]);
+
   const clearNotifications = useCallback(() => {
     setHasNotifications(false);
   }, []);
 
-  const onLogActivity = useCallback(() => {
-    console.log("Log Activity clicked");
+  const onLogout = useCallback(() => {
+    setLogoutConfirmOpen(true);
   }, []);
 
-  const onLogout = useCallback(() => {
-    console.log("Logout clicked");
+  const cancelLogout = useCallback(() => {
+    setLogoutConfirmOpen(false);
   }, []);
+
+  const confirmLogout = useCallback(async () => {
+    setLogoutConfirmOpen(false);
+    setLogoutError(null);
+    try {
+      const { error } = await signOut();
+      if (error) throw error;
+      navigate("/login", { replace: true });
+    } catch (error) {
+      setLogoutError(
+        error instanceof Error ? error.message : "We couldn't log you out.",
+      );
+    }
+  }, [navigate]);
+
+  const clearLogoutError = useCallback(() => setLogoutError(null), []);
 
   return {
     sidebarCollapsed,
     activeNavId: activeNavItem.id,
     activeNavChildId: activeNavChild?.id ?? null,
-    expandedNavId: livestockExpanded ? "livestock" : null,
+    expandedNavId: livestockExpanded
+      ? "livestock"
+      : healthExpanded
+        ? "health"
+        : null,
     searchQuery,
     hasNotifications,
+    logoutError,
+    logoutConfirmOpen,
+    farms,
+    farmListLoading,
+    farmListError,
+    farmMenuAnchor,
+    farmId,
     currentUser,
     farmProfile,
     navItems: FARM_NAV_ITEMS,
@@ -119,9 +255,16 @@ export function useAppLayoutViewModel() {
     selectNavPath,
     toggleNavItem,
     onSearchChange,
+    loadFarms,
+    openFarmMenu,
+    closeFarmMenu,
+    selectFarm,
+    viewAllFarms,
     clearNotifications,
-    onLogActivity,
     onLogout,
+    cancelLogout,
+    confirmLogout,
+    clearLogoutError,
   };
 }
 

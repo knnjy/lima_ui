@@ -14,7 +14,7 @@ export interface NavItem {
   id: NavItemId;
   label: string;
   path: string;
-  icon: string; // lucide-style name or mui icon key
+  icon: string; // MUI icon key
   children?: NavSubItem[];
 }
 

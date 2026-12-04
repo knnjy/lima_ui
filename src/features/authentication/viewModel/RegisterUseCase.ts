@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { signUp } from '../model/auth_model';
+import { signOut, signUp } from '../model/auth_model';
 
 export function useRegisterViewModel() {
   const navigate = useNavigate();
@@ -31,6 +31,13 @@ export function useRegisterViewModel() {
     }
 
     setLoading(true);
+    const { error: signOutError } = await signOut();
+    if (signOutError) {
+      setLoading(false);
+      setError(signOutError.message);
+      return;
+    }
+
     const { error: signUpError } = await signUp(
       email.trim(),
       password,
@@ -38,11 +45,19 @@ export function useRegisterViewModel() {
     setLoading(false);
 
     if (signUpError) {
+      if (
+        signUpError.code === 'user_already_exists' ||
+        signUpError.code === 'email_exists'
+      ) {
+        navigate('/verify-email', { state: { email: email.trim() } });
+        return;
+      }
+
       setError(signUpError.message);
       return;
     }
 
-    navigate('/onboarding');
+    navigate('/verify-email', { state: { email: email.trim() } });
   };
 
   return {

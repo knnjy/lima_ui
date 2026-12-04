@@ -1,63 +1,110 @@
 import ExpandLessIcon from "@mui/icons-material/ExpandLess";
 import MailOutlineIcon from "@mui/icons-material/MailOutline";
-import { Alert, ButtonBase, Chip, Collapse, List, Paper, Stack, Typography } from "@mui/material";
-import type { InvitationItem } from "../../model/entities/FarmItem";
+import {
+  Alert,
+  Button,
+  ButtonBase,
+  Chip,
+  CircularProgress,
+  Collapse,
+  Dialog,
+  DialogActions,
+  DialogContent,
+  DialogTitle,
+  List,
+  Paper,
+  Stack,
+  Typography,
+} from "@mui/material";
+import type { InvitationItem } from "../../model/entities/InvitationItem";
+import { formatExpiry, formatInvitationMeta } from "../../model/yourFarms.format";
 import { InvitationItemRow } from "./InvitationItemRow";
 
 interface Props {
   invitations: InvitationItem[];
   isOpen: boolean;
   actionError: string | null;
-  isBusy: (id: string) => boolean;
+  selectedInvitation: InvitationItem | null;
+  isInvitationDetailsLoading: boolean;
+  invitationDetailsError: string | null;
+  invitationActionBusy: boolean;
+  canAcceptInvitation: boolean;
   onToggle: () => void;
-  onAccept: (id: string) => void;
-  onDecline: (id: string) => void;
+  onSelectInvitation: (invitation: InvitationItem) => void;
+  onCloseInvitation: () => void;
+  onAccept: () => void;
+  onDecline: () => void;
+  onAcceptInvitation: (invitationId: string) => void;
+  onDeclineInvitation: (invitationId: string) => void;
+  isInvitationBusy: (invitationId: string) => boolean;
 }
 
 export function InvitationsPanel(props: Props) {
-  const { invitations, isOpen, actionError, isBusy, onToggle, onAccept, onDecline } = props;
+  const {
+    invitations,
+    isOpen,
+    actionError,
+    selectedInvitation,
+    isInvitationDetailsLoading,
+    invitationDetailsError,
+    invitationActionBusy,
+    canAcceptInvitation,
+    onToggle,
+    onSelectInvitation,
+    onCloseInvitation,
+    onAccept,
+    onDecline,
+    onAcceptInvitation,
+    onDeclineInvitation,
+    isInvitationBusy,
+  } = props;
   const count = invitations.length;
 
   return (
-    <Paper variant="outlined" sx={{ borderRadius: 4 }}>
+    <Paper variant="outlined" sx={{ borderRadius: 2.5, overflow: "hidden" }}>
       <ButtonBase
         onClick={onToggle}
         aria-expanded={isOpen}
         aria-controls="invitations-list"
         sx={{
           width: "100%",
-          minHeight: 80,
-          px: 3,
-          gap: 2,
+          minHeight: 58,
+          px: 2,
+          gap: 1.5,
           justifyContent: "flex-start",
           textAlign: "left",
-          borderRadius: 4,
+          borderRadius: 2.5,
         }}
       >
         <MailOutlineIcon color="primary" />
-        <Typography variant="subtitle1" fontWeight={600}>
-          Invitations
-        </Typography>
-        <Chip label={count} size="small" color="secondary" />
-        <Typography variant="body2" color="text.secondary" sx={{ flex: 1 }}>
-          You have {count} pending farm {count === 1 ? "invitation" : "invitations"}
-        </Typography>
+        <Stack direction={{ xs: "column", sm: "row" }} spacing={{ xs: 0, sm: 1.25 }} flex={1}>
+          <Stack direction="row" spacing={1} alignItems="center">
+            <Typography variant="subtitle2" fontWeight={700}>
+              Invitations
+            </Typography>
+            <Chip label={count} size="small" color="secondary" sx={{ height: 20, fontSize: 10 }} />
+          </Stack>
+          <Typography variant="caption" color="text.secondary" sx={{ alignSelf: { sm: "center" } }}>
+            You have {count} pending farm {count === 1 ? "invitation" : "invitations"}
+          </Typography>
+        </Stack>
         <ExpandLessIcon
           sx={{ transform: isOpen ? "none" : "rotate(180deg)", transition: "transform .15s" }}
         />
       </ButtonBase>
 
       <Collapse in={isOpen} id="invitations-list" unmountOnExit>
-        <Stack sx={{ px: 3, pb: 2.5 }} spacing={1}>
+        <Stack sx={{ px: { xs: 1, sm: 2 }, pb: 1.5 }} spacing={1}>
           {actionError && <Alert severity="error">{actionError}</Alert>}
           <List disablePadding>
             {invitations.map((invitation) => (
               <InvitationItemRow
                 key={invitation.id}
                 invitation={invitation}
-                busy={isBusy(invitation.id)}
-                onAccept={onAccept}
-                onDecline={onDecline}
+                onSelect={onSelectInvitation}
+                onAccept={() => onAcceptInvitation(invitation.id)}
+                onDecline={() => onDeclineInvitation(invitation.id)}
+                isBusy={isInvitationBusy(invitation.id)}
               />
             ))}
           </List>
@@ -67,6 +114,64 @@ export function InvitationsPanel(props: Props) {
           </Typography>
         </Stack>
       </Collapse>
+
+      <Dialog
+        open={selectedInvitation !== null}
+        onClose={invitationActionBusy ? undefined : onCloseInvitation}
+        fullWidth
+        maxWidth="sm"
+      >
+        {selectedInvitation && (
+          <>
+            <DialogTitle>Farm invitation</DialogTitle>
+            <DialogContent dividers>
+              <Stack spacing={1.5}>
+                <Typography variant="h6" fontWeight={600}>
+                  {selectedInvitation.farmName}
+                </Typography>
+                <Typography variant="body2" color="text.secondary">
+                  {formatInvitationMeta(selectedInvitation)}
+                </Typography>
+                <Typography variant="body2" color="text.secondary">
+                  {formatExpiry(selectedInvitation.expiresAt)}
+                </Typography>
+                {isInvitationDetailsLoading && (
+                  <Stack direction="row" spacing={1.5} alignItems="center" role="status">
+                    <CircularProgress size={20} />
+                    <Typography variant="body2">Loading invitation details…</Typography>
+                  </Stack>
+                )}
+                {invitationDetailsError && (
+                  <Alert severity="error">{invitationDetailsError}</Alert>
+                )}
+                {actionError && <Alert severity="error">{actionError}</Alert>}
+              </Stack>
+            </DialogContent>
+            <DialogActions sx={{ px: 3, py: 2 }}>
+              <Button onClick={onCloseInvitation} disabled={invitationActionBusy}>
+                Close
+              </Button>
+              <Button
+                onClick={onDecline}
+                disabled={invitationActionBusy || isInvitationDetailsLoading}
+              >
+                {invitationActionBusy ? "Updating…" : "Decline"}
+              </Button>
+              <Button
+                variant="contained"
+                onClick={onAccept}
+                disabled={
+                  invitationActionBusy ||
+                  isInvitationDetailsLoading ||
+                  !canAcceptInvitation
+                }
+              >
+                {invitationActionBusy ? "Updating…" : "Accept invitation"}
+              </Button>
+            </DialogActions>
+          </>
+        )}
+      </Dialog>
     </Paper>
   );
 }

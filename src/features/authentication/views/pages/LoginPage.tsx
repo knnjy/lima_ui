@@ -34,6 +34,7 @@ export default function LoginPage() {
     <AuthLayout
       title="Welcome back"
       subtitle="Sign in to continue to LiMa."
+      mode="sign-in"
     >
       
       

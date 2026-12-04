@@ -1,13 +1,12 @@
 import AddIcon from "@mui/icons-material/Add";
-import HomeWorkOutlinedIcon from "@mui/icons-material/HomeWorkOutlined";
+import PetsOutlinedIcon from "@mui/icons-material/PetsOutlined";
 import { Avatar, Button, Paper, Typography } from "@mui/material";
 
 interface Props {
-  hasInvitations: boolean;
-  onCreateFarm: () => void;
+  onAddAnimal?: () => void;
 }
 
-export function EmptyFarmsState({ hasInvitations, onCreateFarm }: Props) {
+export function EmptyAnimalState({ onAddAnimal }: Props) {
   return (
     <Paper
       variant="outlined"
@@ -24,18 +23,16 @@ export function EmptyFarmsState({ hasInvitations, onCreateFarm }: Props) {
       }}
     >
       <Avatar sx={{ width: 64, height: 64, bgcolor: "secondary.light", color: "primary.main" }}>
-        <HomeWorkOutlinedIcon fontSize="large" />
+        <PetsOutlinedIcon fontSize="large" />
       </Avatar>
       <Typography variant="h5" component="h2" fontWeight={700} color="primary">
-        No farms yet
+        No animals yet
       </Typography>
       <Typography color="text.secondary" sx={{ maxWidth: 700 }}>
-        {hasInvitations
-          ? "Accept an invitation above to join a farm as a worker, or create your own farm as an owner."
-          : "Create your own farm as an owner to start keeping records."}
+        Add your first animal to start tracking health, breeding and daily activity on this farm.
       </Typography>
-      <Button variant="contained" size="large" startIcon={<AddIcon />} onClick={onCreateFarm}>
-        Create your first farm
+      <Button variant="contained" size="large" startIcon={<AddIcon />} onClick={onAddAnimal}>
+        Add your first animal
       </Button>
     </Paper>
   );

@@ -1,0 +1,117 @@
+import { useNavigate } from "react-router-dom";
+import i18n from "../../../app/localization/i18n";
+import { signOut } from "../../authentication/model/auth_model";
+import { UserProfileView } from "./view/UserProfileView";
+
+const translations = {
+  en: {
+    title: "User profile",
+    subtitle: "Manage your personal information and preferences in one place.",
+    profileBreadcrumb: "Account / User profile",
+    yourFarms: "Your farms",
+    personalAccount: "PERSONAL ACCOUNT",
+    profilePhoto: "Profile photo",
+    yourProfile: "Your profile",
+    photoHint: "JPG or PNG. Max 5 MB.",
+    changePhoto: "Change photo",
+    removePhoto: "Remove",
+    photoTypeError: "Choose a JPG or PNG image under 5 MB.",
+    photoReadError: "This photo could not be opened.",
+    oneAccountTitle: "One account, all your farms",
+    oneAccountBody:
+      "Your personal details follow your account. Farm settings stay with each farm.",
+    personalInformation: "Personal information",
+    requiredFields: "* Required fields",
+    firstName: "First name",
+    lastName: "Last name",
+    middleName: "Middle name (optional)",
+    suffix: "Suffix (optional)",
+    birthDate: "Birth date (optional)",
+    gender: "Gender (optional)",
+    requiredField: "This field is required.",
+    futureBirthDate: "Birth date cannot be in the future.",
+    selectGender: "Select gender",
+    female: "Female",
+    male: "Male",
+    preferNotToSay: "Prefer not to say",
+    personalDetailsNote:
+      "Your personal details help identify your account across your farms.",
+    language: "Language",
+    timezone: "Philippine time · Fixed default",
+    english: "English",
+    filipino: "Filipino",
+    saveNote: "Changes apply to your profile across all farms.",
+    cancel: "Cancel",
+    save: "Save changes",
+    requiredNamesMessage:
+      "Please enter both your first name and your last name before saving.",
+    saved: "Profile changes saved in this preview.",
+    storageError: "Profile storage issue: {{detail}}",
+    storageWriteError: "Profile data could not be saved in this browser.",
+    profileLoadError: "Profile could not be loaded: {{detail}}",
+    loadingProfile: "Loading profile",
+  },
+  tl: {
+    title: "Profile ng user",
+    subtitle:
+      "Pamahalaan ang iyong personal na impormasyon at mga preference sa iisang lugar.",
+    profileBreadcrumb: "Account / Profile ng user",
+    yourFarms: "Mga bukid mo",
+    personalAccount: "PERSONAL NA ACCOUNT",
+    profilePhoto: "Larawan sa profile",
+    yourProfile: "Iyong profile",
+    photoHint: "JPG o PNG. Hanggang 5 MB.",
+    changePhoto: "Palitan ang larawan",
+    removePhoto: "Alisin",
+    photoTypeError: "Pumili ng JPG o PNG na larawan na mas mababa sa 5 MB.",
+    photoReadError: "Hindi mabuksan ang larawang ito.",
+    oneAccountTitle: "Isang account, lahat ng bukid mo",
+    oneAccountBody:
+      "Nakasunod sa account mo ang personal na detalye. Nananatili sa bawat bukid ang mga setting nito.",
+    personalInformation: "Personal na impormasyon",
+    requiredFields: "* Mga kinakailangang field",
+    firstName: "Pangalan",
+    lastName: "Apelyido",
+    middleName: "Gitnang pangalan (opsyonal)",
+    suffix: "Suffix (opsyonal)",
+    birthDate: "Araw ng kapanganakan (opsyonal)",
+    gender: "Kasarian (opsyonal)",
+    requiredField: "Kinakailangan ang field na ito.",
+    futureBirthDate: "Hindi maaaring nasa hinaharap ang petsa ng kapanganakan.",
+    selectGender: "Pumili ng kasarian",
+    female: "Babae",
+    male: "Lalaki",
+    preferNotToSay: "Mas gustong hindi sabihin",
+    personalDetailsNote:
+      "Tumutulong ang iyong personal na detalye na makilala ang account mo sa lahat ng bukid mo.",
+    language: "Wika",
+    timezone: "Oras sa Pilipinas · Nakatakdang default",
+    english: "Ingles",
+    filipino: "Filipino",
+    saveNote: "Mailalapat ang mga pagbabago sa lahat ng bukid mo.",
+    cancel: "Kanselahin",
+    save: "I-save ang mga pagbabago",
+    requiredNamesMessage:
+      "Ilagay ang iyong pangalan at apelyido bago mag-save.",
+    saved: "Na-save ang mga pagbabago sa profile para sa preview na ito.",
+    storageError: "Problema sa pag-save ng profile: {{detail}}",
+    storageWriteError: "Hindi na-save ang profile sa browser na ito.",
+    profileLoadError: "Hindi ma-load ang profile: {{detail}}",
+    loadingProfile: "Nilo-load ang profile",
+  },
+} as const;
+
+i18n.addResourceBundle("en", "userProfile", translations.en, true, true);
+i18n.addResourceBundle("tl", "userProfile", translations.tl, true, true);
+
+export default function ProfilePage() {
+  const navigate = useNavigate();
+
+  const handleLogout = async () => {
+    const { error } = await signOut();
+    if (error) throw error;
+    navigate("/login", { replace: true });
+  };
+
+  return <UserProfileView onLogout={handleLogout} />;
+}

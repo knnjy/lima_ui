@@ -8,7 +8,7 @@ export function AppBottomNav({ vm }: { vm: AppLayoutViewModel }) {
       component="nav"
       aria-label="Farm navigation"
       sx={{
-        display: { xs: "flex", md: "none" },
+        display: { xs: "flex", sm: "none" },
         height: 64,
         minHeight: 64,
         overflowX: "auto",
