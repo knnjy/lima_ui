@@ -1,5 +1,6 @@
 import type {
   AnimalGroupApiResponse,
+  AnimalGroupCatalogItem,
   AnimalGroupDetailApiResponse,
   AnimalGroupListApiResponse,
   AnimalGroupSpeciesCountsApiResponse,
@@ -8,6 +9,9 @@ import type {
 } from "../entities/AnimalGroup";
 
 export interface AnimalGroupRepository {
+  getAnimalGroupCatalog(
+    farmId: string,
+  ): Promise<AnimalGroupCatalogItem[]>;
   getMyAnimalGroups(
     farmId: string,
     page: number,

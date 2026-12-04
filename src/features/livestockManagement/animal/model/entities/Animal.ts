@@ -43,6 +43,16 @@ export interface AnimalRecord extends Record<string, unknown> {
   updated_at?: string | null;
 }
 
+export interface AnimalCatalogItem {
+  animal_id: string;
+  identifier_number: string | null;
+  name: string | null;
+}
+
+export interface AnimalCatalogResponse {
+  data: AnimalCatalogItem[];
+}
+
 export interface AnimalListApiResponse {
   data: AnimalRecord[];
   meta: PageMetaApi;

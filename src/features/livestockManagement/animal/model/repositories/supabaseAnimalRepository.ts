@@ -1,6 +1,7 @@
 import { apiClient } from "../../../../../app/providers/clients/api_client";
 import { AnimalEndpoints } from "../../../../../app/providers/endpoints/animal_endpoints";
 import type {
+  AnimalCatalogResponse,
   AnimalApiResponse,
   AnimalDetailApiResponse,
   AnimalLifecycleEvent,
@@ -13,6 +14,13 @@ import type {
 import type { AnimalRepository } from "./AnimalRepository";
 
 export const supabaseAnimalRepository: AnimalRepository = {
+  async getAnimalCatalog(farmId: string) {
+    const response = await apiClient.get<AnimalCatalogResponse>(
+      AnimalEndpoints.getCatalog(farmId),
+    );
+    return response.data;
+  },
+
   getMyAnimals(
     farmId: string,
     page: number,

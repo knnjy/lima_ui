@@ -1,5 +1,7 @@
 export class AnimalEndpoints {
   // Animals
+  static getCatalog = (farmId: string) =>
+    `/me/animals/${encodeURIComponent(farmId)}/catalog`;
   static getList = (farmId: string, page: number, pageSize: number) =>
     `/me/animals/${farmId}?${new URLSearchParams({
       page: String(page),
@@ -33,6 +35,8 @@ export class AnimalEndpoints {
       page: String(page),
       page_size: String(pageSize),
     })}`;
+  static getGroupCatalog = (farmId: string) =>
+    `/me/animal-groups/${encodeURIComponent(farmId)}/catalog`;
   static getGroupSpeciesCounts = (farmId: string) =>
     `/me/animal-groups/${encodeURIComponent(farmId)}/species-counts`;
   static readonly createGroup = "/me/animal-groups";

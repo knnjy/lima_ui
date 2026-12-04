@@ -20,6 +20,15 @@ export interface UpdateAnimalGroupPayload {
   remarks?: string;
 }
 
+export interface AnimalGroupCatalogItem {
+  animal_group_id: string;
+  group_name: string;
+}
+
+export interface AnimalGroupCatalogResponse {
+  data: AnimalGroupCatalogItem[];
+}
+
 // The Postman collection has no response samples; leave record fields open
 // until the backend response contract is available.
 export type AnimalGroupRecord = Record<string, unknown>;

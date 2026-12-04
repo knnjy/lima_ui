@@ -3,7 +3,7 @@ import { Alert, Button, Stack } from "@mui/material";
 import { useCallback, useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { FarmOverviewBanner } from "../../../../livestockManagement/presentations/components/FarmOverviewBanner";
-import { apiHealthRepository } from "../../../model/repositories/apiHealthRepository";
+import { apiHealthRepository } from "../../../model/repositories/HealthRepositoryImpl";
 import type {
   CreateVaccinationSchedulePayload,
   UpdateVaccinationScheduleStatusPayload,

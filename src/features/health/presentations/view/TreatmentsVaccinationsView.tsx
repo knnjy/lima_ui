@@ -26,7 +26,7 @@ import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { FarmOverviewBanner } from "../../../livestockManagement/presentations/components/FarmOverviewBanner";
 import { tokens } from "../../../../shared/theme/tokens";
-import { apiHealthRepository } from "../../model/repositories/apiHealthRepository";
+import { apiHealthRepository } from "../../model/repositories/HealthRepositoryImpl";
 import type { CreateVaccinationSchedulePayload, UpdateVaccinationScheduleStatusPayload } from "../../model/repositories/HealthRepository";
 
 type ApiRecord = Record<string, unknown>;

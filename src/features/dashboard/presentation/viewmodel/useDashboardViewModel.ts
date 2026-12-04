@@ -3,7 +3,7 @@ import { speciesNameForId } from "../../../livestockManagement/animal/model/enti
 import { supabaseAnimalRepository } from "../../../livestockManagement/animal/model/repositories/supabaseAnimalRepository";
 import { supabaseSpeciesRepository } from "../../../livestockManagement/animal/model/repositories/supabaseSpeciesRepository";
 import type { HealthObservationApiRecord } from "../../../health/model/entities/HealthObservation";
-import { apiHealthRepository } from "../../../health/model/repositories/apiHealthRepository";
+import { apiHealthRepository } from "../../../health/model/repositories/HealthRepositoryImpl";
 
 export interface DashboardAnimalGroup {
   name: string;

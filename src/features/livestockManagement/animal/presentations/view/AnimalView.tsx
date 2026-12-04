@@ -10,7 +10,7 @@ import { supabaseSpeciesRepository } from "../../model/repositories/supabaseSpec
 import type { SpeciesRecord } from "../../model/entities/Species";
 import { supabaseAnimalGroupRepository } from "../../../animalGroup/model/repositories/supabaseAnimalGroupRepository";
 import type { AnimalGroupSpeciesCount } from "../../../animalGroup/model/entities/AnimalGroup";
-import { apiHealthRepository } from "../../../../health/model/repositories/apiHealthRepository";
+import { apiHealthRepository } from "../../../../health/model/repositories/HealthRepositoryImpl";
 
 export function AnimalView() {
   const { farmId = "" } = useParams();

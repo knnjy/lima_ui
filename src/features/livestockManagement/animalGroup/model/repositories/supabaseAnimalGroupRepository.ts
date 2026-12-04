@@ -2,6 +2,7 @@ import { apiClient } from "../../../../../app/providers/clients/api_client";
 import { AnimalEndpoints } from "../../../../../app/providers/endpoints/animal_endpoints";
 import type {
   AnimalGroupApiResponse,
+  AnimalGroupCatalogResponse,
   AnimalGroupDetailApiResponse,
   AnimalGroupListApiResponse,
   AnimalGroupSpeciesCountsApiResponse,
@@ -11,6 +12,13 @@ import type {
 import type { AnimalGroupRepository } from "./AnimalGroupRepository";
 
 export const supabaseAnimalGroupRepository: AnimalGroupRepository = {
+  async getAnimalGroupCatalog(farmId: string) {
+    const response = await apiClient.get<AnimalGroupCatalogResponse>(
+      AnimalEndpoints.getGroupCatalog(farmId),
+    );
+    return response.data;
+  },
+
   getMyAnimalGroups(farmId: string, page: number, pageSize: number) {
     return apiClient.get<AnimalGroupListApiResponse>(
       AnimalEndpoints.getGroupList(farmId, page, pageSize),

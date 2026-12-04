@@ -31,7 +31,7 @@ import type {
   ObservationSeverity,
   ObservationTargetType,
 } from "../../model/entities/HealthObservation";
-import { apiHealthRepository } from "../../model/repositories/apiHealthRepository";
+import { apiHealthRepository } from "../../model/repositories/HealthRepositoryImpl";
 import { supabaseSpeciesRepository } from "../../../livestockManagement/animal/model/repositories/supabaseSpeciesRepository";
 
 type ApiRecord = Record<string, unknown>;

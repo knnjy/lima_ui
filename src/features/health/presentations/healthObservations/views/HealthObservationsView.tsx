@@ -1,13 +1,29 @@
 import AddIcon from "@mui/icons-material/Add";
-import { Alert, Box, Button, Stack } from "@mui/material";
-import { useCallback, useEffect, useState } from "react";
+import {
+  Alert,
+  Box,
+  Button,
+  Dialog,
+  DialogActions,
+  DialogContent,
+  DialogTitle,
+  Stack,
+  TextField,
+} from "@mui/material";
+import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { FarmOverviewBanner } from "../../../../livestockManagement/presentations/components/FarmOverviewBanner";
 import type {
   HealthObservationApiRecord,
   HealthObservationDetailApiResponse,
 } from "../../../model/entities/HealthObservation";
-import { apiHealthRepository } from "../../../model/repositories/apiHealthRepository";
+import type { SymptomCatalogResponse } from "../../../model/entities/HealthCatalog";
+import type { AnimalCatalogItem } from "../../../../livestockManagement/animal/model/entities/Animal";
+import type { AnimalGroupCatalogItem } from "../../../../livestockManagement/animalGroup/model/entities/AnimalGroup";
+import { apiHealthRepository } from "../../../model/repositories/HealthRepositoryImpl";
+import { healthCatalogRepositoriesImpl } from "../../../model/repositories/healthCatalogRepositoriesImpl";
+import { supabaseAnimalRepository } from "../../../../livestockManagement/animal/model/repositories/supabaseAnimalRepository";
+import { supabaseAnimalGroupRepository } from "../../../../livestockManagement/animalGroup/model/repositories/supabaseAnimalGroupRepository";
 import { HealthObservationDetailPanel } from "../components/HealthObservationDetailPanel";
 import { HealthObservationEmptyState } from "../components/HealthObservationEmptyState";
 import { HealthObservationList } from "../components/HealthObservationList";
@@ -27,6 +43,24 @@ export function HealthObservationsView() {
   const [detailLoading, setDetailLoading] = useState(false);
   const [detailError, setDetailError] = useState<string | null>(null);
   const [detailRetry, setDetailRetry] = useState(0);
+  const [addOpen, setAddOpen] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [addError, setAddError] = useState<string | null>(null);
+  const [targetType, setTargetType] =
+    useState<"Individual animal" | "Animal group">("Individual animal");
+  const [targetId, setTargetId] = useState("");
+  const [symptomId, setSymptomId] = useState("");
+  const [severity, setSeverity] = useState<
+    "mild" | "moderate" | "severe"
+  >("mild");
+  const [affectedCount, setAffectedCount] = useState("1");
+  const [observedAt, setObservedAt] = useState("");
+  const [symptomStart, setSymptomStart] = useState("");
+  const [notes, setNotes] = useState("");
+  const [animals, setAnimals] = useState<AnimalCatalogItem[]>([]);
+  const [animalGroups, setAnimalGroups] = useState<AnimalGroupCatalogItem[]>([]);
+  const [symptoms, setSymptoms] = useState<SymptomCatalogResponse[]>([]);
+  const [optionsLoading, setOptionsLoading] = useState(false);
 
   const loadObservations = useCallback(async () => {
     if (!farmId) {
@@ -54,6 +88,64 @@ export function HealthObservationsView() {
   useEffect(() => {
     void loadObservations();
   }, [loadObservations]);
+
+  useEffect(() => {
+    if (!addOpen || !farmId) return;
+
+    let active = true;
+    setOptionsLoading(true);
+    Promise.allSettled([
+      supabaseAnimalRepository.getAnimalCatalog(farmId),
+      supabaseAnimalGroupRepository.getAnimalGroupCatalog(farmId),
+      healthCatalogRepositoriesImpl.getSymptoms(),
+    ])
+      .then(([animalResult, groupResult, symptomResult]) => {
+        if (!active) return;
+        if (animalResult.status === "fulfilled") {
+          setAnimals(animalResult.value);
+        } else {
+          setAnimals(
+            observations
+              .filter((observation) => observation.animal_id)
+              .map((observation) => ({
+                animal_id: observation.animal_id as string,
+                identifier_number:
+                  observation.animal_identifier_number ?? null,
+                name: observation.animal_name ?? null,
+              })),
+          );
+        }
+        if (groupResult.status === "fulfilled") {
+          setAnimalGroups(groupResult.value);
+        } else {
+          setAnimalGroups(
+            observations
+              .flatMap((observation) =>
+                observation.animal_group_id
+                  ? [
+                      {
+                        animal_group_id: observation.animal_group_id,
+                        group_name:
+                          observation.animal_group_name ??
+                          observation.animal_group_id,
+                      },
+                    ]
+                  : [],
+              ),
+          );
+        }
+        if (symptomResult.status === "fulfilled") {
+          setSymptoms(symptomResult.value.data);
+        }
+      })
+      .finally(() => {
+        if (active) setOptionsLoading(false);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [addOpen, farmId]);
 
   useEffect(() => {
     if (!farmId || !selectedObservationId) return;
@@ -92,6 +184,64 @@ export function HealthObservationsView() {
     setSelectedObservationId(observationId);
   };
 
+  const createObservation = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (!farmId || !targetId.trim() || !symptomId.trim() || !observedAt) {
+      setAddError("Enter a target, symptom, and observed date.");
+      return;
+    }
+
+    const observedDate = new Date(observedAt);
+    if (Number.isNaN(observedDate.getTime())) {
+      setAddError("Enter a valid observed date.");
+      return;
+    }
+
+    const parsedAffectedCount = Number(affectedCount);
+    if (
+      targetType === "Animal group" &&
+      (!Number.isInteger(parsedAffectedCount) || parsedAffectedCount < 1)
+    ) {
+      setAddError("Affected count must be a positive whole number.");
+      return;
+    }
+
+    setSaving(true);
+    setAddError(null);
+    try {
+      await apiHealthRepository.createObservation(farmId, {
+        ...(targetType === "Animal group"
+          ? {
+              animal_group_id: targetId.trim(),
+              affected_count: parsedAffectedCount,
+            }
+          : { animal_id: targetId.trim(), affected_count: 1 }),
+        severity,
+        notes: notes.trim() || null,
+        symptom_start_date: symptomStart
+          ? symptomStart.split("T", 1)[0]
+          : null,
+        observed_at: observedDate.toISOString(),
+        symptoms: [{ symptom_id: symptomId.trim() }],
+      });
+      setAddOpen(false);
+      setTargetId("");
+      setSymptomId("");
+      setObservedAt("");
+      setSymptomStart("");
+      setNotes("");
+      await loadObservations();
+    } catch (error) {
+      setAddError(
+        error instanceof Error
+          ? error.message
+          : "We couldn't create the health observation.",
+      );
+    } finally {
+      setSaving(false);
+    }
+  };
+
   return (
     <Stack spacing={2.5} useFlexGap>
       <FarmOverviewBanner
@@ -102,18 +252,8 @@ export function HealthObservationsView() {
           <Button
             variant="contained"
             startIcon={<AddIcon />}
-            disabled
-            title="Observation creation is not supported by the current API."
-            sx={{
-              whiteSpace: "nowrap",
-              "&.Mui-disabled": {
-                bgcolor: "rgba(255,255,255,0.94)",
-                color: "primary.main",
-                border: "1px solid rgba(22,61,41,0.18)",
-                boxShadow: "none",
-                opacity: 1,
-              },
-            }}
+            onClick={() => setAddOpen(true)}
+            sx={{ whiteSpace: "nowrap" }}
           >
             Create Observation Report
           </Button>
@@ -177,6 +317,149 @@ export function HealthObservationsView() {
             )}
           </Box>
         ))}
+      <Dialog
+        open={addOpen}
+        onClose={() => !saving && setAddOpen(false)}
+        fullWidth
+        maxWidth="sm"
+      >
+        <DialogTitle>Add health observation</DialogTitle>
+        <form onSubmit={(event) => void createObservation(event)}>
+          <DialogContent>
+            <Stack spacing={2} sx={{ pt: 1 }}>
+              <TextField
+                select
+                label="Target type"
+                value={targetType}
+                onChange={(event) => {
+                  setTargetType(
+                    event.target.value as "Individual animal" | "Animal group",
+                  );
+                  setTargetId("");
+                }}
+                SelectProps={{ native: true }}
+              >
+                <option value="Individual animal">Individual animal</option>
+                <option value="Animal group">Animal group</option>
+              </TextField>
+              <TextField
+                select
+                required
+                label={
+                  targetType === "Animal group"
+                    ? "Animal group"
+                    : "Animal"
+                }
+                value={targetId}
+                onChange={(event) => setTargetId(event.target.value)}
+                SelectProps={{ native: true }}
+              >
+                <option value="" disabled>
+                  {optionsLoading ? "Loading..." : "Select a target"}
+                </option>
+                {targetType === "Animal group"
+                  ? animalGroups.map((group) => {
+                      const groupId = group.animal_group_id;
+                      return (
+                        <option key={groupId} value={groupId}>
+                          {group.group_name}
+                        </option>
+                      );
+                    })
+                  : animals.map((animal) => {
+                      const animalId = animal.animal_id ?? "";
+                      const name = String(animal.name ?? "").trim();
+                      const identifier = String(
+                        animal.identifier_number ?? "",
+                      ).trim();
+                      const label =
+                        name && identifier
+                          ? `${name} · ${identifier}`
+                          : name || identifier || "Unnamed animal";
+                      return (
+                        <option key={animalId} value={animalId}>
+                          {label}
+                        </option>
+                      );
+                    })}
+              </TextField>
+              <TextField
+                select
+                required
+                label="Symptom"
+                value={symptomId}
+                onChange={(event) => setSymptomId(event.target.value)}
+                SelectProps={{ native: true }}
+              >
+                <option value="" disabled>
+                  {optionsLoading ? "Loading..." : "Select a symptom"}
+                </option>
+                {symptoms.map((symptom) => (
+                  <option key={symptom.symptom_id} value={symptom.symptom_id}>
+                    {symptom.name_english ?? symptom.name}
+                  </option>
+                ))}
+              </TextField>
+              <TextField
+                select
+                label="Severity"
+                value={severity}
+                onChange={(event) =>
+                  setSeverity(
+                    event.target.value as "mild" | "moderate" | "severe",
+                  )
+                }
+                SelectProps={{ native: true }}
+              >
+                <option value="mild">Mild</option>
+                <option value="moderate">Moderate</option>
+                <option value="severe">Severe</option>
+              </TextField>
+              {targetType === "Animal group" && (
+                <TextField
+                  required
+                  type="number"
+                  label="Affected count"
+                  inputProps={{ min: 1, step: 1 }}
+                  value={affectedCount}
+                  onChange={(event) => setAffectedCount(event.target.value)}
+                />
+              )}
+              <TextField
+                required
+                type="datetime-local"
+                label="Observed at"
+                InputLabelProps={{ shrink: true }}
+                value={observedAt}
+                onChange={(event) => setObservedAt(event.target.value)}
+              />
+              <TextField
+                type="datetime-local"
+                label="Symptom start"
+                InputLabelProps={{ shrink: true }}
+                value={symptomStart}
+                onChange={(event) => setSymptomStart(event.target.value)}
+              />
+              <TextField
+                label="Notes"
+                multiline
+                minRows={2}
+                value={notes}
+                onChange={(event) => setNotes(event.target.value)}
+              />
+              {addError && <Alert severity="error">{addError}</Alert>}
+            </Stack>
+          </DialogContent>
+          <DialogActions>
+            <Button onClick={() => setAddOpen(false)} disabled={saving}>
+              Cancel
+            </Button>
+            <Button type="submit" variant="contained" disabled={saving}>
+              {saving ? "Saving..." : "Add observation"}
+            </Button>
+          </DialogActions>
+        </form>
+      </Dialog>
     </Stack>
   );
 }

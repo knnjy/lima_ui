@@ -8,9 +8,13 @@ import type {
   CreateAnimalLifecycleEventPayload,
   CreateAnimalPayload,
   UpdateAnimalPayload,
+  AnimalCatalogItem,
 } from "../entities/Animal";
 
 export interface AnimalRepository {
+  getAnimalCatalog(
+    farmId: string,
+  ): Promise<AnimalCatalogItem[]>;
   getMyAnimals(
     farmId: string,
     page: number,

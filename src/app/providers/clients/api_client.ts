@@ -17,6 +17,33 @@ interface ApiRequestOptions extends RequestInit {
   auth?: boolean;
 }
 
+function formatErrorDetail(detail: unknown): string | undefined {
+  if (typeof detail === "string") return detail;
+  if (!Array.isArray(detail)) return undefined;
+
+  const messages = detail.flatMap((item) => {
+    if (
+      typeof item !== "object" ||
+      item === null ||
+      !("msg" in item) ||
+      typeof item.msg !== "string"
+    ) {
+      return [];
+    }
+
+    const location = "loc" in item && Array.isArray(item.loc)
+      ? item.loc.filter(
+          (part: unknown): part is string | number =>
+            typeof part === "string" || typeof part === "number",
+        )
+      : [];
+    const field = location.join(".");
+    return [field ? `${field}: ${item.msg}` : item.msg];
+  });
+
+  return messages.length > 0 ? messages.join("; ") : undefined;
+}
+
 const baseUrl = (import.meta.env.VITE_API_URL ?? '/api').replace(/\/$/, '');
 
 async function request<T>(
@@ -53,13 +80,14 @@ async function request<T>(
 
     try {
       const body = await response.json() as
-        | { message?: string; detail?: string; error?: string }
+        | { message?: unknown; detail?: unknown; error?: unknown }
         | undefined;
-      message =
-        body?.message ??
-        body?.detail ??
-        body?.error ??
-        message;
+      const bodyMessage =
+        typeof body?.message === "string" ? body.message : undefined;
+      const bodyDetail = formatErrorDetail(body?.detail);
+      const bodyError =
+        typeof body?.error === "string" ? body.error : undefined;
+      message = bodyMessage ?? bodyDetail ?? bodyError ?? message;
     } catch {
       // Keep the HTTP status message when the response has no JSON body.
     }
