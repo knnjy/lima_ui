@@ -1,7 +1,7 @@
 export class InvitationEndpoints {
-
-  static readonly get = (invitationId: string) => `/invitations/${invitationId}`;
-  static readonly getInvitations = '/invitations';
+  static readonly get = (invitationId: string) =>
+    `/invitations/${invitationId}`;
+  static readonly getInvitations = "/invitations";
 
   static getList = (farmId: string) => `/farms/${farmId}/invitations`;
 
@@ -11,6 +11,5 @@ export class InvitationEndpoints {
     `/farms/${farmId}/invitations/${invitationId}`;
 
   static readonly accept = `/invitations/accept`;
-  static readonly decline = (invitationId: string) =>
-    `/invitations/${invitationId}/decline`;
+  static readonly decline = `/invitations/decline`;
 }

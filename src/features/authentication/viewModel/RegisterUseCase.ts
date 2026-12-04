@@ -45,6 +45,14 @@ export function useRegisterViewModel() {
     setLoading(false);
 
     if (signUpError) {
+      if (
+        signUpError.code === 'user_already_exists' ||
+        signUpError.code === 'email_exists'
+      ) {
+        navigate('/verify-email', { state: { email: email.trim() } });
+        return;
+      }
+
       setError(signUpError.message);
       return;
     }

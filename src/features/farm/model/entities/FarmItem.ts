@@ -67,8 +67,23 @@ const toFarmRole = (
   roleId: number | string | undefined,
   roleName: string | undefined,
 ): FarmRole => {
-  const role = `${roleId ?? ""} ${roleName ?? ""}`.toLowerCase();
-  return role.includes("owner") ? "owner" : "worker";
+  const normalizedRoleName = roleName?.trim().toLowerCase() ?? "";
+  if (normalizedRoleName.includes("worker")) {
+    return "worker";
+  }
+  if (normalizedRoleName.includes("owner")) {
+    return "owner";
+  }
+
+  const normalizedRoleId = `${roleId ?? ""}`.toLowerCase();
+  if (normalizedRoleId.includes("worker")) {
+    return "worker";
+  }
+  if (normalizedRoleId.includes("owner")) {
+    return "owner";
+  }
+
+  return "worker";
 };
 
 export const toFarmItem = (api: FarmApiItem): FarmItem => ({

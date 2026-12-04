@@ -2,6 +2,7 @@ import {
   Box,
   Button,
   Checkbox,
+  Alert,
   FormControlLabel,
   Stack,
   TextField,
@@ -13,15 +14,29 @@ import { CircularProgress } from "@mui/material";
 import AuthLayout from "../../../../app/layout/AuthLayout";
 import { SetupProgress } from "../components/SetupProgress";
 import { isEmailVerified } from "../../model/auth_model";
+import { profileRepositoriesImpl } from "../../../profile/model/repositories/profileRepositoriesImpl";
+import type { ProfileCreateRequest } from "../../../profile/model/entities/profileCreateRequest";
+
+type ProfileField = "firstName" | "middleName" | "lastName" | "suffix" | "birthDate" | "gender";
 
 export default function OnboardingPage() {
   const navigate = useNavigate();
   const location = useLocation();
-  const state = location.state as { email?: unknown } | null;
+  const state = location.state as { email?: unknown; hasProfile?: unknown } | null;
   const email = typeof state?.email === "string" ? state.email : "";
-  const [fullName, setFullName] = useState("");
+  const hasProfile = state?.hasProfile === true;
+  const [profile, setProfile] = useState({
+    firstName: "",
+    middleName: "",
+    lastName: "",
+    suffix: "",
+    birthDate: "",
+    gender: "",
+  });
   const [emailUpdates, setEmailUpdates] = useState(true);
   const [verified, setVerified] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -40,9 +55,45 @@ export default function OnboardingPage() {
     };
   }, [email, navigate]);
 
-  const finishSetup = (event: FormEvent<HTMLFormElement>) => {
+  const finishSetup = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    navigate("/home");
+    setError(null);
+
+    if (!profile.firstName.trim() || !profile.lastName.trim()) {
+      setError("Please enter your first and last name.");
+      return;
+    }
+
+    setSaving(true);
+    try {
+      if (!hasProfile) {
+        const payload: ProfileCreateRequest = {
+          first_name: profile.firstName.trim(),
+          middle_name: profile.middleName.trim() || null,
+          last_name: profile.lastName.trim(),
+          suffix: profile.suffix.trim() || null,
+          birth_date: profile.birthDate || null,
+          gender: profile.gender.trim() || null,
+        };
+        await profileRepositoriesImpl.createProfile(payload);
+      }
+
+      navigate("/onboarding/photo", {
+        state: { email, profile, emailUpdates },
+      });
+    } catch (createProfileError) {
+      setError(
+        createProfileError instanceof Error
+          ? `We couldn't save your profile: ${createProfileError.message}`
+          : "We couldn't save your profile. Please try again.",
+      );
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const updateProfileField = (field: ProfileField, value: string) => {
+    setProfile((current) => ({ ...current, [field]: value }));
   };
 
   if (!verified) {
@@ -66,14 +117,58 @@ export default function OnboardingPage() {
       <SetupProgress activeStep={1} />
       <Box component="form" onSubmit={finishSetup} noValidate>
         <Stack spacing={2.5}>
-          <TextField
-            fullWidth
-            label="Full name"
-            autoComplete="name"
-            value={fullName}
-            onChange={(event) => setFullName(event.target.value)}
-            required
-          />
+          {error && <Alert severity="error">{error}</Alert>}
+          <Box
+            sx={{
+              display: "grid",
+              gridTemplateColumns: { xs: "1fr", sm: "1fr 1fr" },
+              gap: 2,
+            }}
+          >
+            <TextField
+              fullWidth
+              label="First name"
+              autoComplete="given-name"
+              value={profile.firstName}
+              onChange={(event) => updateProfileField("firstName", event.target.value)}
+              required
+            />
+            <TextField
+              fullWidth
+              label="Middle name"
+              autoComplete="additional-name"
+              value={profile.middleName}
+              onChange={(event) => updateProfileField("middleName", event.target.value)}
+            />
+            <TextField
+              fullWidth
+              label="Last name"
+              autoComplete="family-name"
+              value={profile.lastName}
+              onChange={(event) => updateProfileField("lastName", event.target.value)}
+              required
+            />
+            <TextField
+              fullWidth
+              label="Suffix"
+              value={profile.suffix}
+              onChange={(event) => updateProfileField("suffix", event.target.value)}
+            />
+            <TextField
+              fullWidth
+              label="Birth date"
+              type="date"
+              value={profile.birthDate}
+              onChange={(event) => updateProfileField("birthDate", event.target.value)}
+              slotProps={{ inputLabel: { shrink: true } }}
+            />
+            <TextField
+              fullWidth
+              label="Gender"
+              value={profile.gender}
+              onChange={(event) => updateProfileField("gender", event.target.value)}
+            />
+          </Box>
 
           <Typography variant="subtitle1" fontWeight={700}>
             Preferences
@@ -92,10 +187,10 @@ export default function OnboardingPage() {
             type="submit"
             variant="contained"
             size="large"
-            disabled={!fullName.trim()}
+            disabled={saving || !profile.firstName.trim() || !profile.lastName.trim()}
             sx={{ textTransform: "none", minHeight: 48 }}
           >
-            Finish setup
+            {saving ? <CircularProgress size={24} color="inherit" /> : "Finish setup"}
           </Button>
         </Stack>
       </Box>

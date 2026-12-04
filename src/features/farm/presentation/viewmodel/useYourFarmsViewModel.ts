@@ -105,7 +105,14 @@ export function useYourFarmsViewModel(deps: YourFarmsDeps) {
           await invitationRepository.acceptInvitation(invitationToken);
           setFarms(await repository.getMyFarms()); // the new farm shows up in the list
         } else {
-          await repository.declineInvitation(invitationId);
+          const invitationToken =
+            token ?? (await invitationRepository.getInvitation(invitationId)).invitation_token;
+          if (!invitationToken) {
+            throw new Error("An invitation token is required to decline.");
+          }
+          await invitationRepository.declineInvitation({
+            invitationToken,
+          });
         }
         setInvitations((list) => list.filter((i) => i.id !== invitationId));
         setSelectedInvitation(null);
@@ -164,7 +171,11 @@ export function useYourFarmsViewModel(deps: YourFarmsDeps) {
     },
     declineInvitation: () => {
       if (selectedInvitation) {
-        void respond(selectedInvitation.id, "decline");
+        void respond(
+          selectedInvitation.id,
+          "decline",
+          invitationToken ?? undefined,
+        );
       }
     },
     acceptInvitationById: (invitationId: string) => {

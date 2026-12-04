@@ -59,7 +59,12 @@ export async function isEmailVerified(expectedEmail: string) {
     }
   }
 
-  const { data: currentSession } = await supabase.auth.getSession();
+  const { data: currentSession, error: currentSessionError } =
+    await supabase.auth.getSession();
+  if (currentSessionError) {
+    return { verified: false, error: currentSessionError };
+  }
+
   if (!currentSession.session) {
     return { verified: false, error: null };
   }

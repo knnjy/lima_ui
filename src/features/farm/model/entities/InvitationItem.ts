@@ -37,6 +37,11 @@ export interface InvitationItem {
   expiresAt: string;
 }
 
+
+export interface declineInvitation {
+  invitationToken: string;
+}
+
 export const toInvitationItem = (
   invitation: FarmInvitationResponse,
 ): InvitationItem => ({

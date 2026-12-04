@@ -35,7 +35,7 @@ export default function VerifyEmailPage() {
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  const continueToOnboarding = async () => {
+  const continueToHome = async () => {
     setChecking(true);
     setError(null);
     setMessage(null);
@@ -48,11 +48,13 @@ export default function VerifyEmailPage() {
       return;
     }
     if (!result.verified) {
-      setError("Your email has not been verified yet.");
+      setError(
+        "We could not confirm a verified account for this email. If you already have an account, sign in; otherwise, follow the verification link and try again.",
+      );
       return;
     }
 
-    navigate("/onboarding", { state: { email } });
+    navigate("/home", { replace: true });
   };
 
   const resendEmail = async () => {
@@ -185,9 +187,18 @@ export default function VerifyEmailPage() {
           </Typography>
 
           <Alert severity="info" sx={{ width: "100%" }}>
-            Open the email and follow its verification link. Check your spam
-            folder if you don’t see it.
+            If this email can be used to create an account, we’ll send a
+            verification link. Check your spam folder if you don’t see it. If
+            you already have an account, sign in instead.
           </Alert>
+          <Button
+            fullWidth
+            variant="text"
+            onClick={() => navigate("/?auth=sign-in")}
+            sx={{ textTransform: "none" }}
+          >
+            Already have an account? Sign in
+          </Button>
 
           {error && (
             <Alert severity="error" sx={{ width: "100%" }}>
@@ -204,7 +215,7 @@ export default function VerifyEmailPage() {
             fullWidth
             variant="contained"
             size="large"
-            onClick={continueToOnboarding}
+            onClick={continueToHome}
             disabled={checking}
             sx={{ textTransform: "none", minHeight: 48 }}
           >
