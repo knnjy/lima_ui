@@ -1,0 +1,146 @@
+import ArrowBackIcon from "@mui/icons-material/ArrowBack";
+import {
+  Alert,
+  Box,
+  Paper,
+  Stack,
+  Typography,
+} from "@mui/material";
+import type { FormEvent } from "react";
+import { useTranslation } from "react-i18next";
+import { AccountLayout } from "../../../../app/layout/Account";
+import { WorkspaceBar } from "../../../../shared/components/WorkspaceBar";
+import { LanguageCard } from "../components/LanguageCard";
+import { PersonalInformationCard } from "../components/PersonalInformationCard";
+import { ProfileActionsBar } from "../components/ProfileActionsBar";
+import { ProfileIdentityCard } from "../components/ProfileIdentityCard";
+import { useUserProfileViewModel } from "../viewmodel/useUserProfileViewModel";
+
+const PROFILE_GREEN = "#193F2D";
+const MUTED_TEXT = "#626F60";
+const SOFT_BORDER = "#D9E3D4";
+
+interface Props {
+  onLogout: () => void;
+}
+
+export function UserProfileView({ onLogout }: Props) {
+  const { t } = useTranslation("userProfile");
+  const vm = useUserProfileViewModel(onLogout);
+
+  const submit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    vm.save();
+  };
+
+  return (
+    <AccountLayout onLogout={vm.onLogout}>
+      <Stack spacing={{ xs: 2.5, md: 3 }} sx={{ width: "100%", maxWidth: 1144, mx: "auto" }}>
+        <WorkspaceBar
+          breadcrumb={t("profileBreadcrumb")}
+          profile={{
+            name: vm.fullName,
+            initials: vm.initials,
+            photoUrl: vm.draft.photoDataUrl,
+          }}
+          backHref="/home"
+          backLabel={t("yourFarms")}
+          hasNotifications={false}
+          onClearNotifications={() => undefined}
+        />
+
+        <Box>
+          <Typography
+            component="h1"
+            sx={{
+              m: 0,
+              color: PROFILE_GREEN,
+              fontSize: { xs: 28, sm: 32 },
+              fontWeight: 700,
+              lineHeight: { xs: "36px", sm: "38px" },
+            }}
+          >
+            {t("title")}
+          </Typography>
+          <Typography sx={{ mt: 0.75, color: MUTED_TEXT, fontSize: 14, lineHeight: 1.5 }}>
+            {t("subtitle")}
+          </Typography>
+        </Box>
+
+        {vm.storageError && (
+          <Alert severity="error" role="alert" aria-live="polite">
+            {t("storageError", { detail: vm.storageError })}
+          </Alert>
+        )}
+        {vm.showRequiredError && (
+          <Alert severity="error" role="alert" aria-live="polite">
+            {t("requiredNamesMessage")}
+          </Alert>
+        )}
+        {vm.savedConfirmation && (
+          <Alert severity="success" role="status" aria-live="polite">
+            {t("saved")}
+          </Alert>
+        )}
+
+        <Box component="form" onSubmit={submit} noValidate>
+          <Box
+            sx={{
+              display: "grid",
+              gridTemplateColumns: {
+                xs: "minmax(0, 1fr)",
+                md: "minmax(250px, 280px) minmax(0, 1fr)",
+              },
+              alignItems: "start",
+              gap: 3,
+            }}
+          >
+            <Stack spacing={2.5}>
+              <ProfileIdentityCard
+                profile={vm.draft}
+                fullName={vm.fullName}
+                initials={vm.initials}
+                photoError={vm.photoError}
+                fileInputRef={vm.fileInputRef}
+                onSelectPhoto={(file) => void vm.selectPhoto(file)}
+                onRemovePhoto={vm.removePhoto}
+              />
+              <Paper
+                variant="outlined"
+                sx={{
+                  p: 2.5,
+                  borderColor: SOFT_BORDER,
+                  borderRadius: "16px",
+                  boxShadow: "none",
+                  bgcolor: "#F7F8F2",
+                }}
+              >
+                <Typography component="h2" sx={{ color: PROFILE_GREEN, fontSize: 16, fontWeight: 700 }}>
+                  {t("oneAccountTitle")}
+                </Typography>
+                <Typography sx={{ mt: 1, color: MUTED_TEXT, fontSize: 13, lineHeight: 1.6 }}>
+                  {t("oneAccountBody")}
+                </Typography>
+              </Paper>
+            </Stack>
+
+            <Stack spacing={2.5} sx={{ minWidth: 0 }}>
+              <PersonalInformationCard
+                profile={vm.draft}
+                firstNameError={vm.firstNameError}
+                lastNameError={vm.lastNameError}
+                birthDateError={vm.birthDateError}
+                onUpdate={vm.updateField}
+              />
+              <LanguageCard
+                language={vm.draft.language}
+                onChange={vm.changeLanguage}
+              />
+              <ProfileActionsBar onCancel={vm.cancel} />
+            </Stack>
+          </Box>
+        </Box>
+      </Stack>
+    </AccountLayout>
+  );
+}

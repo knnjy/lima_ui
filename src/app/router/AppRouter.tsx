@@ -15,6 +15,7 @@ import { LivestockManagementView } from '../../features/livestockManagement/pres
 import { HealthObservationsView } from '../../features/health/presentations/healthObservations/views/HealthObservationsView';
 import { VaccinationsTreatmentsView } from '../../features/health/presentations/vaccinationsTreatments/views/VaccinationsTreatmentsView';
 import ProfilePage from '../../features/profile/presentation/ProfilePage';
+import { FarmProfileView } from '../../features/farmprofile/presentations/view/FarmProfileView';
 
 export default function AppRouter() {
   return (
@@ -45,13 +46,13 @@ export default function AppRouter() {
         </Route>
         <Route path="health-records" element={<HealthObservationsView />} />
         <Route path="health-records/treatments-vaccinations" element={<VaccinationsTreatmentsView />} />
+        <Route path="settings" element={<FarmProfileView />} />
         <Route path="daily-activities" element={<DashboardView/>} />
         <Route path="feed-inventory" element={<DashboardView/>} />
         <Route path="sales-expenses" element={<DashboardView/>} />
         <Route path="ai-insights" element={<DashboardView/>} />
         <Route path="reports" element={<DashboardView/>} />
         <Route path="announcements" element={<DashboardView/>} />
-        <Route path="settings" element={<DashboardView/>} />
       </Route>
       <Route path="/profile" element={<ProfilePage />} />
 

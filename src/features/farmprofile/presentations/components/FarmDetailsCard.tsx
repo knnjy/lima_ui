@@ -1,0 +1,101 @@
+import { MenuItem, Paper, Stack, TextField, Typography } from "@mui/material";
+import type { FarmDetailsDraft } from "../viewmodel/useFarmProfileViewModel";
+
+const PROFILE_GREEN = "#193F2D";
+const MUTED_TEXT = "#626F60";
+const FIELD_BORDER = "#D9E3D4";
+
+interface Props {
+  details: FarmDetailsDraft;
+  onUpdate: <K extends keyof FarmDetailsDraft>(
+    field: K,
+    value: FarmDetailsDraft[K],
+  ) => void;
+}
+
+const fieldSx = {
+  "& .MuiOutlinedInput-root": {
+    minHeight: 48,
+    borderRadius: "8px",
+    fontSize: 14,
+    "& fieldset": { borderColor: FIELD_BORDER },
+    "&.Mui-focused fieldset": { borderColor: PROFILE_GREEN },
+  },
+  "& .MuiInputLabel-root": { color: MUTED_TEXT, fontSize: 13 },
+};
+
+export function FarmDetailsCard({ details, onUpdate }: Props) {
+  return (
+    <Paper
+      variant="outlined"
+      sx={{
+        p: { xs: 2.25, sm: 3 },
+        borderColor: FIELD_BORDER,
+        borderRadius: "16px",
+        boxShadow: "none",
+      }}
+    >
+      <Stack spacing={2.5}>
+        <Typography component="h2" sx={{ color: PROFILE_GREEN, fontSize: 20, fontWeight: 700 }}>
+          Farm details
+        </Typography>
+        <Stack
+          sx={{
+            display: "grid",
+            gridTemplateColumns: {
+              xs: "minmax(0, 1fr)",
+              sm: "repeat(2, minmax(0, 1fr))",
+            },
+            gap: "20px 16px",
+          }}
+        >
+          <TextField
+            required
+            label="Farm name *"
+            value={details.name}
+            onChange={(event) => onUpdate("name", event.currentTarget.value)}
+            fullWidth
+            sx={fieldSx}
+          />
+          <TextField
+            select
+            label="Farm status"
+            value={details.status}
+            onChange={(event) => onUpdate("status", event.target.value)}
+            fullWidth
+            sx={fieldSx}
+          >
+            <MenuItem value="Active">Active</MenuItem>
+            <MenuItem value="Inactive">Inactive</MenuItem>
+          </TextField>
+          <TextField
+            required
+            label="Province *"
+            value={details.province}
+            onChange={(event) => onUpdate("province", event.currentTarget.value)}
+            fullWidth
+            sx={fieldSx}
+          />
+          <TextField
+            required
+            label="City / Municipality *"
+            value={details.city}
+            onChange={(event) => onUpdate("city", event.currentTarget.value)}
+            fullWidth
+            sx={fieldSx}
+          />
+          <TextField
+            label="Address line (optional)"
+            value={details.address}
+            onChange={(event) => onUpdate("address", event.currentTarget.value)}
+            fullWidth
+            sx={{ ...fieldSx, gridColumn: { xs: "auto", sm: "1 / -1" } }}
+          />
+        </Stack>
+        <Typography sx={{ color: MUTED_TEXT, fontSize: 13 }}>
+          Only the farm owner can change these details.
+        </Typography>
+      </Stack>
+    </Paper>
+  );
+}

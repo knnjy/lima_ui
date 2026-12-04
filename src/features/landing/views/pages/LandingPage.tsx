@@ -1,6 +1,9 @@
 import { Link as RouterLink, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { useState } from 'react';
 import AuthDialog, { type AuthDialogMode } from '../../../authentication/views/components/AuthDialog';
+import PrivacyModal from '../components/PrivacyModal';
+import TermsModal from '../components/TermsModal';
 import farmPhoto from '../../../../shared/assets/landing_hero_image.png';
 import cattlePhoto from '../../assets/animal-cattle.jpg';
 import chickenPhoto from '../../assets/animal-chicken.jpg';
@@ -14,6 +17,7 @@ import ctaPhoto from '../../assets/cta-pasture.jpg';
 
 export default function LandingPage() {
   const { t, i18n } = useTranslation('landing');
+  const [legalModal, setLegalModal] = useState<'privacy' | 'terms' | null>(null);
   const [searchParams, setSearchParams] = useSearchParams();
   const currentLanguage = i18n.resolvedLanguage?.startsWith('tl') ? 'tl' : 'en';
   const authQuery = searchParams.get('auth');
@@ -168,11 +172,14 @@ export default function LandingPage() {
       <footer className="footer">
         <RouterLink className="footer-logo" to="/">LiMa</RouterLink>
         <div className="footer-links">
-          <a href="#privacy">{t('footer.privacy')}</a>
-          <a href="#terms">{t('footer.terms')}</a>
+          <button type="button" onClick={() => setLegalModal('privacy')}>{t('footer.privacy')}</button>
+          <button type="button" onClick={() => setLegalModal('terms')}>{t('footer.terms')}</button>
           <a href="#contact">{t('footer.contact')}</a>
         </div>
       </footer>
+
+      <PrivacyModal open={legalModal === 'privacy'} onClose={() => setLegalModal(null)} />
+      <TermsModal open={legalModal === 'terms'} onClose={() => setLegalModal(null)} />
 
       <AuthDialog
         mode={authMode}
@@ -249,7 +256,8 @@ export default function LandingPage() {
         .footer{min-height:54px;display:flex;align-items:center;justify-content:space-between;gap:20px;padding:12px max(6vw,32px);background:#fff}
         .footer-logo{color:var(--green-dark);font-size:12px}
         .footer-links{display:flex;gap:15px}
-        .footer-links a{color:#596558;font-size:8px;text-decoration:none}
+        .footer-links a,.footer-links button{padding:0;border:0;background:transparent;color:#596558;font:inherit;font-size:8px;text-decoration:none;cursor:pointer}
+        .footer-links a:hover,.footer-links button:hover{text-decoration:underline}
         @media(max-width:850px){.site-header{padding:0 24px}.main-nav{gap:16px}.header-actions{gap:10px}.records-section{grid-template-columns:1fr;gap:20px}.records-copy{max-width:500px}.animal-card{height:230px}.about-content{gap:22px}}
         @media(max-width:600px){.site-header{height:auto;min-height:64px;grid-template-columns:auto 1fr;padding:10px 18px}.logo{font-size:17px}.main-nav{grid-column:1/-1;grid-row:2;justify-content:center;gap:20px;padding-top:7px}.main-nav a,.login{font-size:10px}.header-actions{gap:10px}.create-account{padding:8px 10px;font-size:9px}.hero{min-height:500px;padding:130px 22px 65px}.hero h1{font-size:40px}.hero-copy p{font-size:12px}.features-section{padding:36px 18px}.section-intro h2,.about-section>h2{font-size:22px}.feature-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:22px}.feature{min-height:100px;padding:12px}.feature h3{font-size:12px}.feature p{font-size:9px}.records-section{padding:32px 18px}.records-copy h2{font-size:24px}.animal-gallery{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.animal-card{height:185px}.animal-card:last-child{grid-column:span 2;height:170px}.about-section{padding:28px 20px}.about-content{grid-template-columns:1fr;gap:18px}.about-content>p{max-width:440px;margin:auto}.about-gallery{height:175px}.closing-section{padding:16px}.closing-cta{min-height:175px}.closing-cta h2{font-size:21px}.footer{padding:12px 18px}.footer-links{gap:10px}}
         @media(prefers-reduced-motion:reduce){.feature,.animal-card,.animal-card img,.about-gallery img,.hero-cta,.create-account,.language,.closing-button,.closing-cta{transition:none}.feature:hover,.feature:focus-within,.animal-card:hover,.about-gallery img:hover,.hero-cta:hover,.create-account:hover,.language:hover,.closing-button:hover,.closing-cta:hover,.closing-cta:focus-within{transform:none}.animal-card:hover,.about-gallery img:hover,.create-account:hover,.closing-button:hover,.closing-cta:hover,.closing-cta:focus-within{box-shadow:none}.animal-card:hover img{transform:none}}

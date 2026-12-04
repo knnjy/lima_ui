@@ -1,6 +1,13 @@
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
 import type { NavItemId } from "../../shared/types/navigation";
+import {
+  isUserProfileData,
+  readUserProfile,
+  USER_PROFILE_UPDATED_EVENT,
+  type UserProfileData,
+} from "../../features/profile/model/userProfileStorage";
+import { farmProfilePreview } from "../../features/farmprofile/model/farmProfilePreview";
 import { signOut } from "../../features/authentication/model/auth_model";
 import { FARM_NAV_ITEMS } from "./navigation/farmNavigation";
 
@@ -9,26 +16,61 @@ export function useAppLayoutViewModel() {
   const [searchQuery, setSearchQuery] = useState("");
   const [hasNotifications, setHasNotifications] = useState(true);
   const [logoutError, setLogoutError] = useState<string | null>(null);
+  const [logoutConfirmOpen, setLogoutConfirmOpen] = useState(false);
   const [livestockExpandedOverride, setLivestockExpandedOverride] =
     useState<boolean | null>(null);
   const [healthExpandedOverride, setHealthExpandedOverride] =
     useState<boolean | null>(null);
+  const [userProfile, setUserProfile] = useState<UserProfileData | null>(() => {
+    const result = readUserProfile();
+    return result.ok ? result.value : null;
+  });
   const { farmId } = useParams<"farmId">();
   const location = useLocation();
   const navigate = useNavigate();
 
+  useEffect(() => {
+    const syncProfile = (event: Event) => {
+      if (
+        event instanceof CustomEvent &&
+        isUserProfileData(event.detail)
+      ) {
+        setUserProfile(event.detail);
+        return;
+      }
+      const result = readUserProfile();
+      setUserProfile(result.ok ? result.value : null);
+    };
+
+    window.addEventListener(USER_PROFILE_UPDATED_EVENT, syncProfile);
+    window.addEventListener("storage", syncProfile);
+    return () => {
+      window.removeEventListener(USER_PROFILE_UPDATED_EVENT, syncProfile);
+      window.removeEventListener("storage", syncProfile);
+    };
+  }, []);
+
+  const profileName = [userProfile?.firstName, userProfile?.lastName]
+    .filter((name): name is string => Boolean(name?.trim()))
+    .join(" ");
   const currentUser = useMemo(
-    () => ({
-      id: "1",
-      firstName: "Emma",
-      lastName: "Miller",
-      role: "Owner",
-      initials: "EM",
-    }),
-    [],
+    () => {
+      const owner = farmProfilePreview.members.find(
+        (member) => member.role === "Owner",
+      );
+      return {
+        name: profileName,
+        role: owner?.role,
+        initials: `${userProfile?.firstName.trim().charAt(0) ?? ""}${userProfile?.lastName
+          .trim()
+          .charAt(0) ?? ""}`.toUpperCase(),
+        photoUrl: userProfile?.photoDataUrl ?? null,
+      };
+    },
+    [profileName, userProfile],
   );
   const farmProfile = useMemo(
-    () => ({ name: "Example Farm", owner: currentUser }),
+    () => ({ name: farmProfilePreview.name, owner: currentUser }),
     [currentUser],
   );
 
@@ -118,7 +160,16 @@ export function useAppLayoutViewModel() {
     console.log("Log Activity clicked");
   }, []);
 
-  const onLogout = useCallback(async () => {
+  const onLogout = useCallback(() => {
+    setLogoutConfirmOpen(true);
+  }, []);
+
+  const cancelLogout = useCallback(() => {
+    setLogoutConfirmOpen(false);
+  }, []);
+
+  const confirmLogout = useCallback(async () => {
+    setLogoutConfirmOpen(false);
     setLogoutError(null);
     try {
       const { error } = await signOut();
@@ -145,8 +196,11 @@ export function useAppLayoutViewModel() {
     searchQuery,
     hasNotifications,
     logoutError,
+    logoutConfirmOpen,
     currentUser,
     farmProfile,
+    farmId,
+    farmSettingsPath: farmId ? `/farms/${farmId}/settings` : "/home",
     navItems: FARM_NAV_ITEMS,
     breadcrumb,
     toggleSidebar,
@@ -157,6 +211,8 @@ export function useAppLayoutViewModel() {
     clearNotifications,
     onLogActivity,
     onLogout,
+    cancelLogout,
+    confirmLogout,
     clearLogoutError,
   };
 }

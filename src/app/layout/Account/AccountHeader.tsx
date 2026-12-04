@@ -1,9 +1,8 @@
-import AccountCircleOutlinedIcon from "@mui/icons-material/AccountCircleOutlined";
+import PersonOutlineIcon from "@mui/icons-material/PersonOutline";
 import {
   Box,
   Button,
   Divider,
-  IconButton,
   Link,
   Stack,
   Typography,
@@ -26,9 +25,9 @@ export function AccountHeader({ helpHref, onLogout }: Props) {
         alignItems: "center",
         justifyContent: "space-between",
         gap: 1.5,
-        minHeight: 58,
+        minHeight: 64,
         px: { xs: 2, sm: 3, md: 6 },
-        bgcolor: tokens.colors.background.subtle,
+        bgcolor: "#EAF1E4",
         borderBottom: 1,
         borderColor: "divider",
       }}
@@ -47,14 +46,14 @@ export function AccountHeader({ helpHref, onLogout }: Props) {
         <Link href={helpHref} underline="none" color="text.secondary" fontWeight={500} variant="body2">
           Need help?
         </Link>
-        <IconButton
-          component={RouterLink}
-          to="/profile"
-          color="primary"
-          aria-label="Profile"
+        <Button
+        component={RouterLink}
+        to="/profile"
+        startIcon={<PersonOutlineIcon />}
+        aria-label="Open my profile"
         >
-          <AccountCircleOutlinedIcon />
-        </IconButton>
+        My profile
+        </Button>
         <Button
           color="inherit"
           onClick={onLogout}

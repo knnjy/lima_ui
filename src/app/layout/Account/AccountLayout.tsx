@@ -2,6 +2,8 @@
 // Pages only pass their content as `children`, so they never repeat the header or footer.
 import { Box } from "@mui/material";
 import type { ReactNode } from "react";
+import { useState } from "react";
+import { LogoutConfirmationDialog } from "../../../shared/components/LogoutConfirmationDialog";
 import { AccountHeader } from "./AccountHeader";
 import { AccountFooter } from "./AccountFooter";
 
@@ -20,6 +22,8 @@ export function AccountLayout({
   backgroundImage,
   children,
 }: Props) {
+  const [logoutConfirmOpen, setLogoutConfirmOpen] = useState(false);
+
   return (
     <Box
       sx={{
@@ -48,13 +52,24 @@ export function AccountLayout({
         },
       }}
     >
-      <AccountHeader helpHref={helpHref} onLogout={onLogout} />
+      <AccountHeader
+        helpHref={helpHref}
+        onLogout={() => setLogoutConfirmOpen(true)}
+      />
 
       <Box component="main" sx={{ flex: 1, pt: 5, px: { xs: 3, md: 12 } }}>
         {children}
       </Box>
 
       {footerNote && <AccountFooter>{footerNote}</AccountFooter>}
+      <LogoutConfirmationDialog
+        open={logoutConfirmOpen}
+        onClose={() => setLogoutConfirmOpen(false)}
+        onConfirm={() => {
+          setLogoutConfirmOpen(false);
+          onLogout();
+        }}
+      />
     </Box>
   );
 }

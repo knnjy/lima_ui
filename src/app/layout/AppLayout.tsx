@@ -4,6 +4,7 @@ import { AppBottomNav } from "./components/AppBottomNav";
 import { AppSidebar } from "./components/AppSidebar";
 import { AppTopBar } from "./components/AppTopBar";
 import { useAppLayoutViewModel } from "./useAppLayoutViewModel";
+import { LogoutConfirmationDialog } from "../../shared/components/LogoutConfirmationDialog";
 
 export function AppLayout() {
   const vm = useAppLayoutViewModel();
@@ -43,6 +44,11 @@ export function AppLayout() {
           {vm.logoutError}
         </Alert>
       </Snackbar>
+      <LogoutConfirmationDialog
+        open={vm.logoutConfirmOpen}
+        onClose={vm.cancelLogout}
+        onConfirm={() => void vm.confirmLogout()}
+      />
     </Box>
   );
 }

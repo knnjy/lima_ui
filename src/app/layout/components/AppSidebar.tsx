@@ -15,6 +15,7 @@ import {
   Tooltip,
   Typography,
 } from "@mui/material";
+import { Link as RouterLink } from "react-router-dom";
 import type { AppLayoutViewModel } from "../useAppLayoutViewModel";
 import { AppSidebarNavItem } from "./AppSidebarNavItem";
 
@@ -82,6 +83,63 @@ export function AppSidebar({ vm }: { vm: AppLayoutViewModel }) {
           />
         </IconButton>
       </Box>
+
+      {!vm.sidebarCollapsed && (
+        <Box sx={{ px: 1.5, mb: 1.5 }}>
+          <Button
+            component={RouterLink}
+            to={vm.farmSettingsPath}
+            fullWidth
+            sx={{
+              justifyContent: "flex-start",
+              alignItems: "center",
+              gap: 1.25,
+              px: 1.25,
+              py: 1.25,
+              border: "1px solid #D9E3D4",
+              borderRadius: "12px",
+              bgcolor: "#F7F8F2",
+              color: "#193F2D",
+              textAlign: "left",
+              textTransform: "none",
+              "&:hover": { bgcolor: "#EEF3E8" },
+            }}
+          >
+            <Box
+              aria-hidden="true"
+              sx={{
+                display: "grid",
+                width: 36,
+                height: 36,
+                flex: "none",
+                placeItems: "center",
+                borderRadius: "10px",
+                bgcolor: "#EEF3E8",
+                fontSize: 15,
+                fontWeight: 700,
+              }}
+            >
+              {vm.farmProfile.name.slice(0, 1).toUpperCase()}
+            </Box>
+            <Box sx={{ minWidth: 0 }}>
+              <Typography
+                sx={{
+                  overflow: "hidden",
+                  textOverflow: "ellipsis",
+                  whiteSpace: "nowrap",
+                  fontSize: 13,
+                  fontWeight: 700,
+                }}
+              >
+                {vm.farmProfile.name}
+              </Typography>
+              <Typography sx={{ mt: 0.25, color: "#626F60", fontSize: 11 }}>
+                Farm workspace
+              </Typography>
+            </Box>
+          </Button>
+        </Box>
+      )}
 
       <Box sx={{ px: 2, mb: 1.5 }}>
         <Button

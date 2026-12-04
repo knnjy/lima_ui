@@ -1,183 +1,118 @@
-import PersonOutlineIcon from "@mui/icons-material/PersonOutline";
-import {
-  Alert,
-  Avatar,
-  Box,
-  CircularProgress,
-  Paper,
-  Stack,
-  Typography,
-} from "@mui/material";
-import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { AccountLayout } from "../../../app/layout/Account";
-import { apiClient } from "../../../app/providers/clients/api_client";
-import { ProfileEndpoints } from "../../../app/providers/endpoints/profile_endpoints";
-import {
-  getCurrentUser,
-  signOut,
-} from "../../authentication/model/auth_model";
+import i18n from "../../../app/localization/i18n";
+import { signOut } from "../../authentication/model/auth_model";
+import type { ProfileLanguage } from "../model/userProfileStorage";
+import { UserProfileView } from "./view/UserProfileView";
 
-interface UserProfile {
-  user_id: string;
-  first_name: string | null;
-  middle_name: string | null;
-  last_name: string | null;
-  suffix: string | null;
-  birth_date: string | null;
-  gender: string | null;
-  profile_photo_path: string | null;
-}
+const translations = {
+  en: {
+    title: "User profile",
+    subtitle: "Manage your personal information and preferences in one place.",
+    profileBreadcrumb: "Account / User profile",
+    yourFarms: "Your farms",
+    personalAccount: "PERSONAL ACCOUNT",
+    profilePhoto: "Profile photo",
+    yourProfile: "Your profile",
+    photoHint: "JPG or PNG. Max 5 MB.",
+    changePhoto: "Change photo",
+    removePhoto: "Remove",
+    photoTypeError: "Choose a JPG or PNG image under 5 MB.",
+    photoReadError: "This photo could not be opened.",
+    oneAccountTitle: "One account, all your farms",
+    oneAccountBody:
+      "Your personal details follow your account. Farm settings stay with each farm.",
+    personalInformation: "Personal information",
+    requiredFields: "* Required fields",
+    firstName: "First name *",
+    lastName: "Last name *",
+    middleName: "Middle name (optional)",
+    suffix: "Suffix (optional)",
+    birthDate: "Birth date (optional)",
+    gender: "Gender (optional)",
+    requiredField: "This field is required.",
+    futureBirthDate: "Birth date cannot be in the future.",
+    selectGender: "Select gender",
+    female: "Female",
+    male: "Male",
+    preferNotToSay: "Prefer not to say",
+    personalDetailsNote:
+      "Your personal details help identify your account across your farms.",
+    language: "Language",
+    timezone: "Philippine time · Fixed default",
+    english: "English",
+    filipino: "Filipino",
+    saveNote: "Changes apply to your profile across all farms.",
+    cancel: "Cancel",
+    save: "Save changes",
+    requiredNamesMessage:
+      "Please enter both your first name and your last name before saving.",
+    saved: "Profile changes saved in this preview.",
+    storageError: "Profile storage issue: {{detail}}",
+    storageWriteError: "Profile data could not be saved in this browser.",
+  },
+  tl: {
+    title: "Profile ng user",
+    subtitle:
+      "Pamahalaan ang iyong personal na impormasyon at mga preference sa iisang lugar.",
+    profileBreadcrumb: "Account / Profile ng user",
+    yourFarms: "Mga bukid mo",
+    personalAccount: "PERSONAL NA ACCOUNT",
+    profilePhoto: "Larawan sa profile",
+    yourProfile: "Iyong profile",
+    photoHint: "JPG o PNG. Hanggang 5 MB.",
+    changePhoto: "Palitan ang larawan",
+    removePhoto: "Alisin",
+    photoTypeError: "Pumili ng JPG o PNG na larawan na mas mababa sa 5 MB.",
+    photoReadError: "Hindi mabuksan ang larawang ito.",
+    oneAccountTitle: "Isang account, lahat ng bukid mo",
+    oneAccountBody:
+      "Nakasunod sa account mo ang personal na detalye. Nananatili sa bawat bukid ang mga setting nito.",
+    personalInformation: "Personal na impormasyon",
+    requiredFields: "* Mga kinakailangang field",
+    firstName: "Pangalan *",
+    lastName: "Apelyido *",
+    middleName: "Gitnang pangalan (opsyonal)",
+    suffix: "Suffix (opsyonal)",
+    birthDate: "Araw ng kapanganakan (opsyonal)",
+    gender: "Kasarian (opsyonal)",
+    requiredField: "Kinakailangan ang field na ito.",
+    futureBirthDate: "Hindi maaaring nasa hinaharap ang petsa ng kapanganakan.",
+    selectGender: "Pumili ng kasarian",
+    female: "Babae",
+    male: "Lalaki",
+    preferNotToSay: "Mas gustong hindi sabihin",
+    personalDetailsNote:
+      "Tumutulong ang iyong personal na detalye na makilala ang account mo sa lahat ng bukid mo.",
+    language: "Wika",
+    timezone: "Oras sa Pilipinas · Nakatakdang default",
+    english: "Ingles",
+    filipino: "Filipino",
+    saveNote: "Mailalapat ang mga pagbabago sa lahat ng bukid mo.",
+    cancel: "Kanselahin",
+    save: "I-save ang mga pagbabago",
+    requiredNamesMessage:
+      "Ilagay ang iyong pangalan at apelyido bago mag-save.",
+    saved: "Na-save ang mga pagbabago sa profile para sa preview na ito.",
+    storageError: "Problema sa pag-save ng profile: {{detail}}",
+    storageWriteError: "Hindi na-save ang profile sa browser na ito.",
+  },
+} as const;
 
-interface ProfileFieldProps {
-  label: string;
-  value: string;
-}
-
-function ProfileField({ label, value }: ProfileFieldProps) {
-  return (
-    <Box>
-      <Typography variant="body2" color="text.secondary">
-        {label}
-      </Typography>
-      <Typography fontWeight={600}>{value}</Typography>
-    </Box>
-  );
-}
-
-function formatBirthDate(value: string | null) {
-  if (!value) return "Not provided";
-
-  const [year, month, day] = value.slice(0, 10).split("-").map(Number);
-  if (!year || !month || !day) return value;
-
-  return new Date(year, month - 1, day).toLocaleDateString();
-}
+i18n.addResourceBundle("en", "userProfile", translations.en, true, true);
+i18n.addResourceBundle("tl", "userProfile", translations.tl, true, true);
 
 export default function ProfilePage() {
   const navigate = useNavigate();
-  const [profile, setProfile] = useState<UserProfile | null>(null);
-  const [email, setEmail] = useState("");
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-
-  useEffect(() => {
-    let active = true;
-
-    const loadProfile = async () => {
-      try {
-        const { data, error: authError } = await getCurrentUser();
-        if (!active) return;
-
-        if (authError || !data.user) {
-          navigate("/login", { replace: true });
-          return;
-        }
-
-        setEmail(data.user.email ?? "");
-        const userProfile = await apiClient.get<UserProfile>(
-          ProfileEndpoints.getProfile,
-        );
-        if (active) {
-          setProfile(userProfile);
-        }
-      } catch {
-        if (active) {
-          setError("We couldn't load your profile. Please try again later.");
-        }
-      } finally {
-        if (active) {
-          setLoading(false);
-        }
-      }
-    };
-
-    void loadProfile();
-    return () => {
-      active = false;
-    };
-  }, [navigate]);
 
   const handleLogout = async () => {
-    await signOut();
+    const { error } = await signOut();
+    if (error) throw error;
     navigate("/login", { replace: true });
   };
 
-  const fullName = profile
-    ? [
-        profile.first_name,
-        profile.middle_name,
-        profile.last_name,
-        profile.suffix,
-      ]
-        .filter((part): part is string => Boolean(part?.trim()))
-        .map((part) => part.trim())
-        .join(" ")
-    : "";
+  return <UserProfileView onLogout={() => void handleLogout()} />;
+}
 
-  return (
-    <AccountLayout
-      onLogout={() => void handleLogout()}
-      footerNote="You can own a farm and work with other farms using the same account."
-    >
-      <Stack spacing={3} sx={{ maxWidth: 900, mx: "auto" }}>
-        <Box>
-          <Typography variant="h4" component="h1" fontWeight={700} color="primary">
-            Profile
-          </Typography>
-          <Typography color="text.secondary">
-            View your personal information.
-          </Typography>
-        </Box>
-
-        {loading && (
-          <Stack direction="row" spacing={2} alignItems="center" role="status">
-            <CircularProgress size={20} />
-            <Typography>Loading your profile…</Typography>
-          </Stack>
-        )}
-
-        {error && <Alert severity="error">{error}</Alert>}
-
-        {profile && (
-          <Paper variant="outlined" sx={{ p: { xs: 3, sm: 4 } }}>
-            <Stack spacing={4}>
-              <Stack direction="row" spacing={2.5} alignItems="center">
-                <Avatar
-                  src={profile.profile_photo_path || undefined}
-                  alt={fullName || "Profile photo"}
-                  sx={{ width: 88, height: 88, bgcolor: "secondary.light" }}
-                >
-                  <PersonOutlineIcon sx={{ fontSize: 48, color: "primary.main" }} />
-                </Avatar>
-                <Box>
-                  <Typography variant="h5" fontWeight={700}>
-                    {fullName || "Profile"}
-                  </Typography>
-                  <Typography color="text.secondary">
-                    {email || "Email not available"}
-                  </Typography>
-                </Box>
-              </Stack>
-
-              <Box
-                sx={{
-                  display: "grid",
-                  gridTemplateColumns: { xs: "1fr", sm: "1fr 1fr" },
-                  gap: 3,
-                }}
-              >
-                <ProfileField label="First name" value={profile.first_name?.trim() || "Not provided"} />
-                <ProfileField label="Middle name" value={profile.middle_name?.trim() || "Not provided"} />
-                <ProfileField label="Last name" value={profile.last_name?.trim() || "Not provided"} />
-                <ProfileField label="Suffix" value={profile.suffix?.trim() || "Not provided"} />
-                <ProfileField label="Birth date" value={formatBirthDate(profile.birth_date)} />
-                <ProfileField label="Gender" value={profile.gender?.trim() || "Not provided"} />
-              </Box>
-            </Stack>
-          </Paper>
-        )}
-      </Stack>
-    </AccountLayout>
-  );
+export function getInitialProfileLanguage(): ProfileLanguage {
+  return i18n.resolvedLanguage?.startsWith("tl") ? "tl" : "en";
 }
