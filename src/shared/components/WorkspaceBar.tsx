@@ -4,6 +4,14 @@ import { Avatar, Badge, Box, Button, IconButton, Typography } from "@mui/materia
 import { Link as RouterLink } from "react-router-dom";
 import { tokens } from "../theme/tokens";
 
+const PROFILE_GREEN = "#193F2D";
+const WORKSPACE_BORDER = "#E1E7DC";
+const SOFT_BORDER = "#D9E3D4";
+const PROFILE_TINT = "#EEF3E8";
+const MUTED_TEXT = "#626F60";
+const FOCUS_GREEN = "#708D36";
+const NOTIFICATION_AMBER = "#A5772D";
+
 export interface WorkspaceProfile {
   name: string;
   initials: string;
@@ -41,7 +49,11 @@ export function WorkspaceBar({
         gap: 2,
         flexWrap: "wrap",
         bgcolor: tokens.colors.background.paper,
-        border: "1px solid #E1E7DC",
+        border: `1px solid ${WORKSPACE_BORDER}`,
+        fontFamily: tokens.fontFamily.body,
+        "& .MuiTypography-root, & .MuiButton-root": {
+          fontFamily: tokens.fontFamily.body,
+        },
       }}
     >
       <Box sx={{ display: "flex", alignItems: "center", gap: 1.5, minWidth: 0 }}>
@@ -54,14 +66,14 @@ export function WorkspaceBar({
               flex: "none",
               px: 1.5,
               py: 0.75,
-              border: "1px solid #D9E3D4",
+              border: `1px solid ${SOFT_BORDER}`,
               borderRadius: 999,
-              bgcolor: "#EEF3E8",
-              color: "#193F2D",
+              bgcolor: PROFILE_TINT,
+              color: PROFILE_GREEN,
               fontSize: 12,
               fontWeight: 600,
               textTransform: "none",
-              "&:focus-visible": { outline: "3px solid #708D36", outlineOffset: 2 },
+              "&:focus-visible": { outline: `3px solid ${FOCUS_GREEN}`, outlineOffset: 2 },
             }}
           >
             ‹ {backLabel}
@@ -70,7 +82,7 @@ export function WorkspaceBar({
         <Typography
           variant="body2"
           sx={{
-            color: "#193F2D",
+            color: PROFILE_GREEN,
             fontSize: 12,
             fontWeight: 500,
             minWidth: 0,
@@ -83,7 +95,7 @@ export function WorkspaceBar({
       <Box sx={{ display: "flex", alignItems: "center", gap: { xs: 1, sm: 2 } }}>
         <Typography
           variant="caption"
-          sx={{ color: "#626F60", display: { xs: "none", sm: "block" } }}
+          sx={{ color: MUTED_TEXT, display: { xs: "none", sm: "block" } }}
         >
           Example data
         </Typography>
@@ -92,8 +104,8 @@ export function WorkspaceBar({
           onClick={onClearNotifications}
           aria-label="Notifications"
           sx={{
-            color: "#193F2D",
-            "&:focus-visible": { outline: "3px solid #708D36", outlineOffset: 2 },
+            color: PROFILE_GREEN,
+            "&:focus-visible": { outline: `3px solid ${FOCUS_GREEN}`, outlineOffset: 2 },
           }}
         >
           <Badge
@@ -101,7 +113,7 @@ export function WorkspaceBar({
             invisible={!hasNotifications}
             sx={{
               "& .MuiBadge-badge": {
-                bgcolor: "#A5772D",
+                bgcolor: NOTIFICATION_AMBER,
                 width: 6,
                 height: 6,
                 minWidth: 6,
@@ -121,10 +133,10 @@ export function WorkspaceBar({
             gap: 1,
             minWidth: 0,
             p: 0.5,
-            color: "#193F2D",
+            color: PROFILE_GREEN,
             textAlign: "left",
             textTransform: "none",
-            "&:focus-visible": { outline: "3px solid #708D36", outlineOffset: 2 },
+            "&:focus-visible": { outline: `3px solid ${FOCUS_GREEN}`, outlineOffset: 2 },
           }}
         >
           <Avatar
@@ -133,8 +145,8 @@ export function WorkspaceBar({
             sx={{
               width: 36,
               height: 36,
-              bgcolor: "#EEF3E8",
-              color: "#193F2D",
+              bgcolor: PROFILE_TINT,
+              color: PROFILE_GREEN,
               fontSize: 12,
               fontWeight: 600,
             }}
@@ -156,7 +168,7 @@ export function WorkspaceBar({
               {profile.name || "My profile"}
             </Typography>
             {profile.role && (
-              <Typography sx={{ fontSize: 11, color: "#626F60", lineHeight: 1.3 }}>
+              <Typography sx={{ fontSize: 11, color: MUTED_TEXT, lineHeight: 1.3 }}>
                 {profile.role}
               </Typography>
             )}

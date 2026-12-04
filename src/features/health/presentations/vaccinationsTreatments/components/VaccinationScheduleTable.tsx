@@ -1,4 +1,3 @@
-import AddIcon from "@mui/icons-material/Add";
 import {
   Box,
   Button,
@@ -19,7 +18,6 @@ interface Props {
   schedules: ApiRecord[];
   vaccineNames: Map<string, string>;
   loading: boolean;
-  onCreate: () => void;
   onMarkDone: (schedule: ApiRecord) => void;
 }
 
@@ -38,7 +36,6 @@ export function VaccinationScheduleTable({
   schedules,
   vaccineNames,
   loading,
-  onCreate,
   onMarkDone,
 }: Props) {
   return (
@@ -58,13 +55,6 @@ export function VaccinationScheduleTable({
             Planned vaccine records and due dates
           </Typography>
         </Box>
-        <Button
-          variant="outlined"
-          startIcon={<AddIcon />}
-          onClick={onCreate}
-        >
-          Add vaccination schedule
-        </Button>
       </Stack>
       <TableContainer>
         <Table aria-label="Vaccination schedules">

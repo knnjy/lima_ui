@@ -1,6 +1,7 @@
 import {
-  Add as AddIcon,
   ChevronLeft as ChevronLeftIcon,
+  ExpandMore as ExpandMoreIcon,
+  HomeWorkOutlined as HomeWorkOutlinedIcon,
   Logout as LogoutIcon,
   Search as SearchIcon,
 } from "@mui/icons-material";
@@ -15,20 +16,31 @@ import {
   Tooltip,
   Typography,
 } from "@mui/material";
-import { Link as RouterLink } from "react-router-dom";
 import type { AppLayoutViewModel } from "../useAppLayoutViewModel";
 import { AppSidebarNavItem } from "./AppSidebarNavItem";
 
-export function AppSidebar({ vm }: { vm: AppLayoutViewModel }) {
-  const width = vm.sidebarCollapsed ? 72 : 280;
+const PROFILE_GREEN = "#193F2D";
+const SOFT_BORDER = "#D9E3D4";
+const FARM_CARD_BACKGROUND = "#F7F8F2";
+const PROFILE_TINT = "#EEF3E8";
+const MUTED_TEXT = "#626F60";
 
+export function AppSidebar({ vm }: { vm: AppLayoutViewModel }) {
   return (
     <Box
       component="aside"
       sx={{
-        display: { xs: "none", md: "flex" },
-        width,
-        minWidth: width,
+        display: { xs: "none", sm: "flex" },
+        width: {
+          xs: 0,
+          sm: vm.sidebarCollapsed ? 68 : 205,
+          lg: vm.sidebarCollapsed ? 68 : 250,
+        },
+        minWidth: {
+          xs: 0,
+          sm: vm.sidebarCollapsed ? 68 : 205,
+          lg: vm.sidebarCollapsed ? 68 : 250,
+        },
         height: "100%",
         bgcolor: "background.paper",
         borderRight: "1px solid",
@@ -84,44 +96,35 @@ export function AppSidebar({ vm }: { vm: AppLayoutViewModel }) {
         </IconButton>
       </Box>
 
-      {!vm.sidebarCollapsed && (
-        <Box sx={{ px: 1.5, mb: 1.5 }}>
-          <Button
-            component={RouterLink}
-            to={vm.farmSettingsPath}
-            fullWidth
-            sx={{
-              justifyContent: "flex-start",
-              alignItems: "center",
-              gap: 1.25,
-              px: 1.25,
-              py: 1.25,
-              border: "1px solid #D9E3D4",
-              borderRadius: "12px",
-              bgcolor: "#F7F8F2",
-              color: "#193F2D",
-              textAlign: "left",
-              textTransform: "none",
-              "&:hover": { bgcolor: "#EEF3E8" },
-            }}
-          >
-            <Box
-              aria-hidden="true"
-              sx={{
-                display: "grid",
-                width: 36,
-                height: 36,
-                flex: "none",
-                placeItems: "center",
-                borderRadius: "10px",
-                bgcolor: "#EEF3E8",
-                fontSize: 15,
-                fontWeight: 700,
-              }}
-            >
-              {vm.farmProfile.name.slice(0, 1).toUpperCase()}
-            </Box>
-            <Box sx={{ minWidth: 0 }}>
+      <Box sx={{ px: 1.5, mb: 1.25 }}>
+        <Button
+          fullWidth
+          variant="text"
+          startIcon={!vm.sidebarCollapsed ? <HomeWorkOutlinedIcon fontSize="small" /> : undefined}
+          endIcon={!vm.sidebarCollapsed ? <ExpandMoreIcon fontSize="small" /> : undefined}
+          onClick={(event) => vm.openFarmMenu(event.currentTarget)}
+          aria-label={`Current farm: ${vm.farmProfile.name || "unavailable"}. Open farm list`}
+          sx={{
+            minWidth: 0,
+            minHeight: 56,
+            justifyContent: vm.sidebarCollapsed ? "center" : "flex-start",
+            px: 1.25,
+            py: 1,
+            border: `1px solid ${SOFT_BORDER}`,
+            borderRadius: "12px",
+            bgcolor: FARM_CARD_BACKGROUND,
+            color: PROFILE_GREEN,
+            fontSize: 12,
+            fontWeight: 600,
+            textTransform: "none",
+            "&:hover": { bgcolor: PROFILE_TINT },
+            "& .MuiButton-endIcon": { ml: "auto" },
+          }}
+        >
+          {vm.sidebarCollapsed ? (
+            <HomeWorkOutlinedIcon fontSize="small" />
+          ) : (
+            <Box sx={{ minWidth: 0, textAlign: "left" }}>
               <Typography
                 sx={{
                   overflow: "hidden",
@@ -131,34 +134,13 @@ export function AppSidebar({ vm }: { vm: AppLayoutViewModel }) {
                   fontWeight: 700,
                 }}
               >
-                {vm.farmProfile.name}
+                {vm.farmProfile.name || "Select a farm"}
               </Typography>
-              <Typography sx={{ mt: 0.25, color: "#626F60", fontSize: 11 }}>
+              <Typography sx={{ mt: 0.25, color: MUTED_TEXT, fontSize: 11 }}>
                 Farm workspace
               </Typography>
             </Box>
-          </Button>
-        </Box>
-      )}
-
-      <Box sx={{ px: 2, mb: 1.5 }}>
-        <Button
-          fullWidth
-          variant="contained"
-          startIcon={!vm.sidebarCollapsed ? <AddIcon /> : undefined}
-          onClick={vm.onLogActivity}
-          sx={{
-            bgcolor: "primary.main",
-            color: "#fff",
-            py: 1.1,
-            fontSize: 14,
-            fontWeight: 600,
-            justifyContent: vm.sidebarCollapsed ? "center" : "flex-start",
-            minWidth: 0,
-            "&:hover": { bgcolor: "primary.dark" },
-          }}
-        >
-          {vm.sidebarCollapsed ? <AddIcon /> : "Log Activity"}
+          )}
         </Button>
       </Box>
 

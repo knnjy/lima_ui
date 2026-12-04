@@ -2,7 +2,6 @@ import { useMemo, type ReactNode } from "react";
 import {
   Add as AddIcon,
   ArrowForward as ArrowForwardIcon,
-  ArrowOutward as ArrowOutwardIcon,
   PetsOutlined as PetsOutlinedIcon,
 } from "@mui/icons-material";
 import {
@@ -15,6 +14,7 @@ import {
   Typography,
 } from "@mui/material";
 import { FarmOverviewBanner } from "../../../presentations/components/FarmOverviewBanner";
+import { AnimalHealthReviewCard } from "../components/AnimalHealthReviewCard";
 import cattleImage from "../assets/cattle.png";
 import chickenImage from "../assets/chickens.png";
 import pigImage from "../assets/pigs.png";
@@ -37,10 +37,16 @@ interface Props {
   speciesCounts: AnimalSpeciesCount[];
   groupSpeciesCounts: AnimalGroupSpeciesCount[];
   totalAnimalCount: number;
-  totalAnimalGroupCount: number;
+  animalDataStatus: "loading" | "ready" | "error";
   species: SpeciesRecord[];
+  reviewCount: number;
+  reviewSummary: string | null;
+  reviewStatus: "loading" | "ready" | "error";
+  reviewError: string | null;
   onAddAnimal: () => void;
   onSelectSpecies: (speciesId: string, speciesName: string) => void;
+  onReviewHealth: () => void;
+  onRetryHealthReview: () => void;
   children?: ReactNode;
 }
 
@@ -106,10 +112,16 @@ export function DesignAnimalsPage({
   speciesCounts,
   groupSpeciesCounts,
   totalAnimalCount,
-  totalAnimalGroupCount,
+  animalDataStatus,
   species,
+  reviewCount,
+  reviewSummary,
+  reviewStatus,
+  reviewError,
   onAddAnimal,
   onSelectSpecies,
+  onReviewHealth,
+  onRetryHealthReview,
   children,
 }: Props) {
   const animalTypes = useMemo(
@@ -118,148 +130,176 @@ export function DesignAnimalsPage({
   );
 
   return (
-    <Stack spacing={3}>
-      <FarmOverviewBanner />
+    <Box
+      sx={{
+        mx: { xs: -2, md: -4 },
+        mt: { xs: -2, md: -4 },
+        minHeight: "100%",
+        bgcolor: "background.subtle",
+      }}
+    >
+      <FarmOverviewBanner
+        title="Animals"
+        titleComponent="h1"
+        description={
+          animalDataStatus === "loading"
+            ? "Loading animal records…"
+            : animalDataStatus === "error"
+              ? "Animal records are unavailable."
+              : `${totalAnimalCount} ${
+                  totalAnimalCount === 1 ? "animal" : "animals"
+                } · ${animalTypes.length} ${
+                  animalTypes.length === 1 ? "animal type" : "animal types"
+                }`
+        }
+        minHeight={{ xs: 190, md: 210 }}
+        fullBleed={false}
+        action={
+          <Button
+            variant="contained"
+            startIcon={<AddIcon />}
+            onClick={onAddAnimal}
+            sx={{ whiteSpace: "nowrap" }}
+          >
+            Add animal
+          </Button>
+        }
+      />
 
       <Stack
-        direction={{ xs: "column", sm: "row" }}
-        alignItems={{ xs: "stretch", sm: "center" }}
-        justifyContent="space-between"
-        spacing={2}
+        spacing={2.5}
+        useFlexGap
+        sx={{
+          width: "100%",
+          maxWidth: 1320,
+          mx: "auto",
+          p: { xs: 2, sm: 2.5, md: 3 },
+        }}
       >
-        <Box>
-          <Typography variant="h5" component="h1" fontWeight={700} color="primary">
-            Animals on your farm
-          </Typography>
-          <Typography color="text.secondary" sx={{ mt: 0.5 }}>
-            Choose an animal type to explore its animals and records.
-          </Typography>
-          <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5 }}>
-            {totalAnimalCount} {totalAnimalCount === 1 ? "animal" : "animals"} total
-            {" · "}
-            {totalAnimalGroupCount}{" "}
-            {totalAnimalGroupCount === 1 ? "group" : "groups"} total
-          </Typography>
-        </Box>
-        <Button
-          variant="contained"
-          startIcon={<AddIcon />}
-          onClick={onAddAnimal}
-          sx={{ alignSelf: { xs: "flex-start", sm: "center" } }}
-        >
-          Add animal
-        </Button>
-      </Stack>
+        <AnimalHealthReviewCard
+          status={reviewStatus}
+          count={reviewCount}
+          summary={reviewSummary}
+          error={reviewError}
+          onRetry={onRetryHealthReview}
+          onReview={onReviewHealth}
+        />
 
-      {animalTypes.length > 0 && (
-        <Box
-          sx={{
-            display: "grid",
-            gap: 2,
-            gridTemplateColumns: {
-              xs: "minmax(0, 1fr)",
-              sm: "repeat(2, minmax(0, 1fr))",
-              lg: "repeat(3, minmax(0, 1fr))",
-            },
-          }}
-          aria-label="Animal types"
-        >
-          {animalTypes.map((type) => (
-            <Card
-              key={type.key}
-              variant="outlined"
-              sx={{
-                borderRadius: 3,
-                minHeight: 320,
-                display: "flex",
-                bgcolor: "background.paper",
-              }}
-            >
-              <CardActionArea
-                onClick={() => onSelectSpecies(type.key, type.name)}
+        {animalTypes.length > 0 && (
+          <Box
+            sx={{
+              display: "grid",
+              gap: 2,
+              gridTemplateColumns: {
+                xs: "minmax(0, 1fr)",
+                sm: "repeat(2, minmax(0, 1fr))",
+                lg: "repeat(3, minmax(0, 1fr))",
+              },
+            }}
+            aria-label="Animal types"
+          >
+            {animalTypes.map((type) => (
+              <Card
+                key={type.key}
+                variant="outlined"
                 sx={{
+                  borderRadius: 3,
                   display: "flex",
                   flexDirection: "column",
-                  alignItems: "stretch",
+                  overflow: "hidden",
+                  bgcolor: "background.paper",
                 }}
               >
-                {getSpeciesImage(type.name) ? (
-                  <Box
-                    component="img"
-                    src={getSpeciesImage(type.name) ?? undefined}
-                    alt={`${type.name} on a farm`}
-                    loading="lazy"
-                    sx={{
-                      width: "100%",
-                      height: 170,
-                      objectFit: "cover",
-                    }}
-                  />
-                ) : (
-                  <Box
-                    role="img"
-                    aria-label={`${type.name} icon`}
-                    sx={{
-                      height: 170,
-                      display: "grid",
-                      placeItems: "center",
-                      bgcolor: tokens.colors.background.subtle,
-                      color: "primary.main",
-                    }}
-                  >
-                    <PetsOutlinedIcon sx={{ fontSize: 56 }} />
-                  </Box>
-                )}
-                <CardContent
+                <CardActionArea
+                  onClick={() => onSelectSpecies(type.key, type.name)}
                   sx={{
-                    width: "100%",
                     display: "flex",
+                    flex: 1,
                     flexDirection: "column",
-                    p: 2.5,
-                    "&:last-child": { pb: 2.5 },
+                    alignItems: "stretch",
                   }}
                 >
-                  <Stack
-                    direction="row"
-                    alignItems="flex-start"
-                    justifyContent="space-between"
-                    sx={{ mb: 1.5 }}
-                  >
-                    <ArrowOutwardIcon
-                      fontSize="small"
-                      sx={{ color: "text.secondary" }}
+                  {getSpeciesImage(type.name) ? (
+                    <Box
+                      component="img"
+                      src={getSpeciesImage(type.name) ?? undefined}
+                      alt={`${type.name} on a farm`}
+                      loading="lazy"
+                      sx={{
+                        width: "100%",
+                        height: 132,
+                        objectFit: "cover",
+                      }}
                     />
-                  </Stack>
-                  <Typography variant="h6" component="h2" fontWeight={700}>
-                    {type.name}
-                  </Typography>
-                  <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5 }}>
-                    {type.animalCount}{" "}
-                    {type.animalCount === 1 ? "animal" : "animals"}
-                    {type.animalGroupCount > 0 &&
-                      ` · ${type.animalGroupCount} ${
-                        type.animalGroupCount === 1 ? "group" : "groups"
-                      }`}
-                  </Typography>
-                  <Stack
-                    direction="row"
-                    alignItems="center"
-                    spacing={0.75}
-                    sx={{ mt: "auto", pt: 2.5, color: "primary.main" }}
+                  ) : (
+                    <Box
+                      role="img"
+                      aria-label={`${type.name} icon`}
+                      sx={{
+                        height: 132,
+                        display: "grid",
+                        placeItems: "center",
+                        bgcolor: tokens.colors.background.subtle,
+                        color: "primary.main",
+                      }}
+                    >
+                      <PetsOutlinedIcon sx={{ fontSize: 56 }} />
+                    </Box>
+                  )}
+                  <CardContent
+                    sx={{
+                      width: "100%",
+                      flex: 1,
+                      display: "flex",
+                      flexDirection: "column",
+                      p: 2,
+                      "&:last-child": { pb: 2 },
+                    }}
                   >
-                    <Typography variant="body2" fontWeight={700}>
-                      View {type.name.toLowerCase()}
+                    <Typography variant="h6" component="h2" fontWeight={700}>
+                      {type.name}
                     </Typography>
-                    <ArrowForwardIcon fontSize="small" />
-                  </Stack>
-                </CardContent>
-              </CardActionArea>
-            </Card>
-          ))}
-        </Box>
-      )}
+                    <Typography
+                      variant="body2"
+                      color="text.secondary"
+                      sx={{ mt: 0.5 }}
+                    >
+                      {type.animalCount}{" "}
+                      {type.animalCount === 1 ? "animal" : "animals"}
+                      {type.animalGroupCount > 0 &&
+                        ` · ${type.animalGroupCount} ${
+                          type.animalGroupCount === 1 ? "group" : "groups"
+                        }`}
+                    </Typography>
+                    <Box
+                      sx={{
+                        mt: 2,
+                        px: 1.5,
+                        py: 1,
+                        border: 1,
+                        borderColor: "divider",
+                        borderRadius: 1.5,
+                        color: "primary.main",
+                        display: "flex",
+                        justifyContent: "center",
+                        alignItems: "center",
+                        gap: 0.75,
+                      }}
+                    >
+                      <Typography variant="body2" fontWeight={700}>
+                        View {type.name.toLowerCase()}
+                      </Typography>
+                      <ArrowForwardIcon fontSize="small" />
+                    </Box>
+                  </CardContent>
+                </CardActionArea>
+              </Card>
+            ))}
+          </Box>
+        )}
 
-      {children}
-    </Stack>
+        {children}
+      </Stack>
+    </Box>
   );
 }

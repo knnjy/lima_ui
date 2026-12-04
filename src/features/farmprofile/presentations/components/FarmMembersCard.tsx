@@ -8,11 +8,19 @@ import {
   Stack,
   Typography,
 } from "@mui/material";
+import { useTranslation } from "react-i18next";
 import type { FarmProfileMember } from "../../model/farmProfilePreview";
+import { tokens } from "../../../../shared/theme/tokens";
 
 const PROFILE_GREEN = "#193F2D";
 const MUTED_TEXT = "#626F60";
 const SOFT_BORDER = "#D9E3D4";
+const PENDING_ROW_BACKGROUND = "#FFF9E9";
+const PENDING_BADGE_BACKGROUND = "#FFF6DB";
+const PENDING_TEXT = "#78541C";
+const ACTIVE_BADGE_BACKGROUND = "#EAF4E7";
+const ACTIVE_TEXT = "#315B36";
+const PROFILE_TINT = "#EEF3E8";
 
 interface Props {
   members: FarmProfileMember[];
@@ -21,8 +29,30 @@ interface Props {
   onInvite: () => void;
 }
 
-function MemberRow({ member }: { member: FarmProfileMember }) {
+function MemberRow({
+  member,
+}: {
+  member: FarmProfileMember;
+}) {
+  const { t } = useTranslation("farmProfile");
   const isPending = member.status === "Pending";
+  const translatedRole =
+    member.role === "Owner"
+      ? t("owner")
+      : member.role === "Manager"
+        ? t("manager")
+        : t("member");
+  const displayName =
+    member.id === "owner"
+      ? t("farmOwner")
+      : member.id === "manager"
+        ? t("farmManager")
+        : member.id === "member"
+          ? t("farmMember")
+          : member.id === "pending-invitation"
+            ? t("invitedMember")
+            : member.name;
+
   return (
     <Box
       sx={{
@@ -33,7 +63,9 @@ function MemberRow({ member }: { member: FarmProfileMember }) {
         px: { xs: 1.5, sm: 2 },
         py: 1.5,
         borderTop: `1px solid ${SOFT_BORDER}`,
-        bgcolor: isPending ? "#FFF9E9" : "#FFFFFF",
+        bgcolor: isPending
+          ? PENDING_ROW_BACKGROUND
+          : tokens.colors.background.paper,
       }}
     >
       <Stack direction="row" spacing={1.25} alignItems="center" minWidth={0}>
@@ -41,7 +73,7 @@ function MemberRow({ member }: { member: FarmProfileMember }) {
           sx={{
             width: 36,
             height: 36,
-            bgcolor: "#EEF3E8",
+            bgcolor: PROFILE_TINT,
             color: PROFILE_GREEN,
             fontSize: 12,
             fontWeight: 600,
@@ -51,21 +83,21 @@ function MemberRow({ member }: { member: FarmProfileMember }) {
         </Avatar>
         <Box minWidth={0}>
           <Typography sx={{ color: PROFILE_GREEN, fontSize: 13, fontWeight: 600 }}>
-            {member.name}
+            {displayName}
           </Typography>
           <Typography sx={{ color: MUTED_TEXT, fontSize: 12, overflowWrap: "anywhere" }}>
             {member.email}
           </Typography>
         </Box>
       </Stack>
-      <Typography sx={{ color: PROFILE_GREEN, fontSize: 13 }}>{member.role}</Typography>
+      <Typography sx={{ color: PROFILE_GREEN, fontSize: 13 }}>{translatedRole}</Typography>
       <Chip
-        label={member.status}
+        label={t(isPending ? "pending" : "active")}
         size="small"
         sx={{
           justifySelf: { xs: "start", sm: "start" },
-          bgcolor: isPending ? "#FFF6DB" : "#EAF4E7",
-          color: isPending ? "#78541C" : "#315B36",
+          bgcolor: isPending ? PENDING_BADGE_BACKGROUND : ACTIVE_BADGE_BACKGROUND,
+          color: isPending ? PENDING_TEXT : ACTIVE_TEXT,
           borderRadius: 999,
           fontSize: 11,
           fontWeight: 600,
@@ -81,7 +113,8 @@ export function FarmMembersCard({
   isOwner,
   onInvite,
 }: Props) {
-  const visibleMembers = members.length + (pendingInvitation ? 1 : 0);
+  const { t } = useTranslation("farmProfile");
+  const visibleMembers = members.length;
 
   return (
     <Paper
@@ -102,10 +135,10 @@ export function FarmMembersCard({
       >
         <Box>
           <Typography component="h2" sx={{ color: PROFILE_GREEN, fontSize: 20, fontWeight: 700 }}>
-            Farm members
+            {t("farmMembers")}
           </Typography>
           <Typography sx={{ mt: 0.5, color: MUTED_TEXT, fontSize: 13 }}>
-            {visibleMembers} members
+            {t("membersCount", { count: visibleMembers })}
           </Typography>
         </Box>
         {isOwner && (
@@ -123,7 +156,7 @@ export function FarmMembersCard({
               textTransform: "none",
             }}
           >
-            Invite member
+            {t("inviteMember")}
           </Button>
         )}
       </Stack>
@@ -135,16 +168,16 @@ export function FarmMembersCard({
           gap: 2,
           px: 2,
           py: 1.25,
-          bgcolor: "#F7F8F2",
+          bgcolor: tokens.colors.background.default,
           borderTop: `1px solid ${SOFT_BORDER}`,
         }}
       >
-        {["Member", "Role", "Status"].map((label) => (
+        {["member", "role", "status"].map((key) => (
           <Typography
-            key={label}
+            key={key}
             sx={{ color: MUTED_TEXT, fontSize: 11, fontWeight: 700, textTransform: "uppercase" }}
           >
-            {label}
+            {t(key)}
           </Typography>
         ))}
       </Box>
@@ -161,7 +194,7 @@ export function FarmMembersCard({
           borderTop: `1px solid ${SOFT_BORDER}`,
         }}
       >
-        Only the farm owner can manage members and invitations.
+        {t("onlyOwnerMembers")}
       </Typography>
     </Paper>
   );

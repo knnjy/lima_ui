@@ -35,7 +35,10 @@ export function LanguageCard({ language, onChange }: Props) {
           select
           label={t("language")}
           value={language}
-          onChange={(event) => onChange(event.target.value as ProfileLanguage)}
+          onChange={(event) => {
+            const value = event.target.value;
+            if (value === "en" || value === "tl") onChange(value);
+          }}
           sx={{
             maxWidth: 360,
             "& .MuiOutlinedInput-root": {

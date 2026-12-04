@@ -7,6 +7,14 @@ export interface FarmProfileMember {
   status: "Active" | "Pending";
 }
 
+export interface FarmDetailsDraft {
+  name: string;
+  status: string;
+  province: string;
+  city: string;
+  address: string;
+}
+
 export const farmProfilePreview = {
   farmId: "F-001",
   name: "Willow Creek",

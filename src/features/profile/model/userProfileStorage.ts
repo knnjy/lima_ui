@@ -23,6 +23,7 @@ export type ProfileWriteResult =
 export const USER_PROFILE_STORAGE_KEY = "lima.userProfile.v1";
 export const USER_PROFILE_UPDATED_EVENT = "lima:user-profile-updated";
 
+// This local storage is a temporary stand-in for the API.
 export const emptyUserProfile = (language: ProfileLanguage): UserProfileData => ({
   firstName: "",
   lastName: "",
@@ -37,18 +38,27 @@ export const emptyUserProfile = (language: ProfileLanguage): UserProfileData => 
 export function isUserProfileData(value: unknown): value is UserProfileData {
   if (!value || typeof value !== "object") return false;
   const profile = value as Record<string, unknown>;
+  const validBirthDate =
+    typeof profile.birthDate === "string" &&
+    (profile.birthDate === "" ||
+      (/^\d{4}-\d{2}-\d{2}$/.test(profile.birthDate) &&
+        !Number.isNaN(Date.parse(`${profile.birthDate}T00:00:00`))));
+  const validPhoto =
+    profile.photoDataUrl === null ||
+    (typeof profile.photoDataUrl === "string" &&
+      /^data:image\/(?:jpeg|png);base64,/.test(profile.photoDataUrl));
+
   return (
     typeof profile.firstName === "string" &&
     typeof profile.lastName === "string" &&
     typeof profile.middleName === "string" &&
     typeof profile.suffix === "string" &&
-    typeof profile.birthDate === "string" &&
+    validBirthDate &&
     (profile.gender === "" ||
       profile.gender === "female" ||
       profile.gender === "male" ||
       profile.gender === "prefer-not-to-say") &&
-    (profile.photoDataUrl === null ||
-      typeof profile.photoDataUrl === "string") &&
+    validPhoto &&
     (profile.language === "en" || profile.language === "tl")
   );
 }
@@ -79,6 +89,13 @@ export function readUserProfile(): ProfileReadResult {
 }
 
 export function writeUserProfile(profile: UserProfileData): ProfileWriteResult {
+  if (!isUserProfileData(profile)) {
+    return {
+      ok: false,
+      message: "Profile data could not be saved because its fields are invalid.",
+    };
+  }
+
   try {
     window.localStorage.setItem(
       USER_PROFILE_STORAGE_KEY,

@@ -1,5 +1,6 @@
 import { Box, Button, Paper, Stack, Typography } from "@mui/material";
 import { useTranslation } from "react-i18next";
+import { tokens } from "../../../../shared/theme/tokens";
 
 const PROFILE_GREEN = "#193F2D";
 const SOFT_BORDER = "#D9E3D4";
@@ -56,7 +57,7 @@ export function ProfileActionsBar({ onCancel }: Props) {
               bgcolor: PROFILE_GREEN,
               fontWeight: 600,
               textTransform: "none",
-              "&:hover": { bgcolor: "#163D29" },
+              "&:hover": { bgcolor: tokens.colors.primary.main },
             }}
           >
             {t("save")}

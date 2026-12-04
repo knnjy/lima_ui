@@ -1,5 +1,6 @@
 import DeleteOutlineIcon from "@mui/icons-material/DeleteOutline";
 import { Box, Button, Paper, Stack, Typography } from "@mui/material";
+import { useTranslation } from "react-i18next";
 
 const DANGER_RED = "#A63026";
 const DANGER_BORDER = "#B53D30";
@@ -10,6 +11,8 @@ interface Props {
 }
 
 export function DangerZoneCard({ onDelete }: Props) {
+  const { t } = useTranslation("farmProfile");
+
   return (
     <Paper
       variant="outlined"
@@ -28,10 +31,10 @@ export function DangerZoneCard({ onDelete }: Props) {
       >
         <Box>
           <Typography component="h2" sx={{ color: DANGER_RED, fontSize: 18, fontWeight: 700 }}>
-            Danger zone
+            {t("dangerZone")}
           </Typography>
           <Typography sx={{ mt: 0.5, color: MUTED_TEXT, fontSize: 13 }}>
-            Permanently remove this farm and its data.
+            {t("dangerDescription")}
           </Typography>
         </Box>
         <Button
@@ -48,7 +51,7 @@ export function DangerZoneCard({ onDelete }: Props) {
             textTransform: "none",
           }}
         >
-          Delete farm
+          {t("deleteFarm")}
         </Button>
       </Stack>
     </Paper>

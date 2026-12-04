@@ -3,7 +3,6 @@ import { useTranslation } from "react-i18next";
 import i18n from "../../../../app/localization/i18n";
 import {
   emptyUserProfile,
-  isUserProfileData,
   publishUserProfilePreview,
   readUserProfile,
   writeUserProfile,
@@ -13,6 +12,15 @@ import {
 
 function currentLanguage(): ProfileLanguage {
   return i18n.resolvedLanguage?.startsWith("tl") ? "tl" : "en";
+}
+
+function todayLocalDate(): string {
+  const today = new Date();
+  return [
+    today.getFullYear(),
+    String(today.getMonth() + 1).padStart(2, "0"),
+    String(today.getDate()).padStart(2, "0"),
+  ].join("-");
 }
 
 function downscalePhoto(file: File): Promise<string> {
@@ -46,7 +54,9 @@ function downscalePhoto(file: File): Promise<string> {
   });
 }
 
-export function useUserProfileViewModel(onLogout: () => void) {
+export function useUserProfileViewModel(
+  onLogout: () => void | Promise<void>,
+) {
   const { t } = useTranslation("userProfile");
   const [initialRead] = useState(() => readUserProfile());
   const [savedProfile, setSavedProfile] = useState<UserProfileData>(() => {
@@ -64,6 +74,7 @@ export function useUserProfileViewModel(onLogout: () => void) {
     initialRead.ok ? null : initialRead.message,
   );
   const [savedConfirmation, setSavedConfirmation] = useState(false);
+  const [hasNotifications, setHasNotifications] = useState(true);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -88,6 +99,8 @@ export function useUserProfileViewModel(onLogout: () => void) {
 
   const selectPhoto = async (file: File | null) => {
     if (!file) return;
+    setSavedConfirmation(false);
+    setStorageError(null);
     if (
       !["image/jpeg", "image/png"].includes(file.type) ||
       file.size > 5 * 1024 * 1024
@@ -127,8 +140,7 @@ export function useUserProfileViewModel(onLogout: () => void) {
 
     const missingRequiredName = !normalized.firstName || !normalized.lastName;
     const hasFutureBirthDate =
-      normalized.birthDate !== "" &&
-      normalized.birthDate > new Date().toISOString().slice(0, 10);
+      normalized.birthDate !== "" && normalized.birthDate > todayLocalDate();
     setShowRequiredError(missingRequiredName);
     setBirthDateError(hasFutureBirthDate);
     setSavedConfirmation(false);
@@ -172,6 +184,7 @@ export function useUserProfileViewModel(onLogout: () => void) {
     fullName,
     initials,
     savedConfirmation,
+    hasNotifications,
     showRequiredError,
     firstNameError: showRequiredError && !draft.firstName.trim(),
     lastNameError: showRequiredError && !draft.lastName.trim(),
@@ -180,6 +193,7 @@ export function useUserProfileViewModel(onLogout: () => void) {
     storageError,
     fileInputRef,
     onLogout,
+    clearNotifications: () => setHasNotifications(false),
     updateField,
     changeLanguage,
     selectPhoto,

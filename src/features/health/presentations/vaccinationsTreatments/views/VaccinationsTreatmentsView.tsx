@@ -1,7 +1,7 @@
 import AddIcon from "@mui/icons-material/Add";
-import { Alert, Box, Button, Stack, Typography } from "@mui/material";
+import { Alert, Button, Stack } from "@mui/material";
 import { useCallback, useEffect, useState } from "react";
-import { useParams } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 import { FarmOverviewBanner } from "../../../../livestockManagement/presentations/components/FarmOverviewBanner";
 import { apiHealthRepository } from "../../../model/repositories/apiHealthRepository";
 import type {
@@ -14,6 +14,7 @@ import {
   type ApiRecord,
 } from "../components/apiRecords";
 import { CareSummaryCards } from "../components/CareSummaryCards";
+import { HealthRecordTabs } from "../components/HealthRecordTabs";
 import { ScheduleGuidance } from "../components/ScheduleGuidance";
 import { TreatmentLog } from "../components/TreatmentLog";
 import { VaccinationScheduleDialogs } from "../components/VaccinationScheduleDialogs";
@@ -21,6 +22,7 @@ import { VaccinationScheduleTable } from "../components/VaccinationScheduleTable
 
 export function VaccinationsTreatmentsView() {
   const { farmId } = useParams<"farmId">();
+  const navigate = useNavigate();
   const [schedules, setSchedules] = useState<ApiRecord[]>([]);
   const [vaccineNames, setVaccineNames] = useState<Map<string, string>>(new Map());
   const [addScheduleOpen, setAddScheduleOpen] = useState(false);
@@ -146,34 +148,50 @@ export function VaccinationsTreatmentsView() {
   };
 
   return (
-    <Stack spacing={2.5}>
+    <Stack spacing={2.5} useFlexGap>
       <FarmOverviewBanner
-        title="Health records"
-        description="Monitor observations, treatments, and vaccinations across your farm."
+        title="Vaccinations & treatments"
+        titleComponent="h1"
+        description="Review care actions separately from planned vaccinations and administered doses."
+        action={
+          <Stack
+            direction={{ xs: "column", sm: "row" }}
+            spacing={1}
+            alignItems={{ xs: "flex-end", sm: "center" }}
+          >
+            <Button
+              variant="contained"
+              startIcon={<AddIcon />}
+              disabled
+              title="Treatment logging is not supported by the current API."
+              sx={{
+                whiteSpace: "nowrap",
+                "&.Mui-disabled": {
+                  bgcolor: "rgba(255,255,255,0.94)",
+                  color: "primary.main",
+                  border: "1px solid rgba(22,61,41,0.18)",
+                  boxShadow: "none",
+                  opacity: 1,
+                },
+              }}
+            >
+              Log treatment
+            </Button>
+            <Button
+              variant="contained"
+              startIcon={<AddIcon />}
+              onClick={() => setAddScheduleOpen(true)}
+              sx={{ whiteSpace: "nowrap" }}
+            >
+              Add vaccination schedule
+            </Button>
+          </Stack>
+        }
       />
 
-      <Stack
-        direction={{ xs: "column", sm: "row" }}
-        alignItems={{ xs: "stretch", sm: "center" }}
-        justifyContent="space-between"
-        spacing={2}
-      >
-        <Box>
-          <Typography variant="overline" color="text.secondary" fontWeight={700}>
-            Health &amp; care / Care records
-          </Typography>
-          <Typography variant="h5" component="h1" fontWeight={700} color="primary">
-            Vaccinations &amp; treatments
-          </Typography>
-          <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5 }}>
-            Review care actions separately from planned vaccinations and
-            administered doses.
-          </Typography>
-        </Box>
-        <Button variant="contained" startIcon={<AddIcon />} disabled>
-          Log treatment
-        </Button>
-      </Stack>
+      <HealthRecordTabs
+        onObservationsClick={() => navigate(`/farms/${farmId}/health-records`)}
+      />
 
       {loading && (
         <Alert severity="info">
@@ -202,10 +220,6 @@ export function VaccinationsTreatmentsView() {
         onMarkDone={(schedule) => {
           setScheduleError(null);
           setCompletingSchedule(schedule);
-        }}
-        onCreate={() => {
-          setScheduleError(null);
-          setAddScheduleOpen(true);
         }}
       />
       <TreatmentLog />

@@ -1,4 +1,8 @@
 import { Alert, Box, Button, Paper, Stack, Typography } from "@mui/material";
+import { useTranslation } from "react-i18next";
+import { useOutletContext } from "react-router-dom";
+import type { AppLayoutViewModel } from "../../../../app/layout/useAppLayoutViewModel";
+import { tokens } from "../../../../shared/theme/tokens";
 import { FarmDetailsCard } from "../components/FarmDetailsCard";
 import { FarmIntroCard } from "../components/FarmIntroCard";
 import { FarmMembersCard } from "../components/FarmMembersCard";
@@ -12,11 +16,24 @@ const MUTED_TEXT = "#626F60";
 const SOFT_BORDER = "#D9E3D4";
 
 export function FarmProfileView() {
+  const { t } = useTranslation("farmProfile");
   const isOwner = true;
-  const vm = useFarmProfileViewModel();
+  const appVm = useOutletContext<AppLayoutViewModel>();
+  const vm = useFarmProfileViewModel(appVm.farmProfile.name);
 
   return (
-    <Stack spacing={2.5} sx={{ width: "100%", maxWidth: 1040, mx: "auto" }}>
+    <Stack
+      spacing={2.5}
+      sx={{
+        width: "100%",
+        maxWidth: 1040,
+        mx: "auto",
+        fontFamily: tokens.fontFamily.body,
+        "& .MuiTypography-root, & .MuiButton-root, & .MuiInputBase-root, & .MuiInputLabel-root, & .MuiFormHelperText-root, & .MuiChip-root": {
+          fontFamily: tokens.fontFamily.body,
+        },
+      }}
+    >
       <FarmIntroCard name={vm.details.name} status={vm.details.status} />
 
       {vm.previewMessage && (
@@ -34,7 +51,11 @@ export function FarmProfileView() {
       <FarmDetailsCard details={vm.details} onUpdate={vm.updateDetails} />
       <FarmRecordCard
         farmId={vm.farm.farmId}
-        createdBy={vm.farm.createdBy}
+        createdBy={
+          vm.farm.createdBy === "Farm owner"
+            ? t("farmOwner")
+            : vm.farm.createdBy
+        }
         createdAt={vm.farm.createdAt}
         updatedAt={vm.farm.updatedAt}
       />
@@ -61,7 +82,7 @@ export function FarmProfileView() {
           spacing={2}
         >
           <Typography sx={{ color: MUTED_TEXT, fontSize: 13 }}>
-            Changes apply to everyone in this farm.
+            {t("changesApplyToEveryone")}
           </Typography>
           <Box sx={{ display: "flex", justifyContent: "flex-end", gap: 1.25 }}>
             <Button
@@ -76,7 +97,7 @@ export function FarmProfileView() {
                 textTransform: "none",
               }}
             >
-              Cancel
+              {t("cancel")}
             </Button>
             <Button
               onClick={vm.showPreviewMessage}
@@ -87,10 +108,10 @@ export function FarmProfileView() {
                 bgcolor: PROFILE_GREEN,
                 fontWeight: 600,
                 textTransform: "none",
-                "&:hover": { bgcolor: "#163D29" },
+                "&:hover": { bgcolor: tokens.colors.primary.main },
               }}
             >
-              Save changes
+              {t("saveChanges")}
             </Button>
           </Box>
         </Stack>

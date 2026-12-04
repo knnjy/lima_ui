@@ -8,7 +8,15 @@ import {
   Typography,
 } from "@mui/material";
 import { Link as RouterLink } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import { tokens } from "../../../shared/theme/tokens";
+
+const PROFILE_GREEN = "#193F2D";
+const SOFT_BORDER = "#D9E3D4";
+const PROFILE_TINT = "#EEF3E8";
+const HOVER_TINT = "#E2EBDD";
+const FOCUS_GREEN = "#708D36";
+const MUTED_TEXT = "#626F60";
 
 interface Props {
   helpHref: string;
@@ -16,6 +24,8 @@ interface Props {
 }
 
 export function AccountHeader({ helpHref, onLogout }: Props) {
+  const { t } = useTranslation("account");
+
   return (
     <Box
       component="header"
@@ -27,39 +37,73 @@ export function AccountHeader({ helpHref, onLogout }: Props) {
         gap: 1.5,
         minHeight: 64,
         px: { xs: 2, sm: 3, md: 6 },
-        bgcolor: "#EAF1E4",
+        bgcolor: tokens.colors.background.subtle,
         borderBottom: 1,
         borderColor: "divider",
+        fontFamily: tokens.fontFamily.body,
+        "& .MuiTypography-root, & .MuiButton-root, & .MuiLink-root": {
+          fontFamily: tokens.fontFamily.body,
+        },
       }}
     >
       <Stack direction="row" alignItems="center" spacing={2}>
-        <Typography variant="h5" component="span" fontWeight={700} color="primary">
+        <Typography
+          variant="h5"
+          component="span"
+          fontWeight={700}
+          sx={{ color: PROFILE_GREEN }}
+        >
           LiMa
         </Typography>
         <Divider orientation="vertical" flexItem sx={{ my: 1.5 }} />
-        <Typography variant="body2" color="text.secondary">
-          Your farm, in good hands.
+        <Typography variant="body2" sx={{ color: MUTED_TEXT }}>
+          {t("tagline")}
         </Typography>
       </Stack>
 
-      <Stack component="nav" aria-label="Account" direction="row" alignItems="center" spacing={1.5}>
-        <Link href={helpHref} underline="none" color="text.secondary" fontWeight={500} variant="body2">
-          Need help?
+      <Stack component="nav" aria-label={t("navLabel")} direction="row" alignItems="center" spacing={1.5}>
+        <Link
+          href={helpHref}
+          underline="none"
+          fontWeight={500}
+          variant="body2"
+          sx={{ color: MUTED_TEXT }}
+        >
+          {t("help")}
         </Link>
         <Button
-        component={RouterLink}
-        to="/profile"
-        startIcon={<PersonOutlineIcon />}
-        aria-label="Open my profile"
+          component={RouterLink}
+          to="/profile"
+          startIcon={<PersonOutlineIcon />}
+          aria-label={t("openProfile")}
+          sx={{
+            minHeight: 40,
+            px: 1.75,
+            border: `1px solid ${SOFT_BORDER}`,
+            borderRadius: 999,
+            bgcolor: PROFILE_TINT,
+            color: PROFILE_GREEN,
+            fontSize: 13,
+            fontWeight: 600,
+            textTransform: "none",
+            "&:hover": { bgcolor: HOVER_TINT },
+            "&:focus-visible": { outline: `3px solid ${FOCUS_GREEN}`, outlineOffset: 2 },
+          }}
         >
-        My profile
+          {t("myProfile")}
         </Button>
         <Button
-          color="inherit"
           onClick={onLogout}
-          sx={{ px: 0, minWidth: 0, color: "text.primary", fontSize: 13, textTransform: "none" }}
+          sx={{
+            px: 0,
+            minWidth: 0,
+            color: PROFILE_GREEN,
+            fontSize: 13,
+            textTransform: "none",
+            "&:focus-visible": { outline: `3px solid ${FOCUS_GREEN}`, outlineOffset: 2 },
+          }}
         >
-          Log out
+          {t("logOut")}
         </Button>
       </Stack>
     </Box>

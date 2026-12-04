@@ -1,7 +1,6 @@
 import { useNavigate } from "react-router-dom";
 import i18n from "../../../app/localization/i18n";
 import { signOut } from "../../authentication/model/auth_model";
-import type { ProfileLanguage } from "../model/userProfileStorage";
 import { UserProfileView } from "./view/UserProfileView";
 
 const translations = {
@@ -23,8 +22,8 @@ const translations = {
       "Your personal details follow your account. Farm settings stay with each farm.",
     personalInformation: "Personal information",
     requiredFields: "* Required fields",
-    firstName: "First name *",
-    lastName: "Last name *",
+    firstName: "First name",
+    lastName: "Last name",
     middleName: "Middle name (optional)",
     suffix: "Suffix (optional)",
     birthDate: "Birth date (optional)",
@@ -69,8 +68,8 @@ const translations = {
       "Nakasunod sa account mo ang personal na detalye. Nananatili sa bawat bukid ang mga setting nito.",
     personalInformation: "Personal na impormasyon",
     requiredFields: "* Mga kinakailangang field",
-    firstName: "Pangalan *",
-    lastName: "Apelyido *",
+    firstName: "Pangalan",
+    lastName: "Apelyido",
     middleName: "Gitnang pangalan (opsyonal)",
     suffix: "Suffix (opsyonal)",
     birthDate: "Araw ng kapanganakan (opsyonal)",
@@ -110,9 +109,5 @@ export default function ProfilePage() {
     navigate("/login", { replace: true });
   };
 
-  return <UserProfileView onLogout={() => void handleLogout()} />;
-}
-
-export function getInitialProfileLanguage(): ProfileLanguage {
-  return i18n.resolvedLanguage?.startsWith("tl") ? "tl" : "en";
+  return <UserProfileView onLogout={handleLogout} />;
 }

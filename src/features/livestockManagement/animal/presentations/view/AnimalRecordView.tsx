@@ -621,28 +621,6 @@ export function AnimalRecordView() {
 
           <Paper variant="outlined" sx={{ p: 2.5, borderRadius: 3 }}>
             <Typography variant="h6" component="h2" fontWeight={700}>
-              Animal photos
-            </Typography>
-            <Box
-              sx={{
-                minHeight: 110,
-                mt: 1.5,
-                display: "grid",
-                placeItems: "center",
-                border: 1,
-                borderStyle: "dashed",
-                borderColor: "divider",
-                borderRadius: 2,
-              }}
-            >
-              <Typography color="text.secondary">
-                Photo information is not available for this animal yet.
-              </Typography>
-            </Box>
-          </Paper>
-
-          <Paper variant="outlined" sx={{ p: 2.5, borderRadius: 3 }}>
-            <Typography variant="h6" component="h2" fontWeight={700}>
               Continue {animalName}&apos;s care
             </Typography>
             <Stack
@@ -655,12 +633,6 @@ export function AnimalRecordView() {
                 onClick={() => navigate(`/farms/${farmId}/health-records`)}
               >
                 View health &amp; care
-              </Button>
-              <Button
-                variant="outlined"
-                onClick={() => navigate(`/farms/${farmId}/feed-inventory`)}
-              >
-                View feeding records
               </Button>
             </Stack>
           </Paper>

@@ -15,6 +15,8 @@ const PROFILE_GREEN = "#193F2D";
 const MUTED_TEXT = "#626F60";
 const SOFT_BORDER = "#D9E3D4";
 const PROFILE_TINT = "#EEF3E8";
+const FOCUS_GREEN = "#708D36";
+const ERROR_RED = "#A3261F";
 
 interface Props {
   profile: UserProfileData;
@@ -123,7 +125,7 @@ export function ProfileIdentityCard({
               fontSize: 13,
               fontWeight: 600,
               textTransform: "none",
-              "&:focus-visible": { outline: "3px solid #708D36", outlineOffset: 2 },
+              "&:focus-visible": { outline: `3px solid ${FOCUS_GREEN}`, outlineOffset: 2 },
             }}
           >
             {t("changePhoto")}
@@ -138,14 +140,14 @@ export function ProfileIdentityCard({
               fontSize: 13,
               fontWeight: 600,
               textTransform: "none",
-              "&:focus-visible": { outline: "3px solid #708D36", outlineOffset: 2 },
+              "&:focus-visible": { outline: `3px solid ${FOCUS_GREEN}`, outlineOffset: 2 },
             }}
           >
             {t("removePhoto")}
           </Button>
         </Stack>
         {photoError && (
-          <Typography role="alert" aria-live="polite" sx={{ color: "#A3261F", fontSize: 12 }}>
+          <Typography role="alert" aria-live="polite" sx={{ color: ERROR_RED, fontSize: 12 }}>
             {photoError}
           </Typography>
         )}

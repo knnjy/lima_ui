@@ -225,7 +225,7 @@ export function AnimalSpeciesView() {
   };
 
   return (
-    <Stack spacing={3}>
+    <Stack spacing={3} useFlexGap>
       <FarmOverviewBanner />
 
       <Button

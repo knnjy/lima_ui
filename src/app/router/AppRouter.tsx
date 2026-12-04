@@ -16,6 +16,7 @@ import { HealthObservationsView } from '../../features/health/presentations/heal
 import { VaccinationsTreatmentsView } from '../../features/health/presentations/vaccinationsTreatments/views/VaccinationsTreatmentsView';
 import ProfilePage from '../../features/profile/presentation/ProfilePage';
 import { FarmProfileView } from '../../features/farmprofile/presentations/view/FarmProfileView';
+import { supabaseFarmsRepository } from '../../features/farm/model/repositories/supabaseFarmsRepository';
 
 export default function AppRouter() {
   return (
@@ -28,14 +29,22 @@ export default function AppRouter() {
       <Route path="/register" element={<Navigate to="/?auth=sign-up" replace />} />
       <Route path="/forgot-password" element={<PlaceholderPage title="Forgot password" description="Password recovery flow (placeholder)." />} />
       <Route path="/reset-password" element={<PlaceholderPage title="Reset password" description="Set a new password (placeholder)." />} />
-      <Route path="/verify-email" element={<VerifyEmailPage />} />
+      <Route
+        path="/verify-email"
+        element={
+          <>
+            <LandingPage />
+            <VerifyEmailPage />
+          </>
+        }
+      />
 
       {/* Onboarding & authenticated (placeholders for now) */}
       <Route path="/onboarding" element={<OnboardingPage />} />
       <Route path="/home" element={<YourFarmsRoute />} />
       <Route path="/farms/new" element={<PlaceholderPage title="Add Farm" />} />
       
-      <Route path="/farms/:farmId" element={<AppLayout />}>
+      <Route path="/farms/:farmId" element={<AppLayout farmsRepository={supabaseFarmsRepository} />}>
         <Route path="dashboard" element={<DashboardView />} />
         <Route path="livestock" element={<LivestockManagementView />}>
           <Route index element={<AnimalView />} />

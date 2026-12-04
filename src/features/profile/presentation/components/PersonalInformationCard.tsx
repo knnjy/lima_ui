@@ -6,6 +6,7 @@ const PROFILE_GREEN = "#193F2D";
 const MUTED_TEXT = "#626F60";
 const FIELD_BORDER = "#D9E3D4";
 const ERROR_RED = "#A3261F";
+const FIELD_HOVER_BORDER = "#8D9A88";
 
 interface Props {
   profile: UserProfileData;
@@ -25,7 +26,9 @@ function fieldSx(hasError = false) {
       borderRadius: "8px",
       fontSize: 14,
       "& fieldset": { borderColor: hasError ? ERROR_RED : FIELD_BORDER },
-      "&:hover fieldset": { borderColor: hasError ? ERROR_RED : "#8D9A88" },
+      "&:hover fieldset": {
+        borderColor: hasError ? ERROR_RED : FIELD_HOVER_BORDER,
+      },
       "&.Mui-focused fieldset": {
         borderColor: hasError ? ERROR_RED : PROFILE_GREEN,
         borderWidth: 2,
@@ -143,12 +146,17 @@ export function PersonalInformationCard({
             select
             label={t("gender")}
             value={profile.gender}
-            onChange={(event) =>
-              onUpdate(
-                "gender",
-                event.target.value as UserProfileData["gender"],
-              )
-            }
+            onChange={(event) => {
+              const value = event.target.value;
+              if (
+                value === "" ||
+                value === "female" ||
+                value === "male" ||
+                value === "prefer-not-to-say"
+              ) {
+                onUpdate("gender", value);
+              }
+            }}
             fullWidth
             sx={fieldSx()}
           >

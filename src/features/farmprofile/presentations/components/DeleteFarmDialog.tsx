@@ -10,11 +10,23 @@ import {
   Stack,
   Typography,
 } from "@mui/material";
+import { useTranslation } from "react-i18next";
+import { tokens } from "../../../../shared/theme/tokens";
 
 const PROFILE_GREEN = "#193F2D";
 const MUTED_TEXT = "#626F60";
 const SOFT_BORDER = "#E1E7DC";
 const DANGER_RED = "#A9342B";
+const CLOSE_BUTTON_BACKGROUND = "#EDF2E6";
+const WARNING_BORDER = "#E8D49B";
+const WARNING_BACKGROUND = "#FFF8E8";
+const WARNING_TEXT = "#79530E";
+const FINAL_WARNING_BACKGROUND = "#FFF1EE";
+const FINAL_WARNING_TITLE = "#9E3027";
+const FINAL_WARNING_TEXT = "#75443F";
+const DANGER_HOVER = "#8F2C25";
+const DELETE_BACKDROP = "rgba(11, 33, 23, 0.52)";
+const DELETE_SHADOW = "0 18px 56px rgba(11, 33, 23, 0.24)";
 
 interface Props {
   open: boolean;
@@ -35,6 +47,7 @@ export function DeleteFarmDialog({
   onContinue,
   onConfirm,
 }: Props) {
+  const { t } = useTranslation("farmProfile");
   const isReview = step === 1;
 
   return (
@@ -45,15 +58,19 @@ export function DeleteFarmDialog({
       maxWidth={false}
       PaperProps={{
         sx: {
-          width: "min(100% - 32px, 600px)",
+          width: `min(calc(100% - 32px), ${isReview ? 600 : 560}px)`,
           maxHeight: "calc(100% - 32px)",
           borderRadius: isReview ? "16px" : "20px",
           overflow: "hidden",
-          boxShadow: "0 18px 56px rgba(11, 33, 23, 0.24)",
+          boxShadow: DELETE_SHADOW,
+          fontFamily: tokens.fontFamily.body,
+          "& .MuiTypography-root, & .MuiButton-root": {
+            fontFamily: tokens.fontFamily.body,
+          },
         },
       }}
       sx={{
-        "& .MuiBackdrop-root": { bgcolor: "rgba(11, 33, 23, 0.52)" },
+        "& .MuiBackdrop-root": { bgcolor: DELETE_BACKDROP },
       }}
     >
       {isReview ? (
@@ -72,12 +89,12 @@ export function DeleteFarmDialog({
               fontWeight: 600,
             }}
           >
-            Delete farm
+            {t("reviewTitle")}
             <IconButton
               onClick={onClose}
-              aria-label="Close delete review"
+              aria-label={t("closeReview")}
               size="small"
-              sx={{ bgcolor: "#EDF2E6", color: MUTED_TEXT, borderRadius: "6px" }}
+              sx={{ bgcolor: CLOSE_BUTTON_BACKGROUND, color: MUTED_TEXT, borderRadius: "6px" }}
             >
               <CloseIcon fontSize="small" />
             </IconButton>
@@ -89,43 +106,43 @@ export function DeleteFarmDialog({
                   {farmName}
                 </Typography>
                 <Typography sx={{ color: MUTED_TEXT, fontSize: 12 }}>
-                  Farm ID: {farmId} · Step 1 of 2
+                  {t("stepOne", { farmId })}
                 </Typography>
               </Box>
               <Box
                 sx={{
                   px: 2,
                   py: 1.75,
-                  border: "1px solid #E8D49B",
+                  border: `1px solid ${WARNING_BORDER}`,
                   borderRadius: "8px",
-                  bgcolor: "#FFF8E8",
+                  bgcolor: WARNING_BACKGROUND,
                 }}
               >
-                <Typography sx={{ color: "#79530E", fontSize: 14, fontWeight: 600 }}>
-                  Read this before continuing
+                <Typography sx={{ color: WARNING_TEXT, fontSize: 14, fontWeight: 600 }}>
+                  {t("readBeforeContinue")}
                 </Typography>
-                <Typography sx={{ mt: 0.75, color: "#79530E", fontSize: 14, lineHeight: 1.55 }}>
-                  This is a hard delete. All data belonging to this farm will be permanently deleted, not just hidden.
+                <Typography sx={{ mt: 0.75, color: WARNING_TEXT, fontSize: 14, lineHeight: 1.55 }}>
+                  {t("hardDeleteWarning")}
                 </Typography>
               </Box>
               <Stack spacing={0.75}>
                 <Typography sx={{ color: PROFILE_GREEN, fontSize: 14, fontWeight: 600 }}>
-                  The following will be deleted:
+                  {t("deletedDataTitle")}
                 </Typography>
                 {[
-                  "Farm profile, location, settings and activity history.",
-                  "All livestock records, animal groups and life events.",
-                  "All health observations, treatments, vaccinations and medicine records.",
-                  "Farm memberships and invitations. Members will lose access to this farm.",
-                  "All other data belonging to this farm.",
+                  "deleteFarmProfile",
+                  "deleteLivestock",
+                  "deleteHealth",
+                  "deleteMembers",
+                  "deleteOtherData",
                 ].map((item) => (
                   <Typography key={item} sx={{ color: MUTED_TEXT, fontSize: 14, lineHeight: 1.55 }}>
-                    • {item}
+                    • {t(item)}
                   </Typography>
                 ))}
               </Stack>
               <Typography sx={{ color: PROFILE_GREEN, fontSize: 13, fontWeight: 500, lineHeight: 1.55 }}>
-                Deleted data cannot be recovered. Your LiMa account and other farms will not be deleted.
+                {t("unrecoverableData")}
               </Typography>
             </Stack>
           </DialogContent>
@@ -137,7 +154,7 @@ export function DeleteFarmDialog({
               gap: 1,
               px: 3,
               py: 2.5,
-              bgcolor: "#F7F8F2",
+              bgcolor: tokens.colors.background.default,
             }}
           >
             <Button
@@ -153,7 +170,7 @@ export function DeleteFarmDialog({
                 textTransform: "none",
               }}
             >
-              I have read and understand these effects
+              {t("acknowledgeDelete")}
             </Button>
             <Button
               onClick={onClose}
@@ -166,7 +183,7 @@ export function DeleteFarmDialog({
                 textTransform: "none",
               }}
             >
-              Cancel
+              {t("cancel")}
             </Button>
           </DialogActions>
         </>
@@ -174,24 +191,43 @@ export function DeleteFarmDialog({
         <>
           <DialogTitle
             id="delete-farm-dialog-title"
-            sx={{ px: 4, pt: 4, pb: 0, color: DANGER_RED, fontSize: 12, fontWeight: 600 }}
+            sx={{
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "space-between",
+              gap: 2,
+              px: 4,
+              pt: 4,
+              pb: 0,
+              color: DANGER_RED,
+              fontSize: 12,
+              fontWeight: 600,
+            }}
           >
-            FINAL CONFIRMATION · 2 OF 2
+            {t("finalConfirmation")}
+            <IconButton
+              onClick={onClose}
+              aria-label={t("closeConfirmation")}
+              size="small"
+              sx={{ bgcolor: CLOSE_BUTTON_BACKGROUND, color: MUTED_TEXT, borderRadius: "6px" }}
+            >
+              <CloseIcon fontSize="small" />
+            </IconButton>
           </DialogTitle>
           <DialogContent sx={{ px: 4, pt: 1.5, pb: 0, overflowY: "auto" }}>
             <Stack spacing={2.5}>
               <Typography component="h2" sx={{ color: PROFILE_GREEN, fontSize: 26, fontWeight: 700, lineHeight: 1.3 }}>
-                Permanently delete {farmName}?
+                {t("permanentlyDeleteQuestion", { farmName })}
               </Typography>
               <Typography sx={{ color: MUTED_TEXT, fontSize: 14, lineHeight: 1.6 }}>
-                All data belonging to {farmName} will be permanently deleted, including farm details, livestock and health records, memberships and invitations.
+                {t("permanentDeleteDescription", { farmName })}
               </Typography>
-              <Box sx={{ px: 2, py: 1.75, borderRadius: "8px", bgcolor: "#FFF1EE" }}>
-                <Typography sx={{ color: "#9E3027", fontSize: 14, fontWeight: 600 }}>
-                  This cannot be undone or recovered.
+              <Box sx={{ px: 2, py: 1.75, borderRadius: "8px", bgcolor: FINAL_WARNING_BACKGROUND }}>
+                <Typography sx={{ color: FINAL_WARNING_TITLE, fontSize: 14, fontWeight: 600 }}>
+                  {t("cannotUndo")}
                 </Typography>
-                <Typography sx={{ mt: 0.5, color: "#75443F", fontSize: 13 }}>
-                  Your LiMa account and other farms will not be deleted.
+                <Typography sx={{ mt: 0.5, color: FINAL_WARNING_TEXT, fontSize: 13 }}>
+                  {t("keepAccount")}
                 </Typography>
               </Box>
             </Stack>
@@ -218,7 +254,7 @@ export function DeleteFarmDialog({
                 textTransform: "none",
               }}
             >
-              Cancel
+              {t("cancel")}
             </Button>
             <Button
               onClick={onConfirm}
@@ -229,10 +265,10 @@ export function DeleteFarmDialog({
                 borderRadius: "7px",
                 fontWeight: 600,
                 textTransform: "none",
-                "&:hover": { bgcolor: "#8F2C25" },
+                "&:hover": { bgcolor: DANGER_HOVER },
               }}
             >
-              Delete farm permanently
+              {t("deletePermanently")}
             </Button>
           </DialogActions>
         </>

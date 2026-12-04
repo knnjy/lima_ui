@@ -1,5 +1,6 @@
 import { MenuItem, Paper, Stack, TextField, Typography } from "@mui/material";
-import type { FarmDetailsDraft } from "../viewmodel/useFarmProfileViewModel";
+import { useTranslation } from "react-i18next";
+import type { FarmDetailsDraft } from "../../model/farmProfilePreview";
 
 const PROFILE_GREEN = "#193F2D";
 const MUTED_TEXT = "#626F60";
@@ -25,6 +26,8 @@ const fieldSx = {
 };
 
 export function FarmDetailsCard({ details, onUpdate }: Props) {
+  const { t } = useTranslation("farmProfile");
+
   return (
     <Paper
       variant="outlined"
@@ -37,7 +40,7 @@ export function FarmDetailsCard({ details, onUpdate }: Props) {
     >
       <Stack spacing={2.5}>
         <Typography component="h2" sx={{ color: PROFILE_GREEN, fontSize: 20, fontWeight: 700 }}>
-          Farm details
+          {t("farmDetails")}
         </Typography>
         <Stack
           sx={{
@@ -51,7 +54,7 @@ export function FarmDetailsCard({ details, onUpdate }: Props) {
         >
           <TextField
             required
-            label="Farm name *"
+            label={t("farmName")}
             value={details.name}
             onChange={(event) => onUpdate("name", event.currentTarget.value)}
             fullWidth
@@ -59,18 +62,18 @@ export function FarmDetailsCard({ details, onUpdate }: Props) {
           />
           <TextField
             select
-            label="Farm status"
+            label={t("farmStatus")}
             value={details.status}
             onChange={(event) => onUpdate("status", event.target.value)}
             fullWidth
             sx={fieldSx}
           >
-            <MenuItem value="Active">Active</MenuItem>
-            <MenuItem value="Inactive">Inactive</MenuItem>
+            <MenuItem value="Active">{t("active")}</MenuItem>
+            <MenuItem value="Inactive">{t("inactive")}</MenuItem>
           </TextField>
           <TextField
             required
-            label="Province *"
+            label={t("province")}
             value={details.province}
             onChange={(event) => onUpdate("province", event.currentTarget.value)}
             fullWidth
@@ -78,14 +81,14 @@ export function FarmDetailsCard({ details, onUpdate }: Props) {
           />
           <TextField
             required
-            label="City / Municipality *"
+            label={t("cityMunicipality")}
             value={details.city}
             onChange={(event) => onUpdate("city", event.currentTarget.value)}
             fullWidth
             sx={fieldSx}
           />
           <TextField
-            label="Address line (optional)"
+            label={t("addressOptional")}
             value={details.address}
             onChange={(event) => onUpdate("address", event.currentTarget.value)}
             fullWidth
@@ -93,7 +96,7 @@ export function FarmDetailsCard({ details, onUpdate }: Props) {
           />
         </Stack>
         <Typography sx={{ color: MUTED_TEXT, fontSize: 13 }}>
-          Only the farm owner can change these details.
+          {t("ownerDetailsOnly")}
         </Typography>
       </Stack>
     </Paper>

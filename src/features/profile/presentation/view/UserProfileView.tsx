@@ -1,4 +1,3 @@
-import ArrowBackIcon from "@mui/icons-material/ArrowBack";
 import {
   Alert,
   Box,
@@ -10,6 +9,7 @@ import type { FormEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { AccountLayout } from "../../../../app/layout/Account";
 import { WorkspaceBar } from "../../../../shared/components/WorkspaceBar";
+import { tokens } from "../../../../shared/theme/tokens";
 import { LanguageCard } from "../components/LanguageCard";
 import { PersonalInformationCard } from "../components/PersonalInformationCard";
 import { ProfileActionsBar } from "../components/ProfileActionsBar";
@@ -19,9 +19,13 @@ import { useUserProfileViewModel } from "../viewmodel/useUserProfileViewModel";
 const PROFILE_GREEN = "#193F2D";
 const MUTED_TEXT = "#626F60";
 const SOFT_BORDER = "#D9E3D4";
+const ERROR_BACKGROUND = "#FFF1ED";
+const ERROR_TEXT = "#A3261F";
+const SUCCESS_BACKGROUND = "#EAF4E7";
+const SUCCESS_TEXT = "#315B36";
 
 interface Props {
-  onLogout: () => void;
+  onLogout: () => void | Promise<void>;
 }
 
 export function UserProfileView({ onLogout }: Props) {
@@ -35,7 +39,18 @@ export function UserProfileView({ onLogout }: Props) {
 
   return (
     <AccountLayout onLogout={vm.onLogout}>
-      <Stack spacing={{ xs: 2.5, md: 3 }} sx={{ width: "100%", maxWidth: 1144, mx: "auto" }}>
+      <Stack
+        spacing={{ xs: 2.5, md: 3 }}
+        sx={{
+          width: "100%",
+          maxWidth: 1144,
+          mx: "auto",
+          fontFamily: tokens.fontFamily.body,
+          "& .MuiTypography-root, & .MuiButton-root, & .MuiInputBase-root, & .MuiInputLabel-root, & .MuiFormHelperText-root, & .MuiChip-root": {
+            fontFamily: tokens.fontFamily.body,
+          },
+        }}
+      >
         <WorkspaceBar
           breadcrumb={t("profileBreadcrumb")}
           profile={{
@@ -45,8 +60,8 @@ export function UserProfileView({ onLogout }: Props) {
           }}
           backHref="/home"
           backLabel={t("yourFarms")}
-          hasNotifications={false}
-          onClearNotifications={() => undefined}
+          hasNotifications={vm.hasNotifications}
+          onClearNotifications={vm.clearNotifications}
         />
 
         <Box>
@@ -68,17 +83,32 @@ export function UserProfileView({ onLogout }: Props) {
         </Box>
 
         {vm.storageError && (
-          <Alert severity="error" role="alert" aria-live="polite">
+          <Alert
+            severity="error"
+            role="alert"
+            aria-live="polite"
+            sx={{ bgcolor: ERROR_BACKGROUND, color: ERROR_TEXT }}
+          >
             {t("storageError", { detail: vm.storageError })}
           </Alert>
         )}
         {vm.showRequiredError && (
-          <Alert severity="error" role="alert" aria-live="polite">
+          <Alert
+            severity="error"
+            role="alert"
+            aria-live="polite"
+            sx={{ bgcolor: ERROR_BACKGROUND, color: ERROR_TEXT }}
+          >
             {t("requiredNamesMessage")}
           </Alert>
         )}
         {vm.savedConfirmation && (
-          <Alert severity="success" role="status" aria-live="polite">
+          <Alert
+            severity="success"
+            role="status"
+            aria-live="polite"
+            sx={{ bgcolor: SUCCESS_BACKGROUND, color: SUCCESS_TEXT }}
+          >
             {t("saved")}
           </Alert>
         )}
@@ -112,7 +142,7 @@ export function UserProfileView({ onLogout }: Props) {
                   borderColor: SOFT_BORDER,
                   borderRadius: "16px",
                   boxShadow: "none",
-                  bgcolor: "#F7F8F2",
+                  bgcolor: tokens.colors.background.default,
                 }}
               >
                 <Typography component="h2" sx={{ color: PROFILE_GREEN, fontSize: 16, fontWeight: 700 }}>

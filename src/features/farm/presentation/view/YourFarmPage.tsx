@@ -11,6 +11,7 @@ import { EmptyFarmsState } from "../components/EmptyFarmState";
 import { useYourFarmsViewModel } from "../viewmodel/useYourFarmsViewModel";
 import FarmCreateView from "./FormView";
 import farmDashboardBackground from "../../assets/farm-dashboard-background.png";
+import { useTranslation } from "react-i18next";
 
 interface Props {
   deps: YourFarmsDeps;
@@ -27,13 +28,14 @@ export function YourFarmsPage({
   onLogout,
   helpHref,
 }: Props) {
+  const { t } = useTranslation("account");
   const vm = useYourFarmsViewModel(deps);
 
   return (
     <AccountLayout
       onLogout={onLogout}
       helpHref={helpHref}
-      footerNote="You can own a farm and work with other farms using the same account."
+      footerNote={t("farmFooterNote")}
       backgroundImage={farmDashboardBackground}
     >
       <Box sx={{ width: "100%", maxWidth: 1040, mx: "auto" }}>
@@ -45,16 +47,16 @@ export function YourFarmsPage({
           {vm.status === "loading" && (
             <Stack direction="row" spacing={2} alignItems="center" role="status">
               <CircularProgress size={20} />
-              <Typography>Loading your farms…</Typography>
+              <Typography>{t("loadingFarms")}</Typography>
             </Stack>
           )}
 
           {vm.status === "error" && (
             <Alert
               severity="error"
-              action={<Button color="inherit" size="small" onClick={vm.retry}>Try again</Button>}
+              action={<Button color="inherit" size="small" onClick={vm.retry}>{t("retry")}</Button>}
             >
-              We couldn't load your farms.
+              {t("loadFarmsError")}
             </Alert>
           )}
 

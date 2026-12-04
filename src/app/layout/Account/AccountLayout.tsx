@@ -1,14 +1,15 @@
 // LAYOUT: the frame shared by account-level pages (header, content area, footer).
 // Pages only pass their content as `children`, so they never repeat the header or footer.
-import { Box } from "@mui/material";
+import { Alert, Box, Snackbar } from "@mui/material";
 import type { ReactNode } from "react";
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { LogoutConfirmationDialog } from "../../../shared/components/LogoutConfirmationDialog";
 import { AccountHeader } from "./AccountHeader";
 import { AccountFooter } from "./AccountFooter";
 
 interface Props {
-  onLogout: () => void;
+  onLogout: () => void | Promise<void>;
   helpHref?: string;
   footerNote?: ReactNode;
   backgroundImage?: string;
@@ -22,7 +23,21 @@ export function AccountLayout({
   backgroundImage,
   children,
 }: Props) {
+  const { t } = useTranslation("account");
   const [logoutConfirmOpen, setLogoutConfirmOpen] = useState(false);
+  const [logoutError, setLogoutError] = useState<string | null>(null);
+
+  const confirmLogout = async () => {
+    setLogoutConfirmOpen(false);
+    setLogoutError(null);
+    try {
+      await onLogout();
+    } catch (error) {
+      setLogoutError(
+        error instanceof Error ? error.message : t("logoutError"),
+      );
+    }
+  };
 
   return (
     <Box
@@ -65,11 +80,17 @@ export function AccountLayout({
       <LogoutConfirmationDialog
         open={logoutConfirmOpen}
         onClose={() => setLogoutConfirmOpen(false)}
-        onConfirm={() => {
-          setLogoutConfirmOpen(false);
-          onLogout();
-        }}
+        onConfirm={() => void confirmLogout()}
       />
+      <Snackbar
+        open={Boolean(logoutError)}
+        autoHideDuration={6000}
+        onClose={() => setLogoutError(null)}
+      >
+        <Alert severity="error" onClose={() => setLogoutError(null)}>
+          {logoutError}
+        </Alert>
+      </Snackbar>
     </Box>
   );
 }

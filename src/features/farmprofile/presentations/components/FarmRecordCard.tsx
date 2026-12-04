@@ -1,4 +1,5 @@
 import { Box, Paper, Stack, Typography } from "@mui/material";
+import { useTranslation } from "react-i18next";
 
 const PROFILE_GREEN = "#193F2D";
 const MUTED_TEXT = "#626F60";
@@ -12,11 +13,12 @@ interface Props {
 }
 
 export function FarmRecordCard({ farmId, createdBy, createdAt, updatedAt }: Props) {
+  const { t } = useTranslation("farmProfile");
   const records = [
-    { label: "Farm ID", value: farmId },
-    { label: "Created by", value: createdBy },
-    { label: "Created at", value: createdAt },
-    { label: "Updated at", value: updatedAt },
+    { label: t("farmId"), value: farmId },
+    { label: t("createdBy"), value: createdBy },
+    { label: t("createdAt"), value: createdAt },
+    { label: t("updatedAt"), value: updatedAt },
   ];
 
   return (
@@ -31,7 +33,7 @@ export function FarmRecordCard({ farmId, createdBy, createdAt, updatedAt }: Prop
     >
       <Stack spacing={2}>
         <Typography component="h2" sx={{ color: PROFILE_GREEN, fontSize: 20, fontWeight: 700 }}>
-          Farm record
+          {t("farmRecord")}
         </Typography>
         <Box
           sx={{
