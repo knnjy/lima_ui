@@ -197,9 +197,9 @@ export function useFarmFormViewModel(deps: FarmFormDeps) {
         address_line: values.address_line.trim() || null,
         is_active: values.is_active,
       };
-      const farm = await repository.updateFarm(deps.farmId, farmData);
-      deps.navigate(`/farms/${farm.id}/dashboard`);
-      return farm.id;
+      await repository.updateFarm(deps.farmId, farmData);
+      deps.navigate(`/farms/${deps.farmId}/dashboard`);
+      return deps.farmId;
     } catch (caught) {
       setError(
         caught instanceof Error

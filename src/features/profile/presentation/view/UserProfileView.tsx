@@ -1,6 +1,7 @@
 import {
   Alert,
   Box,
+  CircularProgress,
   Paper,
   Stack,
   Typography,
@@ -82,6 +83,21 @@ export function UserProfileView({ onLogout }: Props) {
           </Typography>
         </Box>
 
+        {vm.isLoading && (
+          <Box sx={{ display: "flex", justifyContent: "center", py: 2 }}>
+            <CircularProgress size={28} aria-label={t("loadingProfile")} />
+          </Box>
+        )}
+        {vm.loadError && (
+          <Alert
+            severity="error"
+            role="alert"
+            aria-live="polite"
+            sx={{ bgcolor: ERROR_BACKGROUND, color: ERROR_TEXT }}
+          >
+            {t("profileLoadError", { detail: vm.loadError })}
+          </Alert>
+        )}
         {vm.storageError && (
           <Alert
             severity="error"

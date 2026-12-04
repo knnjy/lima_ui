@@ -24,34 +24,35 @@ const PROFILE_TINT = "#EEF3E8";
 
 interface Props {
   members: FarmProfileMember[];
-  pendingInvitation: FarmProfileMember;
+  pendingInvitation: FarmProfileMember | null;
   isOwner: boolean;
+  currentUserId: string;
   onInvite: () => void;
 }
 
 function MemberRow({
   member,
+  isCurrentUser = false,
 }: {
   member: FarmProfileMember;
+  isCurrentUser?: boolean;
 }) {
   const { t } = useTranslation("farmProfile");
+
   const isPending = member.status === "Pending";
+
   const translatedRole =
     member.role === "Owner"
       ? t("owner")
       : member.role === "Manager"
         ? t("manager")
         : t("member");
-  const displayName =
-    member.id === "owner"
-      ? t("farmOwner")
-      : member.id === "manager"
-        ? t("farmManager")
-        : member.id === "member"
-          ? t("farmMember")
-          : member.id === "pending-invitation"
-            ? t("invitedMember")
-            : member.name;
+
+  const displayName = isCurrentUser
+    ? "You"
+    : member.id === "pending-invitation"
+      ? t("invitedMember")
+      : member.name || t("farmMember");
 
   return (
     <Box
@@ -111,6 +112,7 @@ export function FarmMembersCard({
   members,
   pendingInvitation,
   isOwner,
+  currentUserId,
   onInvite,
 }: Props) {
   const { t } = useTranslation("farmProfile");
@@ -182,9 +184,16 @@ export function FarmMembersCard({
         ))}
       </Box>
       {members.map((member) => (
-        <MemberRow key={member.id} member={member} />
+        <MemberRow
+          key={member.id}
+          member={member}
+          isCurrentUser={member.userId === currentUserId}
+        />
       ))}
-      {pendingInvitation && <MemberRow member={pendingInvitation} />}
+
+      {pendingInvitation && (
+        <MemberRow member={pendingInvitation} />
+      )}
       <Typography
         sx={{
           px: { xs: 2.25, sm: 3 },

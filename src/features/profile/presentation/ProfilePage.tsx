@@ -48,6 +48,8 @@ const translations = {
     saved: "Profile changes saved in this preview.",
     storageError: "Profile storage issue: {{detail}}",
     storageWriteError: "Profile data could not be saved in this browser.",
+    profileLoadError: "Profile could not be loaded: {{detail}}",
+    loadingProfile: "Loading profile",
   },
   tl: {
     title: "Profile ng user",
@@ -94,6 +96,8 @@ const translations = {
     saved: "Na-save ang mga pagbabago sa profile para sa preview na ito.",
     storageError: "Problema sa pag-save ng profile: {{detail}}",
     storageWriteError: "Hindi na-save ang profile sa browser na ito.",
+    profileLoadError: "Hindi ma-load ang profile: {{detail}}",
+    loadingProfile: "Nilo-load ang profile",
   },
 } as const;
 

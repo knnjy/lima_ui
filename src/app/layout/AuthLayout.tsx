@@ -19,9 +19,7 @@ export default function AuthLayout({
   children,
   title,
   subtitle,
-  mode = 'sign-up',
 }: AuthLayoutProps) {
-  const isSignIn = mode === 'sign-in';
 
   return (
     <Box

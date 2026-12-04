@@ -1,11 +1,13 @@
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import i18n from "../../../../app/localization/i18n";
+import { profileRepositoriesImpl } from "../../model/repositories/profileRepositoriesImpl";
 import {
   emptyUserProfile,
   publishUserProfilePreview,
   readUserProfile,
   writeUserProfile,
+  type ProfileGender,
   type ProfileLanguage,
   type UserProfileData,
 } from "../../model/userProfileStorage";
@@ -23,6 +25,21 @@ function todayLocalDate(): string {
   ].join("-");
 }
 
+function mapGender(value: string | null): ProfileGender {
+  const normalized = value?.trim().toLowerCase();
+  if (normalized === "female") return "female";
+  if (normalized === "male") return "male";
+  if (
+    normalized === "prefer-not-to-say" ||
+    normalized === "prefer not to say"
+  ) return "prefer-not-to-say";
+  return "";
+}
+
+function mapLanguage(value: string | null | undefined): ProfileLanguage {
+  return value?.trim().toLowerCase().startsWith("tl") ? "tl" : "en";
+}
+
 function downscalePhoto(file: File): Promise<string> {
   const objectUrl = URL.createObjectURL(file);
 
@@ -38,6 +55,7 @@ function downscalePhoto(file: File): Promise<string> {
         if (!context) {
           throw new Error("This browser could not prepare the selected photo.");
         }
+
         context.drawImage(image, 0, 0, canvas.width, canvas.height);
         resolve(canvas.toDataURL(file.type));
       } catch (error) {
@@ -75,11 +93,65 @@ export function useUserProfileViewModel(
   );
   const [savedConfirmation, setSavedConfirmation] = useState(false);
   const [hasNotifications, setHasNotifications] = useState(true);
+  const [isLoading, setIsLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     void i18n.changeLanguage(savedProfile.language);
   }, [savedProfile.language]);
+
+  useEffect(() => {
+    let active = true;
+
+    const loadProfile = async () => {
+      try {
+        const response = await profileRepositoriesImpl.getProfileView();
+        if (!active) return;
+
+        const localProfile =
+          initialRead.ok && initialRead.value
+            ? initialRead.value
+            : emptyUserProfile(
+                mapLanguage(response.preferences?.language_code),
+              );
+        const apiProfile: UserProfileData = {
+          firstName: response.profile?.first_name?.trim() ?? localProfile.firstName,
+          lastName: response.profile?.last_name?.trim() ?? localProfile.lastName,
+          middleName:
+            response.profile?.middle_name?.trim() ?? localProfile.middleName,
+          suffix: response.profile?.suffix?.trim() ?? localProfile.suffix,
+          birthDate: response.profile?.birth_date ?? localProfile.birthDate,
+          gender: response.profile?.gender
+            ? mapGender(response.profile.gender)
+            : localProfile.gender,
+          photoDataUrl: localProfile.photoDataUrl,
+          language: response.preferences?.language_code
+            ? mapLanguage(response.preferences.language_code)
+            : localProfile.language,
+        };
+
+        setSavedProfile(apiProfile);
+        setDraft(apiProfile);
+        setLoadError(null);
+        publishUserProfilePreview(apiProfile);
+      } catch (error) {
+        if (!active) return;
+        setLoadError(
+          error instanceof Error
+            ? error.message
+            : t("profileLoadError"),
+        );
+      } finally {
+        if (active) setIsLoading(false);
+      }
+    };
+
+    void loadProfile();
+    return () => {
+      active = false;
+    };
+  }, [initialRead, t]);
 
   const updateField = <K extends keyof UserProfileData>(
     field: K,
@@ -181,6 +253,8 @@ export function useUserProfileViewModel(
 
   return {
     draft,
+    isLoading,
+    loadError,
     fullName,
     initials,
     savedConfirmation,

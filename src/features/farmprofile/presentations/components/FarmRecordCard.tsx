@@ -12,11 +12,10 @@ interface Props {
   updatedAt: string;
 }
 
-export function FarmRecordCard({ farmId, createdBy, createdAt, updatedAt }: Props) {
+export function FarmRecordCard({createdAt, updatedAt }: Props) {
   const { t } = useTranslation("farmProfile");
   const records = [
-    { label: t("farmId"), value: farmId },
-    { label: t("createdBy"), value: createdBy },
+
     { label: t("createdAt"), value: createdAt },
     { label: t("updatedAt"), value: updatedAt },
   ];

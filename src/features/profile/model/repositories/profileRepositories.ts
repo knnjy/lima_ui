@@ -1,4 +1,5 @@
 import type { ProfileCreateRequest } from "../entities/profileCreateRequest";
+import type { UserProfileResponse } from "../entities/profileResponse";
 
 export interface ProfileStatus {
     has_profile: boolean;
@@ -8,5 +9,6 @@ export interface ProfileStatus {
 export interface ProfileRepositories {
     getProfileStatus(): Promise<ProfileStatus>;
 
+    getProfileView(): Promise<UserProfileResponse>;
     createProfile(payload: ProfileCreateRequest): Promise<unknown>;
 }

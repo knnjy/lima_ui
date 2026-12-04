@@ -52,12 +52,11 @@ export const supabaseFarmsRepository: FarmsRepository = {
     return toFarmItem("data" in data ? data.data : data);
   },
 
-  async updateFarm(farmId: string, farmData: FarmUpdate) {
-    const data = await apiClient.patch<FarmApiItem | FarmApiEnvelope>(
+  async updateFarm(farmId: string, farmData: FarmUpdate): Promise<void> {
+    await apiClient.patch<unknown>(
       FarmEndpoints.update(farmId),
       farmData,
     );
-    return toFarmItem("data" in data ? data.data : data);
   },
   
   async acceptInvitation(invitationId: string) {

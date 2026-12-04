@@ -9,7 +9,7 @@ export interface FarmsRepository {
   getMyFarms(): Promise<FarmItem[]>;
   createFarm(farmData: FarmCreate): Promise<FarmCreateResult>;
   getFarmById?(farmId: string): Promise<FarmItem>;
-  updateFarm?(farmId: string, farmData: FarmUpdate): Promise<FarmItem>;
+  updateFarm?(farmId: string, farmData: FarmUpdate): Promise<void>;
 
   acceptInvitation(invitationId: string): Promise<void>;
   declineInvitation(invitationId: string): Promise<void>;

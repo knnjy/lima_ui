@@ -76,7 +76,7 @@ export function FarmIntroCard({ name, status }: Props) {
           </Typography>
         </Box>
         <Chip
-          label={t(status === "Active" ? "active" : "inactive")}
+          label={status}
           size="small"
           sx={{
             alignSelf: { xs: "flex-start", sm: "center" },

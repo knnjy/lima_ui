@@ -1,5 +1,6 @@
 import { apiClient } from "../../../../app/providers/clients/api_client";
 import { InvitationEndpoints } from "../../../../app/providers/endpoints/InvitationEndpoints";
+import type { InviteMemberRequest } from "../../../farmprofile/model/entities/inviteMemberRequest";
 import type {
   declineInvitation,
   FarmInvitationDetailsResponse,
@@ -20,6 +21,14 @@ export const InvitationRepositoryImp: InvitationRepository = {
     );
   },
   
+  async createInvitation(farmId: string, data: InviteMemberRequest) {
+    await apiClient.post<void>(InvitationEndpoints.create(farmId), {
+      role_id: data.roleId,
+      email: data.email,
+      expires_at: data.expiresAt.toISOString(),
+    });
+  },
+
   async acceptInvitation(invitationToken: string) {
     await apiClient.post<void>(InvitationEndpoints.accept, {
       invitation_token: invitationToken,
