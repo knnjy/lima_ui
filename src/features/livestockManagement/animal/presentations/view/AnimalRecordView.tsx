@@ -26,6 +26,7 @@ import { tokens } from "../../../../../shared/theme/tokens";
 import {
   type AnimalLifecycleEvent,
   type AnimalRecord,
+  type AnimalVaccinationRecord,
   type CreateAnimalLifecycleEventPayload,
 } from "../../model/entities/Animal";
 import {
@@ -36,6 +37,7 @@ import { supabaseAnimalRepository } from "../../model/repositories/supabaseAnima
 import { supabaseSpeciesRepository } from "../../model/repositories/supabaseSpeciesRepository";
 import { AnimalFormDialog } from "../components/AnimalFormDialog";
 import { WeightHistoryCard } from "../../../presentations/components/WeightHistoryCard";
+import { VaccinationHistoryCard } from "../../../presentations/components/VaccinationHistoryCard";
 
 type LoadStatus = "loading" | "ready" | "error" | "notFound";
 
@@ -183,6 +185,7 @@ export function AnimalRecordView() {
   const navigate = useNavigate();
   const [animal, setAnimal] = useState<AnimalRecord | null>(null);
   const [history, setHistory] = useState<AnimalLifecycleEvent[]>([]);
+  const [vaccinations, setVaccinations] = useState<AnimalVaccinationRecord[]>([]);
   const [species, setSpecies] = useState<SpeciesRecord[]>([]);
   const [status, setStatus] = useState<LoadStatus>("loading");
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -201,12 +204,14 @@ export function AnimalRecordView() {
       if (!response.data || getAnimalId(response.data) !== animalId) {
         setAnimal(null);
         setHistory([]);
+        setVaccinations([]);
         setStatus("notFound");
         return;
       }
 
       setAnimal(response.data);
       setHistory(response.history);
+      setVaccinations(response.vaccinations);
       try {
         setSpecies(await supabaseSpeciesRepository.getSpecies());
       } catch {
@@ -334,16 +339,16 @@ export function AnimalRecordView() {
 
   const detailFields = animal
     ? [
-        ["Identifier number", readAnimalField(animal, ["identifier_number", "tag"])],
-        ["Animal record", getAnimalId(animal)],
-        ["Current status", currentStatus],
-        ["Species", speciesName],
-        ["Breed", breed],
-        ["Sex", sex],
-        ["Birth date", birthDateLabel],
-        ["Age", getAge(birthDate)],
-        ["Current group", group],
-      ].filter((field): field is [string, string] => Boolean(field[1]))
+      ["Identifier number", readAnimalField(animal, ["identifier_number", "tag"])],
+      ["Animal record", getAnimalId(animal)],
+      ["Current status", currentStatus],
+      ["Species", speciesName],
+      ["Breed", breed],
+      ["Sex", sex],
+      ["Birth date", birthDateLabel],
+      ["Age", getAge(birthDate)],
+      ["Current group", group],
+    ].filter((field): field is [string, string] => Boolean(field[1]))
     : [];
   const createdAt = formatDateTime(animal?.created_at);
   const updatedAt = formatDateTime(animal?.updated_at);
@@ -536,11 +541,6 @@ export function AnimalRecordView() {
             )}
           </Paper>
 
-          <WeightHistoryCard
-            target={{ animal_id: animalId }}
-            targetName={animalName}
-          />
-
           <Paper variant="outlined" sx={{ p: 2.5, borderRadius: 3 }}>
             <Stack
               direction={{ xs: "column", sm: "row" }}
@@ -615,33 +615,17 @@ export function AnimalRecordView() {
               </Stack>
             )}
           </Paper>
+          
+          <WeightHistoryCard
+            target={{ animal_id: animalId }}
+            targetName={animalName}
+          />
 
-          <Paper variant="outlined" sx={{ p: 2.5, borderRadius: 3 }}>
-            <Typography variant="h6" component="h2" fontWeight={700}>
-              Record change history
-            </Typography>
-            <Typography color="text.secondary" sx={{ mt: 1.5 }}>
-              Change history is not available for this animal yet.
-            </Typography>
-          </Paper>
-
-          <Paper variant="outlined" sx={{ p: 2.5, borderRadius: 3 }}>
-            <Typography variant="h6" component="h2" fontWeight={700}>
-              Continue {animalName}&apos;s care
-            </Typography>
-            <Stack
-              direction={{ xs: "column", sm: "row" }}
-              spacing={1.5}
-              sx={{ mt: 1.5 }}
-            >
-              <Button
-                variant="outlined"
-                onClick={() => navigate(`/farms/${farmId}/health-records`)}
-              >
-                View health &amp; care
-              </Button>
-            </Stack>
-          </Paper>
+          <VaccinationHistoryCard
+            subjectName={animalName}
+            subjectType="animal"
+            records={vaccinations}
+          />
 
           {(createdAt || updatedAt) && (
             <Typography variant="caption" color="text.secondary">

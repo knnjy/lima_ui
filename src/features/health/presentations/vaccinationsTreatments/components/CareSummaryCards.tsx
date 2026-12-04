@@ -1,11 +1,14 @@
 import { Box, Paper, Typography } from "@mui/material";
 
 interface Props {
-  scheduleCount: number;
   dueCount: number;
+  vaccinationRecordCount: number;
 }
 
-export function CareSummaryCards({ scheduleCount, dueCount }: Props) {
+export function CareSummaryCards({
+  dueCount,
+  vaccinationRecordCount,
+}: Props) {
   const metrics = [
     {
       label: "Related observation",
@@ -13,9 +16,12 @@ export function CareSummaryCards({ scheduleCount, dueCount }: Props) {
       description: "No observation linked",
     },
     {
-      label: "Care action recorded",
-      value: String(scheduleCount),
-      description: "No treatment records",
+      label: "Vaccination records",
+      value: String(vaccinationRecordCount),
+      description:
+        vaccinationRecordCount === 1
+          ? "Administered vaccine"
+          : "Administered vaccines",
     },
     {
       label: "Next vaccination due",

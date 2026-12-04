@@ -1,4 +1,5 @@
 import type { PageMetaApi } from "../../../../../shared/model/PageMetaApi";
+import type { AnimalVaccinationRecord } from "../../../animal/model/entities/Animal";
 
 export interface CreateAnimalGroupPayload {
   farm_id: string;
@@ -56,6 +57,7 @@ export interface AnimalGroupLifecycleEvent extends Record<string, unknown> {
 
 export interface AnimalGroupDetailApiResponse {
   data: AnimalGroupRecord;
+  vaccinations: AnimalVaccinationRecord[];
   history: AnimalGroupLifecycleEvent[];
   history_total: number;
 }

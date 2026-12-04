@@ -1,4 +1,10 @@
-import { Alert, Button, CircularProgress, Stack, Typography } from "@mui/material";
+import {
+  Alert,
+  Button,
+  CircularProgress,
+  Stack,
+  Typography,
+} from "@mui/material";
 import { useCallback, useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { supabaseAnimalRepository } from "../../model/repositories/supabaseAnimalRepository";
@@ -21,6 +27,10 @@ export function AnimalView() {
   const [species, setSpecies] = useState<SpeciesRecord[]>([]);
   const [status, setStatus] = useState<"loading" | "ready" | "error">("loading");
   const [loadError, setLoadError] = useState<string | null>(null);
+  const [groupCountStatus, setGroupCountStatus] = useState<
+    "loading" | "ready" | "error"
+  >("loading");
+  const [groupCountError, setGroupCountError] = useState<string | null>(null);
   const [addOpen, setAddOpen] = useState(false);
   const [reviewCount, setReviewCount] = useState(0);
   const [reviewSummary, setReviewSummary] = useState<string | null>(null);
@@ -30,22 +40,53 @@ export function AnimalView() {
   const [reviewError, setReviewError] = useState<string | null>(null);
 
   const load = useCallback(async () => {
+    if (!farmId) {
+      setLoadError("A farm must be selected to load animal records.");
+      setStatus("error");
+      return;
+    }
+
     setStatus("loading");
     setLoadError(null);
     try {
-      const [speciesList, countResponse, groupCountResponse] = await Promise.all([
+      const [speciesList, countResponse] = await Promise.all([
         supabaseSpeciesRepository.getSpecies(),
         supabaseAnimalRepository.getAnimalSpeciesCounts(farmId),
-        supabaseAnimalGroupRepository.getAnimalGroupSpeciesCounts(farmId),
       ]);
       setSpecies(speciesList);
       setSpeciesCounts(countResponse.data);
-      setGroupSpeciesCounts(groupCountResponse.data);
       setTotalAnimalCount(countResponse.total_animal_count);
       setStatus("ready");
     } catch (error) {
       setLoadError(error instanceof Error ? error.message : "Unexpected error while loading animals.");
       setStatus("error");
+    }
+  }, [farmId]);
+
+  const loadGroupCounts = useCallback(async () => {
+    if (!farmId) {
+      setGroupCountStatus("error");
+      setGroupCountError(
+        "A farm must be selected to load animal group counts.",
+      );
+      return;
+    }
+
+    setGroupCountStatus("loading");
+    setGroupCountError(null);
+    try {
+      const response =
+        await supabaseAnimalGroupRepository.getAnimalGroupSpeciesCounts(farmId);
+      setGroupSpeciesCounts(response.data);
+      setGroupCountStatus("ready");
+    } catch (error) {
+      setGroupSpeciesCounts([]);
+      setGroupCountError(
+        error instanceof Error
+          ? error.message
+          : "We couldn't load animal group counts.",
+      );
+      setGroupCountStatus("error");
     }
   }, [farmId]);
 
@@ -93,6 +134,7 @@ export function AnimalView() {
   }, [farmId]);
 
   useEffect(() => { void load(); }, [load]);
+  useEffect(() => { void loadGroupCounts(); }, [loadGroupCounts]);
   useEffect(() => { void loadHealthReview(); }, [loadHealthReview]);
 
   return (
@@ -102,12 +144,14 @@ export function AnimalView() {
         groupSpeciesCounts={status === "ready" ? groupSpeciesCounts : []}
         totalAnimalCount={status === "ready" ? totalAnimalCount : 0}
         animalDataStatus={status}
+        animalDataError={loadError}
         species={species}
         reviewCount={reviewCount}
         reviewSummary={reviewSummary}
         reviewStatus={reviewStatus}
         reviewError={reviewError}
         onAddAnimal={() => setAddOpen(true)}
+        onRetryAnimalData={() => void load()}
         onSelectSpecies={(speciesId, speciesName) =>
           navigate(
             `/farms/${farmId}/livestock/animals/${encodeURIComponent(speciesId)}?name=${encodeURIComponent(speciesName)}`,
@@ -122,20 +166,21 @@ export function AnimalView() {
             <Typography>Loading animals…</Typography>
           </Stack>
         )}
-        {status === "error" && (
+        {groupCountStatus === "error" && (
           <Alert
-            severity="error"
+            severity="warning"
             action={
               <Button
                 color="inherit"
                 size="small"
-                onClick={() => void load()}
+                onClick={() => void loadGroupCounts()}
               >
-                Try again
+                Retry
               </Button>
             }
           >
-            {loadError ? `We couldn't load the animals: ${loadError}` : "We couldn't load the animals for your account."}
+            Animal group counts are unavailable
+            {groupCountError ? `: ${groupCountError}` : "."}
           </Alert>
         )}
         {status === "ready" && totalAnimalCount === 0 && (

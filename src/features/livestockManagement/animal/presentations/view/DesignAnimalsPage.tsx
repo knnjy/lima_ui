@@ -5,6 +5,7 @@ import {
   PetsOutlined as PetsOutlinedIcon,
 } from "@mui/icons-material";
 import {
+  Alert,
   Box,
   Button,
   Card,
@@ -38,12 +39,14 @@ interface Props {
   groupSpeciesCounts: AnimalGroupSpeciesCount[];
   totalAnimalCount: number;
   animalDataStatus: "loading" | "ready" | "error";
+  animalDataError: string | null;
   species: SpeciesRecord[];
   reviewCount: number;
   reviewSummary: string | null;
   reviewStatus: "loading" | "ready" | "error";
   reviewError: string | null;
   onAddAnimal: () => void;
+  onRetryAnimalData: () => void;
   onSelectSpecies: (speciesId: string, speciesName: string) => void;
   onReviewHealth: () => void;
   onRetryHealthReview: () => void;
@@ -113,12 +116,14 @@ export function DesignAnimalsPage({
   groupSpeciesCounts,
   totalAnimalCount,
   animalDataStatus,
+  animalDataError,
   species,
   reviewCount,
   reviewSummary,
   reviewStatus,
   reviewError,
   onAddAnimal,
+  onRetryAnimalData,
   onSelectSpecies,
   onReviewHealth,
   onRetryHealthReview,
@@ -176,6 +181,25 @@ export function DesignAnimalsPage({
           p: { xs: 2, sm: 2.5, md: 3 },
         }}
       >
+        {animalDataStatus === "error" && (
+          <Alert
+            severity="error"
+            action={
+              <Button
+                color="inherit"
+                size="small"
+                onClick={onRetryAnimalData}
+              >
+                Try again
+              </Button>
+            }
+          >
+            {animalDataError
+              ? `We couldn't load the animals: ${animalDataError}`
+              : "We couldn't load the animals for your account."}
+          </Alert>
+        )}
+
         <AnimalHealthReviewCard
           status={reviewStatus}
           count={reviewCount}

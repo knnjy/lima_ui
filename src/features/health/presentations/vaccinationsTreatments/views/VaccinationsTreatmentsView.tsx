@@ -4,6 +4,10 @@ import { useCallback, useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { FarmOverviewBanner } from "../../../../livestockManagement/presentations/components/FarmOverviewBanner";
 import type { VaccineCatalogResponse } from "../../../model/entities/HealthCatalog";
+import type {
+  VaccinationRecordCreate,
+  VaccinationRecordListResponse,
+} from "../../../model/entities/vaccinationScheduleDTO";
 import { healthCatalogRepositoriesImpl } from "../../../model/repositories/healthCatalogRepositoriesImpl";
 import { vaccinationScheduleRepositoriesImpl } from "../../../model/repositories/vaccinationScheduleRepositoriesImpl";
 import type { VaccinationScheduleCreate } from "../../../model/entities/vaccinationScheduleDTO";
@@ -15,7 +19,7 @@ import {
 import { CareSummaryCards } from "../components/CareSummaryCards";
 import { HealthRecordTabs } from "../components/HealthRecordTabs";
 import { ScheduleGuidance } from "../components/ScheduleGuidance";
-import { TreatmentLog } from "../components/TreatmentLog";
+import { VaccinationLog } from "../components/VaccinationLog";
 import { VaccinationScheduleDialogs } from "../components/VaccinationScheduleDialogs";
 import { VaccinationScheduleTable } from "../components/VaccinationScheduleTable";
 
@@ -23,13 +27,18 @@ export function VaccinationsTreatmentsView() {
   const { farmId } = useParams<"farmId">();
   const navigate = useNavigate();
   const [schedules, setSchedules] = useState<ApiRecord[]>([]);
+  const [vaccinationRecords, setVaccinationRecords] =
+    useState<VaccinationRecordListResponse | null>(null);
   const [vaccineNames, setVaccineNames] = useState<Map<string, string>>(new Map());
   const [vaccineCatalog, setVaccineCatalog] = useState<VaccineCatalogResponse[]>([]);
   const [addScheduleOpen, setAddScheduleOpen] = useState(false);
   const [savingSchedule, setSavingSchedule] = useState(false);
   const [scheduleError, setScheduleError] = useState<string | null>(null);
+  const [savingRecord, setSavingRecord] = useState(false);
+  const [recordCreateError, setRecordCreateError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
+  const [recordsError, setRecordsError] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     if (!farmId) {
@@ -40,14 +49,26 @@ export function VaccinationsTreatmentsView() {
 
     setLoading(true);
     setLoadError(null);
+    setRecordsError(null);
     try {
-      const [scheduleResult, vaccineResult] = await Promise.allSettled([
+      const [scheduleResult, recordsResult, vaccineResult] = await Promise.allSettled([
         vaccinationScheduleRepositoriesImpl.listSchedules(farmId),
+        vaccinationScheduleRepositoriesImpl.listRecords(farmId),
         healthCatalogRepositoriesImpl.getVaccines(),
       ]);
       setVaccineCatalog(
         vaccineResult.status === "fulfilled" ? vaccineResult.value.data : [],
       );
+      if (recordsResult.status === "fulfilled") {
+        setVaccinationRecords(recordsResult.value);
+      } else {
+        setVaccinationRecords(null);
+        setRecordsError(
+          recordsResult.reason instanceof Error
+            ? recordsResult.reason.message
+            : "We couldn't load vaccination records.",
+        );
+      }
       if (scheduleResult.status === "fulfilled") {
         setSchedules(readRecords(scheduleResult.value));
       } else {
@@ -103,6 +124,28 @@ export function VaccinationsTreatmentsView() {
       return false;
     } finally {
       setSavingSchedule(false);
+    }
+  };
+
+  const createVaccinationRecord = async (
+    payload: VaccinationRecordCreate,
+  ): Promise<boolean> => {
+    if (!farmId) return false;
+    setSavingRecord(true);
+    setRecordCreateError(null);
+    try {
+      await vaccinationScheduleRepositoriesImpl.createRecord(farmId, payload);
+      await load();
+      return true;
+    } catch (error) {
+      setRecordCreateError(
+        error instanceof Error
+          ? error.message
+          : "We couldn't create the vaccination record.",
+      );
+      return false;
+    } finally {
+      setSavingRecord(false);
     }
   };
 
@@ -162,7 +205,10 @@ export function VaccinationsTreatmentsView() {
         </Alert>
       )}
 
-      <CareSummaryCards scheduleCount={schedules.length} dueCount={dueCount} />
+      <CareSummaryCards
+        dueCount={dueCount}
+        vaccinationRecordCount={vaccinationRecords?.meta.total ?? 0}
+      />
 
       <VaccinationScheduleTable
         schedules={schedules}
@@ -170,7 +216,18 @@ export function VaccinationsTreatmentsView() {
         loading={loading}
         onAddSchedule={() => setAddScheduleOpen(true)}
       />
-      <TreatmentLog />
+      <VaccinationLog
+        farmId={farmId ?? ""}
+        response={vaccinationRecords}
+        vaccineNames={vaccineNames}
+        vaccineCatalog={vaccineCatalog}
+        schedules={schedules}
+        loading={loading}
+        error={recordsError}
+        saving={savingRecord}
+        createError={recordCreateError}
+        onCreate={createVaccinationRecord}
+      />
       <ScheduleGuidance />
       <VaccinationScheduleDialogs
         farmId={farmId ?? ""}

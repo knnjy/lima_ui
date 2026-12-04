@@ -81,6 +81,18 @@ export interface AnimalLifecycleEvent extends Record<string, unknown> {
   remarks?: string | null;
 }
 
+export interface AnimalVaccinationRecord {
+  vaccination_id: string;
+  schedule_id: string | null;
+  created_by: string;
+  vaccine_id: string;
+  vaccinator: string | null;
+  dosage_given: string | null;
+  outcome: string | null;
+  vaccinated_on: string;
+  remarks: string | null;
+}
+
 export interface CreateAnimalLifecycleEventPayload {
   event_type: string;
   event_date: string;
@@ -90,6 +102,7 @@ export interface CreateAnimalLifecycleEventPayload {
 export interface AnimalDetailApiResponse {
   farm_name?: string;
   data: AnimalRecord;
+  vaccinations: AnimalVaccinationRecord[];
   history: AnimalLifecycleEvent[];
 }
 

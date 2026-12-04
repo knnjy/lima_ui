@@ -86,6 +86,23 @@ export interface VaccinationRecordResponse {
 }
 
 // ==========================================
+// VACCINATION RECORD CREATE
+// ==========================================
+
+export interface VaccinationRecordCreate {
+  animal_id?: string | null;
+  animal_group_id?: string | null;
+  schedule_id?: string | null;
+  vaccine_id: string;
+  vaccinator?: string | null;
+  dosage_given?: string | null;
+  outcome?: string | null;
+  head_count_vaccinated?: number;
+  vaccinated_on?: string;
+  remarks?: string | null;
+}
+
+// ==========================================
 // VACCINATION RECORD LIST RESPONSE
 // ==========================================
 

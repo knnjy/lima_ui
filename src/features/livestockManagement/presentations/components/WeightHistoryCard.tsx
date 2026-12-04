@@ -157,7 +157,7 @@ export function WeightHistoryCard({ target, targetName }: Props) {
         >
           <Box>
             <Typography variant="h6" component="h2" fontWeight={700}>
-              {targetName} · Weight history
+              Weight history (kg)
             </Typography>
             <Typography variant="body2" color="text.secondary">
               {meta.total} {meta.total === 1 ? "record" : "records"}

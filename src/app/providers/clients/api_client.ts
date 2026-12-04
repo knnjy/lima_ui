@@ -102,9 +102,32 @@ async function request<T>(
   return response.json() as Promise<T>;
 }
 
+const getRetryDelaysMs = [250, 750];
+const retryableGetStatuses = new Set([500, 502, 503, 504]);
+
+async function getWithRetry<T>(
+  path: string,
+  options?: ApiRequestOptions,
+  retryIndex = 0,
+): Promise<T> {
+  try {
+    return await request<T>(path, { ...options, method: 'GET' });
+  } catch (error) {
+    const retryable =
+      error instanceof TypeError ||
+      (error instanceof ApiError && retryableGetStatuses.has(error.status));
+    const delay = getRetryDelaysMs[retryIndex];
+
+    if (!retryable || delay === undefined) throw error;
+
+    await new Promise((resolve) => setTimeout(resolve, delay));
+    return getWithRetry<T>(path, options, retryIndex + 1);
+  }
+}
+
 export const apiClient = {
   get<T>(path: string, options?: ApiRequestOptions) {
-    return request<T>(path, { ...options, method: 'GET' });
+    return getWithRetry<T>(path, options);
   },
   post<T>(path: string, body?: unknown, options?: ApiRequestOptions) {
     return request<T>(path, {

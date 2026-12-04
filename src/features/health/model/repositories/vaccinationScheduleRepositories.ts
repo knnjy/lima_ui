@@ -1,5 +1,8 @@
 import type {
   VaccinationScheduleCreate,
+  VaccinationRecordCreate,
+  VaccinationRecordListResponse,
+  VaccinationRecordResponse,
   VaccinationScheduleListResponse,
   VaccinationScheduleResponse,
   VaccinationScheduleStatusUpdate,
@@ -8,6 +11,11 @@ import type {
 
 export interface VaccinationRepository {
   listSchedules(farmId: string): Promise<VaccinationScheduleListResponse>;
+  listRecords(farmId: string): Promise<VaccinationRecordListResponse>;
+  createRecord(
+    farmId: string,
+    payload: VaccinationRecordCreate,
+  ): Promise<VaccinationRecordResponse>;
   createSchedule(
     farmId: string,
     payload: VaccinationScheduleCreate,
