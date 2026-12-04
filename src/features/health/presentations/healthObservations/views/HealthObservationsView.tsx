@@ -20,8 +20,8 @@ import type {
 import type { SymptomCatalogResponse } from "../../../model/entities/HealthCatalog";
 import type { AnimalCatalogItem } from "../../../../livestockManagement/animal/model/entities/Animal";
 import type { AnimalGroupCatalogItem } from "../../../../livestockManagement/animalGroup/model/entities/AnimalGroup";
-import { apiHealthRepository } from "../../../model/repositories/HealthRepositoryImpl";
 import { healthCatalogRepositoriesImpl } from "../../../model/repositories/healthCatalogRepositoriesImpl";
+import { healthObservationRepositoriesImpl } from "../../../model/repositories/healthObservationRepositoriesImpl";
 import { supabaseAnimalRepository } from "../../../../livestockManagement/animal/model/repositories/supabaseAnimalRepository";
 import { supabaseAnimalGroupRepository } from "../../../../livestockManagement/animalGroup/model/repositories/supabaseAnimalGroupRepository";
 import { HealthObservationDetailPanel } from "../components/HealthObservationDetailPanel";
@@ -72,7 +72,8 @@ export function HealthObservationsView() {
     setLoadStatus("loading");
     setLoadError(null);
     try {
-      const response = await apiHealthRepository.listObservations(farmId);
+      const response =
+        await healthObservationRepositoriesImpl.listByFarm(farmId);
       setObservations(response.data);
       setLoadStatus("ready");
     } catch (error) {
@@ -112,6 +113,10 @@ export function HealthObservationsView() {
                 identifier_number:
                   observation.animal_identifier_number ?? null,
                 name: observation.animal_name ?? null,
+                species_id:
+                  typeof observation.species_id === "number"
+                    ? observation.species_id
+                    : null,
               })),
           );
         }
@@ -155,8 +160,8 @@ export function HealthObservationsView() {
     setDetailError(null);
     setObservationDetail(null);
 
-    apiHealthRepository
-      .getObservationById(farmId, selectedObservationId)
+    healthObservationRepositoriesImpl
+      .getDetail(farmId, selectedObservationId)
       .then((detail) => {
         if (active) setObservationDetail(detail);
       })
@@ -209,7 +214,7 @@ export function HealthObservationsView() {
     setSaving(true);
     setAddError(null);
     try {
-      await apiHealthRepository.createObservation(farmId, {
+      await healthObservationRepositoriesImpl.createObservation(farmId, {
         ...(targetType === "Animal group"
           ? {
               animal_group_id: targetId.trim(),

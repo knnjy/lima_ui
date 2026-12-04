@@ -23,6 +23,7 @@ export interface UpdateAnimalGroupPayload {
 export interface AnimalGroupCatalogItem {
   animal_group_id: string;
   group_name: string;
+  species_id?: number | null;
 }
 
 export interface AnimalGroupCatalogResponse {

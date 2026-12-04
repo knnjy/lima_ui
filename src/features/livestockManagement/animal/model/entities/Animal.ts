@@ -47,6 +47,7 @@ export interface AnimalCatalogItem {
   animal_id: string;
   identifier_number: string | null;
   name: string | null;
+  species_id: number | null;
 }
 
 export interface AnimalCatalogResponse {

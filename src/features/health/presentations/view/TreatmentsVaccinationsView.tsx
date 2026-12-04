@@ -26,8 +26,14 @@ import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { FarmOverviewBanner } from "../../../livestockManagement/presentations/components/FarmOverviewBanner";
 import { tokens } from "../../../../shared/theme/tokens";
-import { apiHealthRepository } from "../../model/repositories/HealthRepositoryImpl";
-import type { CreateVaccinationSchedulePayload, UpdateVaccinationScheduleStatusPayload } from "../../model/repositories/HealthRepository";
+import {
+  healthCatalogRepositoriesImpl,
+} from "../../model/repositories/healthCatalogRepositoriesImpl";
+import { vaccinationScheduleRepositoriesImpl } from "../../model/repositories/vaccinationScheduleRepositoriesImpl";
+import type {
+  VaccinationScheduleCreate,
+  VaccinationScheduleStatusUpdate,
+} from "../../model/entities/vaccinationScheduleDTO";
 
 type ApiRecord = Record<string, unknown>;
 
@@ -78,8 +84,8 @@ export function TreatmentsVaccinationsView() {
     setLoading(true);
     setLoadError(null);
     const [scheduleResult, vaccineResult] = await Promise.allSettled([
-      apiHealthRepository.listVaccinationSchedules(farmId),
-      apiHealthRepository.listVaccines(),
+      vaccinationScheduleRepositoriesImpl.listSchedules(farmId),
+      healthCatalogRepositoriesImpl.getVaccines(),
     ]);
     if (scheduleResult.status === "fulfilled") {
       setSchedules(readRecords(scheduleResult.value));
@@ -108,7 +114,7 @@ export function TreatmentsVaccinationsView() {
     if (!farmId) return;
     setSavingSchedule(true);
     setScheduleError(null);
-    const payload: CreateVaccinationSchedulePayload = {
+    const payload: VaccinationScheduleCreate = {
       animal_id: scheduleForm.animal_id.trim(),
       vaccine_id: scheduleForm.vaccine_id,
       dosage: scheduleForm.dosage.trim(),
@@ -117,7 +123,7 @@ export function TreatmentsVaccinationsView() {
       remarks: scheduleForm.remarks.trim() || null,
     };
     try {
-      await apiHealthRepository.createVaccinationSchedule(farmId, payload);
+      await vaccinationScheduleRepositoriesImpl.createSchedule(farmId, payload);
       setAddScheduleOpen(false);
       setScheduleForm({ animal_id: "", vaccine_id: "", dosage: "", due_date: "", interval_days: "", remarks: "" });
       await load();
@@ -134,9 +140,13 @@ export function TreatmentsVaccinationsView() {
     if (!farmId || !scheduleId) return;
     setSavingSchedule(true);
     setScheduleError(null);
-    const payload: UpdateVaccinationScheduleStatusPayload = { status: "done", ...completionForm };
+    const payload: VaccinationScheduleStatusUpdate = { status: "done", ...completionForm };
     try {
-      await apiHealthRepository.updateVaccinationScheduleStatus(farmId, scheduleId, payload);
+      await vaccinationScheduleRepositoriesImpl.updateScheduleStatus(
+        farmId,
+        scheduleId,
+        payload,
+      );
       setCompletingSchedule(null);
       await load();
     } catch (error) {

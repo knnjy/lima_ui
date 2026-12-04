@@ -10,7 +10,7 @@ import { supabaseSpeciesRepository } from "../../model/repositories/supabaseSpec
 import type { SpeciesRecord } from "../../model/entities/Species";
 import { supabaseAnimalGroupRepository } from "../../../animalGroup/model/repositories/supabaseAnimalGroupRepository";
 import type { AnimalGroupSpeciesCount } from "../../../animalGroup/model/entities/AnimalGroup";
-import { apiHealthRepository } from "../../../../health/model/repositories/HealthRepositoryImpl";
+import { healthObservationRepositoriesImpl } from "../../../../health/model/repositories/healthObservationRepositoriesImpl";
 
 export function AnimalView() {
   const { farmId = "" } = useParams();
@@ -59,7 +59,11 @@ export function AnimalView() {
     setReviewStatus("loading");
     setReviewError(null);
     try {
-      const response = await apiHealthRepository.listObservations(farmId, 1, 50);
+      const response = await healthObservationRepositoriesImpl.listByFarm(
+        farmId,
+        1,
+        50,
+      );
       const activeObservations = response.data.filter(
         (observation) => observation.status === "active",
       );

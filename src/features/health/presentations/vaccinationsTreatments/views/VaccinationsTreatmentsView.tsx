@@ -3,11 +3,10 @@ import { Alert, Button, Stack } from "@mui/material";
 import { useCallback, useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { FarmOverviewBanner } from "../../../../livestockManagement/presentations/components/FarmOverviewBanner";
-import { apiHealthRepository } from "../../../model/repositories/HealthRepositoryImpl";
-import type {
-  CreateVaccinationSchedulePayload,
-  UpdateVaccinationScheduleStatusPayload,
-} from "../../../model/repositories/HealthRepository";
+import type { VaccineCatalogResponse } from "../../../model/entities/HealthCatalog";
+import { healthCatalogRepositoriesImpl } from "../../../model/repositories/healthCatalogRepositoriesImpl";
+import { vaccinationScheduleRepositoriesImpl } from "../../../model/repositories/vaccinationScheduleRepositoriesImpl";
+import type { VaccinationScheduleCreate } from "../../../model/entities/vaccinationScheduleDTO";
 import {
   readRecords,
   readText,
@@ -25,11 +24,10 @@ export function VaccinationsTreatmentsView() {
   const navigate = useNavigate();
   const [schedules, setSchedules] = useState<ApiRecord[]>([]);
   const [vaccineNames, setVaccineNames] = useState<Map<string, string>>(new Map());
+  const [vaccineCatalog, setVaccineCatalog] = useState<VaccineCatalogResponse[]>([]);
   const [addScheduleOpen, setAddScheduleOpen] = useState(false);
-  const [completingSchedule, setCompletingSchedule] =
-    useState<ApiRecord | null>(null);
-  const [scheduleError, setScheduleError] = useState<string | null>(null);
   const [savingSchedule, setSavingSchedule] = useState(false);
+  const [scheduleError, setScheduleError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
 
@@ -42,33 +40,38 @@ export function VaccinationsTreatmentsView() {
 
     setLoading(true);
     setLoadError(null);
-    const [scheduleResult, vaccineResult] = await Promise.allSettled([
-      apiHealthRepository.listVaccinationSchedules(farmId),
-      apiHealthRepository.listVaccines(),
-    ]);
-
-    if (scheduleResult.status === "fulfilled") {
-      setSchedules(readRecords(scheduleResult.value));
-    } else {
+    try {
+      const [scheduleResult, vaccineResult] = await Promise.allSettled([
+        vaccinationScheduleRepositoriesImpl.listSchedules(farmId),
+        healthCatalogRepositoriesImpl.getVaccines(),
+      ]);
+      setVaccineCatalog(
+        vaccineResult.status === "fulfilled" ? vaccineResult.value.data : [],
+      );
+      if (scheduleResult.status === "fulfilled") {
+        setSchedules(readRecords(scheduleResult.value));
+      } else {
+        throw scheduleResult.reason;
+      }
+      if (vaccineResult.status === "fulfilled") {
+        setVaccineNames(
+          new Map(
+            vaccineResult.value.data.map((vaccine) => [
+              vaccine.vaccine_id,
+              vaccine.name,
+            ]),
+          ),
+        );
+      }
+    } catch (error) {
       setLoadError(
-        scheduleResult.reason instanceof Error
-          ? scheduleResult.reason.message
+        error instanceof Error
+          ? error.message
           : "We couldn't load vaccination schedules.",
       );
+    } finally {
+      setLoading(false);
     }
-
-    if (vaccineResult.status === "fulfilled") {
-      const names = new Map(
-        readRecords(vaccineResult.value).flatMap((vaccine) => {
-          const id = readText(vaccine, "vaccine_id", "id");
-          const name = readText(vaccine, "vaccine_name", "name", "label");
-          return id && name ? [[id, name] as [string, string]] : [];
-        }),
-      );
-      setVaccineNames(names);
-    }
-
-    setLoading(false);
   }, [farmId]);
 
   useEffect(() => {
@@ -81,13 +84,14 @@ export function VaccinationsTreatmentsView() {
   }).length;
 
   const createSchedule = async (
-    payload: CreateVaccinationSchedulePayload,
+    payload: VaccinationScheduleCreate,
   ): Promise<boolean> => {
     if (!farmId) return false;
     setSavingSchedule(true);
     setScheduleError(null);
     try {
-      await apiHealthRepository.createVaccinationSchedule(farmId, payload);
+      await vaccinationScheduleRepositoriesImpl.createSchedule(farmId, payload);
+      setAddScheduleOpen(false);
       await load();
       return true;
     } catch (error) {
@@ -100,51 +104,6 @@ export function VaccinationsTreatmentsView() {
     } finally {
       setSavingSchedule(false);
     }
-  };
-
-  const updateSchedule = async (
-    scheduleId: string,
-    payload: UpdateVaccinationScheduleStatusPayload,
-  ): Promise<boolean> => {
-    if (!farmId) return false;
-    setSavingSchedule(true);
-    setScheduleError(null);
-    try {
-      await apiHealthRepository.updateVaccinationScheduleStatus(
-        farmId,
-        scheduleId,
-        payload,
-      );
-      await load();
-      return true;
-    } catch (error) {
-      setScheduleError(
-        error instanceof Error
-          ? error.message
-          : "We couldn't update the vaccination schedule.",
-      );
-      return false;
-    } finally {
-      setSavingSchedule(false);
-    }
-  };
-
-  const markScheduleDone = (
-    schedule: ApiRecord,
-    completion: Omit<UpdateVaccinationScheduleStatusPayload, "status">,
-  ) => {
-    const scheduleId = readText(
-      schedule,
-      "vaccination_schedule_id",
-      "schedule_id",
-      "id",
-    );
-    if (!scheduleId) {
-      setScheduleError("The selected schedule does not have an ID.");
-      return Promise.resolve(false);
-    }
-
-    return updateSchedule(scheduleId, { status: "done", ...completion });
   };
 
   return (
@@ -177,14 +136,6 @@ export function VaccinationsTreatmentsView() {
             >
               Log treatment
             </Button>
-            <Button
-              variant="contained"
-              startIcon={<AddIcon />}
-              onClick={() => setAddScheduleOpen(true)}
-              sx={{ whiteSpace: "nowrap" }}
-            >
-              Add vaccination schedule
-            </Button>
           </Stack>
         }
       />
@@ -195,7 +146,7 @@ export function VaccinationsTreatmentsView() {
 
       {loading && (
         <Alert severity="info">
-          Loading vaccination schedules and vaccine catalog…
+          Loading vaccination schedules…
         </Alert>
       )}
       {loadError && (
@@ -217,23 +168,19 @@ export function VaccinationsTreatmentsView() {
         schedules={schedules}
         vaccineNames={vaccineNames}
         loading={loading}
-        onMarkDone={(schedule) => {
-          setScheduleError(null);
-          setCompletingSchedule(schedule);
-        }}
+        onAddSchedule={() => setAddScheduleOpen(true)}
       />
       <TreatmentLog />
       <ScheduleGuidance />
       <VaccinationScheduleDialogs
+        farmId={farmId ?? ""}
         addOpen={addScheduleOpen}
-        completingSchedule={completingSchedule}
-        vaccineNames={vaccineNames}
+        completingSchedule={null}
+        vaccineCatalog={vaccineCatalog}
         saving={savingSchedule}
         error={scheduleError}
         onCloseAdd={() => setAddScheduleOpen(false)}
-        onCloseCompletion={() => setCompletingSchedule(null)}
         onCreate={createSchedule}
-        onMarkDone={markScheduleDone}
       />
     </Stack>
   );

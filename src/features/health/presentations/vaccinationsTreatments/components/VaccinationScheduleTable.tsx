@@ -1,3 +1,4 @@
+import AddIcon from "@mui/icons-material/Add";
 import {
   Box,
   Button,
@@ -18,7 +19,8 @@ interface Props {
   schedules: ApiRecord[];
   vaccineNames: Map<string, string>;
   loading: boolean;
-  onMarkDone: (schedule: ApiRecord) => void;
+  onAddSchedule?: () => void;
+  onMarkDone?: (schedule: ApiRecord) => void;
 }
 
 const tableHeadSx = {
@@ -36,6 +38,7 @@ export function VaccinationScheduleTable({
   schedules,
   vaccineNames,
   loading,
+  onAddSchedule,
   onMarkDone,
 }: Props) {
   return (
@@ -55,6 +58,16 @@ export function VaccinationScheduleTable({
             Planned vaccine records and due dates
           </Typography>
         </Box>
+        {onAddSchedule && (
+          <Button
+            variant="contained"
+            startIcon={<AddIcon />}
+            onClick={onAddSchedule}
+            sx={{ alignSelf: { xs: "flex-start", sm: "center" } }}
+          >
+            Add vaccination schedule
+          </Button>
+        )}
       </Stack>
       <TableContainer>
         <Table aria-label="Vaccination schedules">
@@ -109,7 +122,13 @@ export function VaccinationScheduleTable({
                     {status?.toLowerCase() !== "done" && (
                       <Button
                         size="small"
-                        onClick={() => onMarkDone(schedule)}
+                        disabled={!onMarkDone}
+                        title={
+                          onMarkDone
+                            ? undefined
+                            : "Schedule completion is temporarily unavailable."
+                        }
+                        onClick={() => onMarkDone?.(schedule)}
                       >
                         Mark done
                       </Button>

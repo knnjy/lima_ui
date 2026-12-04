@@ -12,32 +12,38 @@ import {
   TextField,
   Typography,
 } from "@mui/material";
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
+import type { AnimalCatalogItem } from "../../../../livestockManagement/animal/model/entities/Animal";
+import { supabaseAnimalRepository } from "../../../../livestockManagement/animal/model/repositories/supabaseAnimalRepository";
+import type { AnimalGroupCatalogItem } from "../../../../livestockManagement/animalGroup/model/entities/AnimalGroup";
+import { supabaseAnimalGroupRepository } from "../../../../livestockManagement/animalGroup/model/repositories/supabaseAnimalGroupRepository";
 import type {
-  CreateVaccinationSchedulePayload,
-  UpdateVaccinationScheduleStatusPayload,
-} from "../../../model/repositories/HealthRepository";
+  VaccinationScheduleCreate,
+  VaccinationScheduleStatusUpdate,
+} from "../../../model/entities/vaccinationScheduleDTO";
+import type { VaccineCatalogResponse } from "../../../model/entities/HealthCatalog";
 import type { ApiRecord } from "./apiRecords";
 
-type CompletionPayload = Omit<UpdateVaccinationScheduleStatusPayload, "status">;
+type CompletionPayload = Omit<VaccinationScheduleStatusUpdate, "status">;
 
 interface Props {
+  farmId: string;
   addOpen: boolean;
   completingSchedule: ApiRecord | null;
-  vaccineNames: Map<string, string>;
+  vaccineCatalog: VaccineCatalogResponse[];
   saving: boolean;
   error: string | null;
   onCloseAdd: () => void;
-  onCloseCompletion: () => void;
-  onCreate: (payload: CreateVaccinationSchedulePayload) => Promise<boolean>;
-  onMarkDone: (
+  onCloseCompletion?: () => void;
+  onCreate: (payload: VaccinationScheduleCreate) => Promise<boolean>;
+  onMarkDone?: (
     schedule: ApiRecord,
     payload: CompletionPayload,
   ) => Promise<boolean>;
 }
 
 const initialScheduleForm = {
-  animal_id: "",
+  target_id: "",
   vaccine_id: "",
   dosage: "",
   due_date: "",
@@ -55,9 +61,10 @@ function createInitialCompletionForm() {
 }
 
 export function VaccinationScheduleDialogs({
+  farmId,
   addOpen,
   completingSchedule,
-  vaccineNames,
+  vaccineCatalog,
   saving,
   error,
   onCloseAdd,
@@ -66,14 +73,80 @@ export function VaccinationScheduleDialogs({
   onMarkDone,
 }: Props) {
   const [scheduleForm, setScheduleForm] = useState(initialScheduleForm);
+  const [targetType, setTargetType] = useState<"animal" | "group">("animal");
+  const [animals, setAnimals] = useState<AnimalCatalogItem[]>([]);
+  const [animalGroups, setAnimalGroups] = useState<AnimalGroupCatalogItem[]>([]);
+  const [loadingTargets, setLoadingTargets] = useState(false);
+  const [targetLoadError, setTargetLoadError] = useState<string | null>(null);
   const [completionForm, setCompletionForm] = useState(
     createInitialCompletionForm,
   );
+  const selectedSpeciesId =
+    targetType === "animal"
+      ? animals.find((animal) => animal.animal_id === scheduleForm.target_id)
+          ?.species_id
+      : animalGroups.find(
+          (group) => group.animal_group_id === scheduleForm.target_id,
+        )?.species_id;
+  const applicableVaccines = vaccineCatalog.filter(
+    (vaccine) =>
+      vaccine.species_id === null ||
+      (selectedSpeciesId !== null &&
+        selectedSpeciesId !== undefined &&
+        String(vaccine.species_id) === String(selectedSpeciesId)),
+  );
+
+  useEffect(() => {
+    if (!addOpen || !farmId) return;
+
+    let active = true;
+    setLoadingTargets(true);
+    setTargetLoadError(null);
+    Promise.allSettled([
+      supabaseAnimalRepository.getAnimalCatalog(farmId),
+      supabaseAnimalGroupRepository.getAnimalGroupCatalog(farmId),
+    ])
+      .then(([animalsResult, groupsResult]) => {
+        if (!active) return;
+
+        const errors: string[] = [];
+        if (animalsResult.status === "fulfilled") {
+          setAnimals(animalsResult.value);
+        } else {
+          errors.push(
+            animalsResult.reason instanceof Error
+              ? `Animals: ${animalsResult.reason.message}`
+              : "Could not load animals.",
+          );
+        }
+
+        if (groupsResult.status === "fulfilled") {
+          setAnimalGroups(groupsResult.value);
+        } else {
+          errors.push(
+            groupsResult.reason instanceof Error
+              ? `Animal groups: ${groupsResult.reason.message}`
+              : "Could not load animal groups.",
+          );
+        }
+
+        if (errors.length > 0) setTargetLoadError(errors.join(" "));
+      })
+      .finally(() => {
+        if (active) setLoadingTargets(false);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [addOpen, farmId]);
 
   const submitSchedule = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    const payload: CreateVaccinationSchedulePayload = {
-      animal_id: scheduleForm.animal_id.trim(),
+    const payload: VaccinationScheduleCreate = {
+      ...(targetType === "animal"
+        ? { animal_id: scheduleForm.target_id }
+        : { animal_group_id: scheduleForm.target_id }),
       vaccine_id: scheduleForm.vaccine_id,
       dosage: scheduleForm.dosage.trim(),
       due_date: scheduleForm.due_date,
@@ -86,19 +159,18 @@ export function VaccinationScheduleDialogs({
     if (await onCreate(payload)) {
       onCloseAdd();
       setScheduleForm(initialScheduleForm);
+      setTargetType("animal");
     }
   };
 
   const submitCompletion = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (!completingSchedule) return;
+    if (!completingSchedule || !onMarkDone) return;
 
-    if (
-      await onMarkDone(completingSchedule, {
+    if (await onMarkDone(completingSchedule, {
         ...completionForm,
-      })
-    ) {
-      onCloseCompletion();
+      })) {
+      onCloseCompletion?.();
     }
   };
 
@@ -142,6 +214,11 @@ export function VaccinationScheduleDialogs({
         </DialogTitle>
         <form onSubmit={(event) => void submitSchedule(event)}>
           <DialogContent sx={{ px: 3, py: 2 }}>
+            {targetLoadError && (
+              <Alert severity="error" sx={{ mb: 2 }}>
+                {targetLoadError}
+              </Alert>
+            )}
             <Box
               sx={{
                 display: "grid",
@@ -153,17 +230,67 @@ export function VaccinationScheduleDialogs({
               }}
             >
               <TextField
+                select
                 required
                 fullWidth
-                label="Animal ID"
-                value={scheduleForm.animal_id}
+                label="Target type"
+                SelectProps={{ native: true }}
+                value={targetType}
+                onChange={(event) => {
+                  setTargetType(event.target.value as "animal" | "group");
+                  setScheduleForm((current) => ({
+                    ...current,
+                    target_id: "",
+                    vaccine_id: "",
+                  }));
+                }}
+              >
+                <option value="animal">Individual animal</option>
+                <option value="group">Animal group</option>
+              </TextField>
+              <TextField
+                select
+                required
+                fullWidth
+                label={targetType === "animal" ? "Animal" : "Animal group"}
+                SelectProps={{ native: true }}
+                value={scheduleForm.target_id}
                 onChange={(event) =>
                   setScheduleForm((current) => ({
                     ...current,
-                    animal_id: event.target.value,
+                    target_id: event.target.value,
+                    vaccine_id: "",
                   }))
                 }
-              />
+              >
+                <option value="" disabled>
+                  {loadingTargets
+                    ? "Loading..."
+                    : `Select ${targetType === "animal" ? "an animal" : "an animal group"}`}
+                </option>
+                {targetType === "animal"
+                  ? animals.map((animal) => {
+                      const name = animal.name?.trim() ?? "";
+                      const identifier = animal.identifier_number?.trim() ?? "";
+                      const label =
+                        name && identifier
+                          ? `${name} · ${identifier}`
+                          : name || identifier || "Unnamed animal";
+                      return (
+                        <option key={animal.animal_id} value={animal.animal_id}>
+                          {label}
+                        </option>
+                      );
+                    })
+                  : animalGroups.map((group) => (
+                      <option
+                        key={group.animal_group_id}
+                        value={group.animal_group_id}
+                      >
+                        {group.group_name}
+                      </option>
+                    ))}
+              </TextField>
               <TextField
                 required
                 fullWidth
@@ -182,9 +309,9 @@ export function VaccinationScheduleDialogs({
                 <option value="" disabled>
                   Select a vaccine
                 </option>
-                {[...vaccineNames].map(([id, name]) => (
-                  <option key={id} value={id}>
-                    {name}
+                {applicableVaccines.map((vaccine) => (
+                  <option key={vaccine.vaccine_id} value={vaccine.vaccine_id}>
+                    {vaccine.name}
                   </option>
                 ))}
               </TextField>
@@ -242,12 +369,19 @@ export function VaccinationScheduleDialogs({
                 sx={{ gridColumn: "1 / -1" }}
               />
             </Box>
-            {vaccineNames.size === 0 && (
+            {applicableVaccines.length === 0 && (
               <Alert severity="warning" sx={{ mt: 2 }}>
-                The vaccine catalog is empty or unavailable. Reload the page
-                after checking the API.
+                No vaccines are available for the selected species.
               </Alert>
             )}
+            {!loadingTargets &&
+              (targetType === "animal" ? animals.length : animalGroups.length) ===
+                0 && (
+                <Alert severity="warning" sx={{ mt: 2 }}>
+                  No {targetType === "animal" ? "animals" : "animal groups"} are
+                  available for this farm.
+                </Alert>
+              )}
             {error && (
               <Alert severity="error" sx={{ mt: 2 }}>
                 {error}
@@ -266,7 +400,14 @@ export function VaccinationScheduleDialogs({
             <Button
               type="submit"
               variant="contained"
-              disabled={saving || vaccineNames.size === 0}
+              disabled={
+                saving ||
+                applicableVaccines.length === 0 ||
+                loadingTargets ||
+                (targetType === "animal"
+                  ? animals.length === 0
+                  : animalGroups.length === 0)
+              }
               sx={{ flex: 1, minHeight: 40 }}
             >
               {saving ? "Saving…" : "Save schedule"}
@@ -276,8 +417,8 @@ export function VaccinationScheduleDialogs({
       </Dialog>
 
       <Dialog
-        open={Boolean(completingSchedule)}
-        onClose={() => !saving && onCloseCompletion()}
+        open={Boolean(completingSchedule && onMarkDone)}
+        onClose={() => !saving && onCloseCompletion?.()}
         fullWidth
         maxWidth="sm"
       >
@@ -334,7 +475,7 @@ export function VaccinationScheduleDialogs({
             </Stack>
           </DialogContent>
           <DialogActions>
-            <Button onClick={onCloseCompletion} disabled={saving}>
+            <Button onClick={() => onCloseCompletion?.()} disabled={saving}>
               Cancel
             </Button>
             <Button type="submit" variant="contained" disabled={saving}>

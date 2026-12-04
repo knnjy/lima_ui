@@ -31,8 +31,8 @@ import type {
   ObservationSeverity,
   ObservationTargetType,
 } from "../../model/entities/HealthObservation";
-import { apiHealthRepository } from "../../model/repositories/HealthRepositoryImpl";
-import { supabaseSpeciesRepository } from "../../../livestockManagement/animal/model/repositories/supabaseSpeciesRepository";
+import { healthCatalogRepositoriesImpl } from "../../model/repositories/healthCatalogRepositoriesImpl";
+import { healthObservationRepositoriesImpl } from "../../model/repositories/healthObservationRepositoriesImpl";
 
 type ApiRecord = Record<string, unknown>;
 type LoadStatus = "loading" | "ready" | "error";
@@ -172,31 +172,34 @@ export function HealthObservationsView() {
     setLoadStatus("loading");
     setLoadError(null);
     try {
-      const species = await supabaseSpeciesRepository.getSpecies();
-      const results = await Promise.allSettled(species.map(async (item) => {
-        const [observationResponse, symptomResponse] = await Promise.all([
-          apiHealthRepository.listObservations(farmId, item.species_id),
-          apiHealthRepository.listSymptoms(item.species_id),
-        ]);
-        const symptomNames = new Map(readRecords(symptomResponse).flatMap((symptom) => {
+      const [observationResponse, symptomResponse] = await Promise.all([
+        healthObservationRepositoriesImpl.listByFarm(farmId, 1, 50),
+        healthCatalogRepositoriesImpl.getSymptoms(),
+      ]);
+      const symptomNames = new Map(
+        readRecords(symptomResponse).flatMap((symptom) => {
           const id = readText(symptom, "symptom_id", "id");
-          const name = readText(symptom, "symptom_name", "name");
+          const name = readText(
+            symptom,
+            "symptom_name",
+            "name_english",
+            "name",
+          );
           return id && name ? [[id, name] as [string, string]] : [];
-        }));
-        return {
-          speciesName: item.species_name,
-          symptomNames,
-          observations: readRecords(observationResponse),
-        };
-      }));
-      const speciesResults = results.flatMap((result) => result.status === "fulfilled" ? [result.value] : []);
-      const records = speciesResults.flatMap((result) => result.observations.map((record) => ({ ...record, speciesName: result.speciesName, symptomNames: result.symptomNames })));
-      const failedCount = results.filter((result) => result.status === "rejected").length;
-      setObservations(records.map((record, index) => toHealthObservation(record, index, record.symptomNames, record.speciesName)));
+        }),
+      );
+      const records = readRecords(observationResponse);
+      setObservations(
+        records.map((record, index) =>
+          toHealthObservation(
+            record,
+            index,
+            symptomNames,
+            readText(record, "species_name") ?? "—",
+          ),
+        ),
+      );
       setLoadStatus("ready");
-      if (species.length === 0 || failedCount === results.length) {
-        setLoadError("The API did not return observation data for this farm.");
-      }
     } catch (error) {
       setLoadStatus("error");
       setLoadError(error instanceof Error ? error.message : "We couldn't load health observations.");
