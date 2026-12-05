@@ -78,8 +78,10 @@ export function AccountLayout({
           minWidth: 0,
           overflow: floatingWindow ? "hidden" : "visible",
           borderRadius: floatingWindow ? { xs: 0, sm: 2, md: 2.5 } : 0,
-          boxShadow: floatingWindow ? "0 16px 48px rgba(11, 25, 16, 0.3)" : "none",
-          bgcolor: "background.default",
+          boxShadow: floatingWindow
+            ? "0 20px 56px rgba(11, 25, 16, 0.42), 0 4px 14px rgba(11, 25, 16, 0.22)"
+            : "none",
+          bgcolor: backgroundImage ? "transparent" : "background.default",
         }}
       >
         <AccountHeader
@@ -87,7 +89,17 @@ export function AccountLayout({
           onLogout={() => setLogoutConfirmOpen(true)}
         />
 
-        <Box component="main" sx={{ flex: 1, pt: 5, px: { xs: 3, md: 12 } }}>
+        <Box
+          component="main"
+          sx={{
+            flex: 1,
+            minHeight: 0,
+            pt: 5,
+            pb: { xs: 4, md: 6 },
+            px: { xs: 3, md: 12 },
+            overflowY: floatingWindow ? "auto" : "visible",
+          }}
+        >
           {children}
         </Box>
 

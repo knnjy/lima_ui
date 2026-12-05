@@ -5,6 +5,7 @@ import { AppSidebar } from "./components/AppSidebar";
 import { AppTopBar } from "./components/AppTopBar";
 import { useAppLayoutViewModel } from "./useAppLayoutViewModel";
 import { LogoutConfirmationDialog } from "../../shared/components/LogoutConfirmationDialog";
+import { FloatingChatWidget } from "../../features/chatbot/presentation/components/FloatingChatWidget";
 import type { FarmsRepository } from "../../features/farm/model/repositories/FarmsRepository";
 import dashboardBackdrop from "../../features/dashboard/presentation/assets/dashboard-content-background.png";
 
@@ -75,6 +76,7 @@ export function AppLayout({ farmsRepository }: Props) {
         onClose={vm.cancelLogout}
         onConfirm={() => void vm.confirmLogout()}
       />
+      <FloatingChatWidget />
     </Box>
   );
 }

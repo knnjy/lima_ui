@@ -5,6 +5,7 @@ import AuthDialog, { type AuthDialogMode } from '../../../authentication/views/c
 import PrivacyModal from '../components/PrivacyModal';
 import TermsModal from '../components/TermsModal';
 import farmPhoto from '../../../../shared/assets/landing_hero_image.png';
+import limaLogo from '../../../../shared/assets/lima-logo.png';
 import cattlePhoto from '../../assets/animal-cattle.jpg';
 import chickenPhoto from '../../assets/animal-chicken.jpg';
 import duckPhoto from '../../assets/animal-duck.jpg';
@@ -75,7 +76,10 @@ export default function LandingPage() {
   return (
     <div className="landing">
       <header className="site-header">
-        <RouterLink className="logo" to="/" aria-label={t('nav.home')}>LiMa</RouterLink>
+        <RouterLink className="logo" to="/" aria-label={t('nav.home')}>
+          <img src={limaLogo} alt="" aria-hidden="true" />
+          LiMa
+        </RouterLink>
         <nav className="main-nav" aria-label={t('nav.mainNavigation')}>
           <a href="#features">{t('nav.features')}</a>
           <a href="#how-it-works">{t('nav.howItWorks')}</a>
@@ -170,7 +174,10 @@ export default function LandingPage() {
       </main>
 
       <footer className="footer">
-        <RouterLink className="footer-logo" to="/">LiMa</RouterLink>
+        <RouterLink className="footer-logo" to="/">
+          <img src={limaLogo} alt="" aria-hidden="true" />
+          LiMa
+        </RouterLink>
         <div className="footer-links">
           <button type="button" onClick={() => setLegalModal('privacy')}>{t('footer.privacy')}</button>
           <button type="button" onClick={() => setLegalModal('terms')}>{t('footer.terms')}</button>
@@ -190,14 +197,17 @@ export default function LandingPage() {
       <style>{`
         .landing{--green:#193f2d;--green-dark:#163d29;--olive:#71894d;--cream:#f7f8f2;--muted:#68766a;--line:#e4e9df;color:var(--green-dark);font-family:Inter,Arial,sans-serif;background:#fff}
         .landing *{box-sizing:border-box}
-        .site-header{position:absolute;top:0;left:0;z-index:2;width:100%;height:68px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:0 max(6vw,32px);color:#fff}
-        .logo,.footer-logo{color:inherit;font-size:20px;font-weight:700;letter-spacing:-.04em;text-decoration:none}
+        .site-header{position:absolute;top:0;left:0;z-index:2;width:100%;height:68px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:0 max(6vw,32px);background:linear-gradient(180deg,rgba(255,255,255,.94) 0%,rgba(255,255,255,.76) 58%,rgba(255,255,255,0) 100%);color:var(--green-dark)}
+        .logo,.footer-logo{display:inline-flex;align-items:center;gap:6px;color:inherit;font-size:20px;font-weight:700;letter-spacing:-.04em;text-decoration:none}
+        .logo{gap:8px;font-size:25px}
+        .logo img{width:42px;height:42px;object-fit:contain;flex:none}
+        .footer-logo img{width:20px;height:20px;object-fit:contain;flex:none}
         .main-nav{display:flex;align-items:center;gap:28px}
-        .main-nav a,.login{color:rgba(255,255,255,.92);font-size:11px;text-decoration:none}
-        .main-nav a:hover,.login:hover{color:#dce9c9}
+        .main-nav a,.login{color:rgba(25,63,45,.92);font-size:11px;text-decoration:none}
+        .main-nav a:hover,.login:hover{color:#607b43}
         .header-actions{display:flex;justify-content:flex-end;align-items:center;gap:18px}
         .language-switch{display:flex;align-items:center;gap:4px}
-        .language{padding:6px 10px;border:0;border-radius:20px;background:transparent;color:rgba(255,255,255,.92);font-size:10px;cursor:pointer;transition:transform 160ms ease,background-color 160ms ease}
+        .language{padding:6px 10px;border:0;border-radius:20px;background:transparent;color:rgba(25,63,45,.92);font-size:10px;cursor:pointer;transition:transform 160ms ease,background-color 160ms ease}
         .language:hover{transform:scale(1.06);background:rgba(255,255,255,.15)}
         .language.is-active{background:#d7e89a;color:var(--green-dark)}
         .language.is-active:hover{background:#e2eeae}
@@ -259,7 +269,7 @@ export default function LandingPage() {
         .footer-links a,.footer-links button{padding:0;border:0;background:transparent;color:#596558;font:inherit;font-size:8px;text-decoration:none;cursor:pointer}
         .footer-links a:hover,.footer-links button:hover{text-decoration:underline}
         @media(max-width:850px){.site-header{padding:0 24px}.main-nav{gap:16px}.header-actions{gap:10px}.records-section{grid-template-columns:1fr;gap:20px}.records-copy{max-width:500px}.animal-card{height:230px}.about-content{gap:22px}}
-        @media(max-width:600px){.site-header{height:auto;min-height:64px;grid-template-columns:auto 1fr;padding:10px 18px}.logo{font-size:17px}.main-nav{grid-column:1/-1;grid-row:2;justify-content:center;gap:20px;padding-top:7px}.main-nav a,.login{font-size:10px}.header-actions{gap:10px}.create-account{padding:8px 10px;font-size:9px}.hero{min-height:500px;padding:130px 22px 65px}.hero h1{font-size:40px}.hero-copy p{font-size:12px}.features-section{padding:36px 18px}.section-intro h2,.about-section>h2{font-size:22px}.feature-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:22px}.feature{min-height:100px;padding:12px}.feature h3{font-size:12px}.feature p{font-size:9px}.records-section{padding:32px 18px}.records-copy h2{font-size:24px}.animal-gallery{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.animal-card{height:185px}.animal-card:last-child{grid-column:span 2;height:170px}.about-section{padding:28px 20px}.about-content{grid-template-columns:1fr;gap:18px}.about-content>p{max-width:440px;margin:auto}.about-gallery{height:175px}.closing-section{padding:16px}.closing-cta{min-height:175px}.closing-cta h2{font-size:21px}.footer{padding:12px 18px}.footer-links{gap:10px}}
+        @media(max-width:600px){.site-header{height:auto;min-height:64px;grid-template-columns:auto 1fr;padding:10px 18px}.logo{gap:6px;font-size:20px}.logo img{width:34px;height:34px}.main-nav{grid-column:1/-1;grid-row:2;justify-content:center;gap:20px;padding-top:7px}.main-nav a,.login{font-size:10px}.header-actions{gap:10px}.create-account{padding:8px 10px;font-size:9px}.hero{min-height:500px;padding:130px 22px 65px}.hero h1{font-size:40px}.hero-copy p{font-size:12px}.features-section{padding:36px 18px}.section-intro h2,.about-section>h2{font-size:22px}.feature-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:22px}.feature{min-height:100px;padding:12px}.feature h3{font-size:12px}.feature p{font-size:9px}.records-section{padding:32px 18px}.records-copy h2{font-size:24px}.animal-gallery{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.animal-card{height:185px}.animal-card:last-child{grid-column:span 2;height:170px}.about-section{padding:28px 20px}.about-content{grid-template-columns:1fr;gap:18px}.about-content>p{max-width:440px;margin:auto}.about-gallery{height:175px}.closing-section{padding:16px}.closing-cta{min-height:175px}.closing-cta h2{font-size:21px}.footer{padding:12px 18px}.footer-links{gap:10px}}
         @media(prefers-reduced-motion:reduce){.feature,.animal-card,.animal-card img,.about-gallery img,.hero-cta,.create-account,.language,.closing-button,.closing-cta{transition:none}.feature:hover,.feature:focus-within,.animal-card:hover,.about-gallery img:hover,.hero-cta:hover,.create-account:hover,.language:hover,.closing-button:hover,.closing-cta:hover,.closing-cta:focus-within{transform:none}.animal-card:hover,.about-gallery img:hover,.create-account:hover,.closing-button:hover,.closing-cta:hover,.closing-cta:focus-within{box-shadow:none}.animal-card:hover img{transform:none}}
         @media(max-width:370px){.main-nav{gap:13px}.main-nav a{font-size:9px}.header-actions{gap:7px}.login{display:none}.hero h1{font-size:35px}}
       `}</style>

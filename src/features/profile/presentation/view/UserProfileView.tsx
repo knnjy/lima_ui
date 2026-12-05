@@ -37,9 +37,9 @@ export function UserProfileView({
   const vm = useUserProfileViewModel(onLogout);
   const [isEditing, setIsEditing] = useState(false);
 
-  const submit = (event: FormEvent<HTMLFormElement>) => {
+  const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (vm.save()) setIsEditing(false);
+    if (await vm.save()) setIsEditing(false);
   };
 
   const cancelEditing = () => {
@@ -142,6 +142,16 @@ export function UserProfileView({
             {t("storageError", { detail: vm.storageError })}
           </Alert>
         )}
+        {vm.profileUpdateError && (
+          <Alert
+            severity="error"
+            role="alert"
+            aria-live="polite"
+            sx={{ bgcolor: ERROR_BACKGROUND, color: ERROR_TEXT }}
+          >
+            {t("profileUpdateError", { detail: vm.profileUpdateError })}
+          </Alert>
+        )}
         {vm.showRequiredError && (
           <Alert
             severity="error"
@@ -163,49 +173,53 @@ export function UserProfileView({
           </Alert>
         )}
 
-        <Box component="form" onSubmit={submit} noValidate>
-          <Box
-            sx={{
-              display: "grid",
-              gridTemplateColumns: {
-                xs: "minmax(0, 1fr)",
-                md: "minmax(250px, 280px) minmax(0, 1fr)",
-              },
-              alignItems: "start",
-              gap: 3,
-            }}
-          >
-            <Stack spacing={2.5}>
-              <ProfileIdentityCard
-                profile={vm.draft}
-                fullName={vm.fullName}
-                initials={vm.initials}
-                isEditing={isEditing}
-                photoError={vm.photoError}
-                fileInputRef={vm.fileInputRef}
-                onSelectPhoto={(file) => void vm.selectPhoto(file)}
-                onRemovePhoto={vm.removePhoto}
-              />
-            </Stack>
+        <Box component="form" onSubmit={(event) => void submit(event)} noValidate>
+          <Stack spacing={2.5}>
+            <Box
+              sx={{
+                display: "grid",
+                gridTemplateColumns: {
+                  xs: "minmax(0, 1fr)",
+                  md: "minmax(250px, 280px) minmax(0, 1fr)",
+                },
+                alignItems: "start",
+                gap: 3,
+              }}
+            >
+              <Stack spacing={2.5}>
+                <ProfileIdentityCard
+                  profile={vm.draft}
+                  fullName={vm.fullName}
+                  initials={vm.initials}
+                  isEditing={isEditing}
+                  photoError={vm.photoError}
+                  fileInputRef={vm.fileInputRef}
+                  onSelectPhoto={(file) => void vm.selectPhoto(file)}
+                  onRemovePhoto={vm.removePhoto}
+                />
+              </Stack>
 
-            <Stack spacing={2.5} sx={{ minWidth: 0 }}>
-              <PersonalInformationCard
-                profile={vm.draft}
-                firstNameError={vm.firstNameError}
-                lastNameError={vm.lastNameError}
-                birthDateError={vm.birthDateError}
-                isEditing={isEditing}
-                onEdit={() => setIsEditing(true)}
-                onCancel={cancelEditing}
-                onUpdate={vm.updateField}
-              />
-              <LanguageCard
-                language={vm.draft.language}
-                isEditing={isEditing}
-                onChange={vm.changeLanguage}
-              />
-            </Stack>
-          </Box>
+              <Stack spacing={2.5} sx={{ minWidth: 0 }}>
+                <PersonalInformationCard
+                  profile={vm.draft}
+                  firstNameError={vm.firstNameError}
+                  lastNameError={vm.lastNameError}
+                  birthDateError={vm.birthDateError}
+                  isEditing={isEditing}
+                  isSaving={vm.isSaving}
+                  onEdit={() => setIsEditing(true)}
+                  onCancel={cancelEditing}
+                  onUpdate={vm.updateField}
+                />
+              </Stack>
+            </Box>
+
+            <LanguageCard
+              language={vm.draft.language}
+              isEditing={isEditing}
+              onChange={vm.changeLanguage}
+            />
+          </Stack>
         </Box>
       </Stack>
     </Box>

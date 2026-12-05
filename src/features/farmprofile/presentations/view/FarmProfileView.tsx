@@ -1,9 +1,9 @@
-
 import { useState } from "react";
 import {
   Alert,
   Box,
   CircularProgress,
+  Snackbar,
   Stack,
   Typography,
 } from "@mui/material";
@@ -11,13 +11,15 @@ import { useOutletContext, useParams } from "react-router-dom";
 import type { AppLayoutViewModel } from "../../../../app/layout/useAppLayoutViewModel";
 import contentBackground from "../../../dashboard/presentation/assets/dashboard-content-background.png";
 import { tokens } from "../../../../shared/theme/tokens";
-import { FarmDetailsCard } from "../components/FarmDetailsCard";
-import { FarmIntroCard } from "../components/FarmIntroCard";
-import { FarmRecordCard } from "../components/FarmRecordCard";
-import { FarmMembersCard } from "../components/FarmMembersCard";
+import type { FarmProfileMember } from "../../model/farmProfilePreview";
 import { DangerZoneCard } from "../components/DangerZoneCard";
 import { DeleteFarmDialog } from "../components/DeleteFarmDialog";
+import { FarmDetailsCard } from "../components/FarmDetailsCard";
+import { FarmIntroCard } from "../components/FarmIntroCard";
+import { FarmMembersCard } from "../components/FarmMembersCard";
+import { FarmRecordCard } from "../components/FarmRecordCard";
 import { InviteMemberDialog } from "../components/InviteMemberDialog";
+import { RemoveFarmMemberDialog } from "../components/RemoveFarmMemberDialog";
 import { useFarmProfileViewModel } from "../viewmodel/useFarmProfileViewModel";
 
 const PROFILE_GREEN = "#193F2D";
@@ -34,15 +36,13 @@ const pageBackgroundSx = {
 
 export function FarmProfileView() {
   const [inviteDialogOpen, setInviteDialogOpen] = useState(false);
+  const [memberToRemove, setMemberToRemove] =
+    useState<FarmProfileMember | null>(null);
 
   const isOwner = true;
   const appVm = useOutletContext<AppLayoutViewModel>();
   const { farmId } = useParams<"farmId">();
-
-  const vm = useFarmProfileViewModel(
-    farmId ?? "",
-    appVm.farmProfile.name
-  );
+  const vm = useFarmProfileViewModel(farmId ?? "", appVm.farmProfile.name);
 
   const handleInviteMember = async ({
     email,
@@ -52,6 +52,12 @@ export function FarmProfileView() {
     roleId: number;
   }) => {
     await vm.inviteMember(email, roleId);
+  };
+
+  const handleConfirmRemoveMember = async () => {
+    if (!memberToRemove) return;
+    const removed = await vm.removeMember(memberToRemove.id);
+    if (removed) setMemberToRemove(null);
   };
 
   if (vm.isLoading) {
@@ -118,6 +124,22 @@ export function FarmProfileView() {
           </Alert>
         )}
 
+        <Snackbar
+          open={Boolean(vm.successMessage)}
+          autoHideDuration={5000}
+          onClose={vm.clearSuccessMessage}
+          anchorOrigin={{ vertical: "bottom", horizontal: "center" }}
+        >
+          <Alert
+            severity="success"
+            role="status"
+            onClose={vm.clearSuccessMessage}
+            sx={{ width: "100%" }}
+          >
+            {vm.successMessage}
+          </Alert>
+        </Snackbar>
+
         <Box
           sx={{
             display: "grid",
@@ -149,9 +171,20 @@ export function FarmProfileView() {
           isOwner={isOwner}
           currentUserId={vm.currentUserId}
           onInvite={() => setInviteDialogOpen(true)}
+          onRequestRemoveMember={setMemberToRemove}
+          removingMemberId={vm.removingMemberId}
         />
 
         {isOwner && <DangerZoneCard onDelete={vm.openDeleteDialog} />}
+
+        <RemoveFarmMemberDialog
+          open={memberToRemove !== null}
+          memberName={memberToRemove?.name ?? ""}
+          isRemoving={vm.removingMemberId !== null}
+          error={vm.memberRemovalError}
+          onClose={() => setMemberToRemove(null)}
+          onConfirm={() => void handleConfirmRemoveMember()}
+        />
 
         <DeleteFarmDialog
           open={vm.deleteStep !== null}

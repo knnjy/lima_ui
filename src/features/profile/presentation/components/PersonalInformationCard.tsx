@@ -22,6 +22,7 @@ const FIELD_HOVER_BORDER = "#8D9A88";
 interface Props {
   profile: UserProfileData;
   isEditing: boolean;
+  isSaving: boolean;
   firstNameError: boolean;
   lastNameError: boolean;
   birthDateError: boolean;
@@ -56,6 +57,7 @@ function fieldSx(hasError = false) {
 export function PersonalInformationCard({
   profile,
   isEditing,
+  isSaving,
   firstNameError,
   lastNameError,
   birthDateError,
@@ -255,6 +257,7 @@ export function PersonalInformationCard({
                 type="button"
                 variant="outlined"
                 onClick={onCancel}
+                disabled={isSaving}
                 sx={{
                   minHeight: 46,
                   borderColor: FIELD_BORDER,
@@ -269,6 +272,7 @@ export function PersonalInformationCard({
               <Button
                 type="submit"
                 variant="contained"
+                disabled={isSaving}
                 sx={{
                   minHeight: 46,
                   borderRadius: "8px",
@@ -278,7 +282,7 @@ export function PersonalInformationCard({
                   "&:hover": { bgcolor: "#28563D" },
                 }}
               >
-                {t("save")}
+                {isSaving ? t("saving") : t("save")}
               </Button>
             </Stack>
           )}
