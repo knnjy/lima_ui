@@ -16,6 +16,7 @@ import {
   Tooltip,
   Typography,
 } from "@mui/material";
+import { useTranslation } from "react-i18next";
 import limaLogo from "../../../shared/assets/lima-logo.png";
 import { BrandName } from "../../../shared/components/BrandName";
 import type { AppLayoutViewModel } from "../useAppLayoutViewModel";
@@ -28,6 +29,7 @@ const PROFILE_TINT = "#EEF3E8";
 const MUTED_TEXT = "#626F60";
 
 export function AppSidebar({ vm }: { vm: AppLayoutViewModel }) {
+  const { t } = useTranslation("ui");
   return (
     <Box
       component="aside"
@@ -94,7 +96,7 @@ export function AppSidebar({ vm }: { vm: AppLayoutViewModel }) {
         <IconButton
           size="small"
           onClick={vm.toggleSidebar}
-          aria-label={vm.sidebarCollapsed ? "Expand sidebar" : "Collapse sidebar"}
+          aria-label={vm.sidebarCollapsed ? t("shell.expandSidebar") : t("shell.collapseSidebar")}
           sx={{
             bgcolor: "#EDF2E6",
             width: 36,
@@ -120,7 +122,7 @@ export function AppSidebar({ vm }: { vm: AppLayoutViewModel }) {
           startIcon={!vm.sidebarCollapsed ? <HomeWorkOutlinedIcon fontSize="small" /> : undefined}
           endIcon={!vm.sidebarCollapsed ? <ExpandMoreIcon fontSize="small" /> : undefined}
           onClick={(event) => vm.openFarmMenu(event.currentTarget)}
-          aria-label={`Current farm: ${vm.farmProfile.name || "unavailable"}. Open farm list`}
+          aria-label={`${t("shell.openFarmList")}: ${vm.farmProfile.name || t("common.notAvailable")}`}
           sx={{
             minWidth: 0,
             minHeight: 56,
@@ -151,10 +153,10 @@ export function AppSidebar({ vm }: { vm: AppLayoutViewModel }) {
                   fontWeight: 700,
                 }}
               >
-                {vm.farmProfile.name || "Select a farm"}
+                {vm.farmProfile.name || t("shell.selectFarm")}
               </Typography>
               <Typography sx={{ mt: 0.25, color: MUTED_TEXT, fontSize: 11 }}>
-                Farm workspace
+                {t("shell.farmWorkspace")}
               </Typography>
             </Box>
           )}
@@ -166,7 +168,7 @@ export function AppSidebar({ vm }: { vm: AppLayoutViewModel }) {
           <TextField
             fullWidth
             size="small"
-            placeholder="Search animal tag or name"
+            placeholder={t("shell.searchAnimals")}
             value={vm.searchQuery}
             onChange={(event) => vm.onSearchChange(event.target.value)}
             InputProps={{
@@ -209,15 +211,15 @@ export function AppSidebar({ vm }: { vm: AppLayoutViewModel }) {
         {!vm.sidebarCollapsed && (
           <>
             <Typography variant="caption" display="block" sx={{ pl: 1.5, mb: 0.25 }}>
-              Farm Profile · My Account
+              {t("shell.farmProfileAccount")}
             </Typography>
             <Typography variant="caption" display="block" sx={{ pl: 1.5, mb: 1.5 }}>
-              Help
+              {t("shell.help")}
             </Typography>
           </>
         )}
         <Divider sx={{ mb: 1.5 }} />
-        <Tooltip title={vm.sidebarCollapsed ? "Log out" : ""} placement="right">
+        <Tooltip title={vm.sidebarCollapsed ? t("shell.logOut") : ""} placement="right">
           <Button
             fullWidth
             startIcon={<LogoutIcon fontSize="small" />}
@@ -231,7 +233,7 @@ export function AppSidebar({ vm }: { vm: AppLayoutViewModel }) {
               px: vm.sidebarCollapsed ? 0 : 1.25,
             }}
           >
-            {!vm.sidebarCollapsed && "Log out"}
+            {!vm.sidebarCollapsed && t("shell.logOut")}
           </Button>
         </Tooltip>
       </Box>

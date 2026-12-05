@@ -3,6 +3,7 @@ import { ProfileEndpoints } from "../../../../app/providers/endpoints/profile_en
 import type { ProfileCreateRequest } from "../entities/profileCreateRequest";
 import type { UserProfileResponse } from "../entities/profileResponse";
 import type { ProfileUpdate } from "../entities/profileUpdateRequest";
+import type { UserPreferencesUpdate } from "../entities/profileUpdateRequest";
 import type { ProfileRepositories, ProfileStatus } from "./profileRepositories";
 
 export const profileRepositoriesImpl: ProfileRepositories = {
@@ -16,6 +17,13 @@ export const profileRepositoriesImpl: ProfileRepositories = {
 
     async updateProfile(payload: ProfileUpdate): Promise<unknown> {
         return apiClient.patch<unknown>(ProfileEndpoints.updateProfile, payload);
+    },
+
+    async updatePreferences(payload: UserPreferencesUpdate): Promise<unknown> {
+        return apiClient.patch<unknown>(
+            ProfileEndpoints.updatePreferences,
+            payload,
+        );
     },
     
     async createProfile(payload: ProfileCreateRequest): Promise<unknown> {

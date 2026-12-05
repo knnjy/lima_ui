@@ -129,7 +129,17 @@ export function UserProfileView({
             aria-live="polite"
             sx={{ bgcolor: ERROR_BACKGROUND, color: ERROR_TEXT }}
           >
-            {t("profileLoadError", { detail: vm.loadError })}
+            {t("profileLoadError")} {vm.loadError}
+          </Alert>
+        )}
+        {vm.languagePreferenceError && (
+          <Alert
+            severity="warning"
+            role="alert"
+            aria-live="polite"
+            sx={{ bgcolor: ERROR_BACKGROUND, color: ERROR_TEXT }}
+          >
+            {t("languagePreferenceError")} {vm.languagePreferenceError}
           </Alert>
         )}
         {vm.storageError && (
@@ -139,7 +149,7 @@ export function UserProfileView({
             aria-live="polite"
             sx={{ bgcolor: ERROR_BACKGROUND, color: ERROR_TEXT }}
           >
-            {t("storageError", { detail: vm.storageError })}
+            {t("storageError")} {vm.storageError}
           </Alert>
         )}
         {vm.profileUpdateError && (
@@ -149,7 +159,7 @@ export function UserProfileView({
             aria-live="polite"
             sx={{ bgcolor: ERROR_BACKGROUND, color: ERROR_TEXT }}
           >
-            {t("profileUpdateError", { detail: vm.profileUpdateError })}
+            {vm.profileUpdateError}
           </Alert>
         )}
         {vm.showRequiredError && (

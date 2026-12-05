@@ -6,6 +6,7 @@ import type { InvitationItem } from "./entities/InvitationItem";
 const ROLE_LABEL: Record<FarmRole, string> = {
   owner: "Farm owner",
   worker: "Farm worker",
+  unknown: "Unrecognized role",
 };
 
 export function formatInvitationMeta(invitation: InvitationItem): string {

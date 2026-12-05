@@ -89,10 +89,10 @@ export default function LandingPage() {
               className={`language${currentLanguage === 'tl' ? ' is-active' : ''}`}
               type="button"
               aria-pressed={currentLanguage === 'tl'}
-              aria-label={t('languages.filipino')}
+              aria-label={t('languages.tagalog')}
               onClick={() => void i18n.changeLanguage('tl')}
             >
-              {t('languages.filipino')}
+              {t('languages.tagalog')}
             </button>
           </div>
           <RouterLink className="login" to="/?auth=sign-in">{t('nav.signIn')}</RouterLink>

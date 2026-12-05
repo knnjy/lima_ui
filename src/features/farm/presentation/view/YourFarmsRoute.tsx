@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import {
   Button,
   Dialog,
@@ -9,9 +10,14 @@ import {
   DialogTitle,
 } from '@mui/material';
 import { getCurrentUser, signOut } from '../../../authentication/model/auth_model';
+import i18n from '../../../../app/localization/i18n';
 import { apiClient } from '../../../../app/providers/clients/api_client';
 import { ProfileEndpoints } from '../../../../app/providers/endpoints/profile_endpoints';
 import { profileRepositoriesImpl } from '../../../profile/model/repositories/profileRepositoriesImpl';
+import {
+  DEFAULT_PROFILE_LANGUAGE,
+  loadProfileLanguagePreference,
+} from '../../../profile/model/languagePreference';
 import type { ProfileStatus } from '../../../profile/model/repositories/profileRepositories';
 import { supabaseFarmsRepository } from '../../model/repositories/supabaseFarmsRepository';
 import { InvitationRepositoryImp } from '../../model/repositories/InvitationRepositoryImp';
@@ -24,10 +30,14 @@ interface UserProfile {
 
 export function YourFarmsRoute() {
   const navigate = useNavigate();
+  const { t } = useTranslation('ui');
   const [userName, setUserName] = useState('');
   const [userEmail, setUserEmail] = useState('');
   const [hasProfile, setHasProfile] = useState(false);
   const [profileError, setProfileError] = useState<string | null>(null);
+  const [languagePreferenceError, setLanguagePreferenceError] = useState<
+    string | null
+  >(null);
   const [checkingSession, setCheckingSession] = useState(true);
   const [setupDialogOpen, setSetupDialogOpen] = useState(false);
 
@@ -45,6 +55,17 @@ export function YourFarmsRoute() {
         }
 
         setUserEmail(data.user.email ?? '');
+        try {
+          const language = await loadProfileLanguagePreference();
+          await i18n.changeLanguage(language);
+        } catch (languageError) {
+          await i18n.changeLanguage(DEFAULT_PROFILE_LANGUAGE);
+          setLanguagePreferenceError(
+            languageError instanceof Error
+              ? languageError.message
+              : "We couldn't load or initialize your language preference.",
+          );
+        }
 
         let profileStatus: ProfileStatus;
         try {
@@ -119,6 +140,7 @@ export function YourFarmsRoute() {
         }}
         userName={userName}
         profileError={profileError}
+        languagePreferenceError={languagePreferenceError}
         onLogout={() => void handleLogout()}
       />
       <Dialog
@@ -128,17 +150,16 @@ export function YourFarmsRoute() {
         aria-describedby="profile-setup-dialog-description"
       >
         <DialogTitle id="profile-setup-dialog-title">
-          Set up your profile?
+          {t('onboarding.setupProfileQuestion')}
         </DialogTitle>
         <DialogContent>
           <DialogContentText id="profile-setup-dialog-description">
-            Complete your profile and preferences to personalize your LiMa
-            experience. You can also skip this for now.
+            {t('onboarding.setupProfileDescription')}
           </DialogContentText>
         </DialogContent>
         <DialogActions>
           <Button onClick={() => setSetupDialogOpen(false)}>
-            Skip for now
+            {t('onboarding.skipForNow')}
           </Button>
           <Button
             variant="contained"
@@ -146,7 +167,7 @@ export function YourFarmsRoute() {
               state: { email: userEmail, hasProfile },
             })}
           >
-            Set up profile
+            {t('onboarding.setupProfile')}
           </Button>
         </DialogActions>
       </Dialog>

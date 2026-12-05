@@ -1,5 +1,6 @@
 import AddIcon from "@mui/icons-material/Add";
 import { Button, Stack, Typography } from "@mui/material";
+import { useTranslation } from "react-i18next";
 
 interface Props {
   userName: string;
@@ -7,6 +8,7 @@ interface Props {
 }
 
 export function FarmsHeader({ userName, onCreateFarm }: Props) {
+  const { t } = useTranslation("ui");
   return (
     <Stack
       direction="row"
@@ -17,10 +19,10 @@ export function FarmsHeader({ userName, onCreateFarm }: Props) {
     >
       <div>
         <Typography variant="h4" component="h1" fontWeight={700} color="primary.dark" gutterBottom>
-          Welcome back, {userName}!
+          {t("farm.welcomeBack")}, {userName}!
         </Typography>
         <Typography variant="body2" color="text.secondary">
-          Choose a farm to open, accept an invitation, or create your own.
+          {t("farm.farmsIntro")}
         </Typography>
       </div>
       <Button
@@ -30,7 +32,7 @@ export function FarmsHeader({ userName, onCreateFarm }: Props) {
         onClick={onCreateFarm}
         sx={{ px: 2, py: 1, borderRadius: 1.5, textTransform: "none", fontWeight: 600 }}
       >
-        Create farm
+        {t("farm.createFarm")}
       </Button>
     </Stack>
   );

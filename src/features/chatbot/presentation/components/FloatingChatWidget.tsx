@@ -10,6 +10,7 @@ import {
   Typography,
 } from "@mui/material";
 import { useState, type FormEvent } from "react";
+import { useTranslation } from "react-i18next";
 import { apiClient } from "../../../../app/providers/clients/api_client";
 import { BrandName } from "../../../../shared/components/BrandName";
 import { LimaChatBotEndpoint } from "../../../../app/providers/endpoints/chatbot/limaChatBotEndpoints";
@@ -20,11 +21,10 @@ import type {
 } from "../../model/chatPrompt";
 
 export function FloatingChatWidget() {
+  const { t } = useTranslation("ui");
   const [open, setOpen] = useState(false);
   const [prompt, setPrompt] = useState("");
-  const [messages, setMessages] = useState<ChatMessage[]>([
-    { role: "assistant", text: "Hi! How can I help you today?" },
-  ]);
+  const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [isSending, setIsSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -35,7 +35,12 @@ export function FloatingChatWidget() {
 
     setPrompt("");
     setError(null);
-    setMessages((current) => [...current, { role: "user", text: submittedPrompt }]);
+    setMessages((current) => [
+      ...(current.length === 0
+        ? [{ role: "assistant" as const, text: t("chatbot.greeting") }]
+        : []),
+      { role: "user", text: submittedPrompt },
+    ]);
     setIsSending(true);
 
     try {
@@ -52,7 +57,7 @@ export function FloatingChatWidget() {
       setError(
         sendError instanceof Error
           ? sendError.message
-          : "Unable to send your message. Please try again.",
+          : t("chatbot.sendError"),
       );
     } finally {
       setIsSending(false);
@@ -95,14 +100,14 @@ export function FloatingChatWidget() {
           >
             <Box>
               <Typography id="floating-chat-title" variant="subtitle1" fontWeight={700}>
-                <BrandName /> Assistant
+                <BrandName /> {t("chatbot.assistant")}
               </Typography>
               <Typography variant="caption" sx={{ opacity: 0.85 }}>
-                Here to help with your farm
+                {t("chatbot.subtitle")}
               </Typography>
             </Box>
             <IconButton
-              aria-label="Close chat"
+              aria-label={t("chatbot.close")}
               onClick={() => setOpen(false)}
               size="small"
               sx={{ color: "inherit" }}
@@ -121,6 +126,22 @@ export function FloatingChatWidget() {
             }}
           >
             <Box sx={{ display: "flex", flexDirection: "column", gap: 1 }}>
+              {messages.length === 0 && (
+                <Box
+                  sx={{
+                    alignSelf: "flex-start",
+                    maxWidth: "85%",
+                    p: 1.5,
+                    borderRadius: 2,
+                    borderTopLeftRadius: 0.5,
+                    bgcolor: "background.paper",
+                    color: "text.primary",
+                    boxShadow: 1,
+                  }}
+                >
+                  <Typography variant="body2">{t("chatbot.greeting")}</Typography>
+                </Box>
+              )}
               {messages.map((message, index) => {
                 const isUser = message.role === "user";
                 return (
@@ -144,7 +165,7 @@ export function FloatingChatWidget() {
               })}
               {isSending && (
                 <Box sx={{ alignSelf: "flex-start", p: 1 }}>
-                  <CircularProgress size={18} aria-label="Waiting for response" />
+                  <CircularProgress size={18} aria-label={t("chatbot.waiting")} />
                 </Box>
               )}
             </Box>
@@ -164,18 +185,18 @@ export function FloatingChatWidget() {
             <TextField
               fullWidth
               size="small"
-              placeholder="Type a message..."
+              placeholder={t("chatbot.typeMessage")}
               value={prompt}
               onChange={(event) => setPrompt(event.target.value)}
               inputProps={{
-                "aria-label": "Chat message",
+                "aria-label": t("chatbot.messageLabel"),
                 maxLength: 4000,
               }}
               disabled={isSending}
             />
             <IconButton
               type="submit"
-              aria-label="Send message"
+              aria-label={t("chatbot.send")}
               color="primary"
               disabled={isSending || !prompt.trim()}
             >
@@ -187,7 +208,7 @@ export function FloatingChatWidget() {
 
       <Fab
         color="primary"
-        aria-label={open ? "Close chat" : "Open chat"}
+        aria-label={open ? t("chatbot.close") : t("chatbot.open")}
         aria-expanded={open}
         onClick={() => setOpen((isOpen) => !isOpen)}
         sx={{

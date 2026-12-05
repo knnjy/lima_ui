@@ -1,4 +1,5 @@
 import { Box, Button, ButtonBase, Stack, Typography } from "@mui/material";
+import { useTranslation } from "react-i18next";
 import HomeWorkOutlinedIcon from "@mui/icons-material/HomeWorkOutlined";
 import { formatExpiry, formatInvitationMeta } from "../../model/yourFarms.format";
 import type { InvitationItem } from "../../model/entities/InvitationItem";
@@ -18,6 +19,7 @@ export function InvitationItemRow({
   onDecline,
   isBusy,
 }: Props) {
+  const { t } = useTranslation("ui");
   return (
     <Box component="li" sx={{ listStyle: "none", borderTop: 1, borderColor: "divider" }}>
       <Stack
@@ -45,7 +47,7 @@ export function InvitationItemRow({
           <Stack spacing={0.25} minWidth={0}>
             <ButtonBase
               onClick={() => onSelect(invitation)}
-              aria-label={`View invitation to join ${invitation.farmName}`}
+              aria-label={`${t("farm.viewInvitationToJoin")}: ${invitation.farmName}`}
               sx={{ justifyContent: "flex-start", textAlign: "left", borderRadius: 0.5 }}
             >
               <Typography variant="body2" fontWeight={700} noWrap>
@@ -68,7 +70,7 @@ export function InvitationItemRow({
             disabled={isBusy}
             sx={{ px: 1.5, textTransform: "none", whiteSpace: "nowrap" }}
           >
-            {isBusy ? "Updating…" : "Accept invitation"}
+            {isBusy ? t("farm.updatingInvitation") : t("farm.acceptInvitation")}
           </Button>
           <Button
             size="small"
@@ -77,7 +79,7 @@ export function InvitationItemRow({
             disabled={isBusy}
             sx={{ px: 1.5, textTransform: "none" }}
           >
-            Decline
+            {t("farm.declineInvitation")}
           </Button>
         </Stack>
       </Stack>

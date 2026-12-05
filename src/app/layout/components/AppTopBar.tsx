@@ -31,6 +31,7 @@ const farmInitials = (name: string) =>
 export function AppTopBar({ vm }: { vm: AppLayoutViewModel }) {
   const { pathname } = useLocation();
   const { t } = useTranslation("userProfile");
+  const { t: tUi } = useTranslation("ui");
   const currentFarm = vm.farms.find((farm) => farm.id === vm.farmId);
   const otherFarms = vm.farms.filter((farm) => farm.id !== vm.farmId);
   const isUserProfile = pathname.endsWith("/settings/profile");
@@ -72,7 +73,13 @@ export function AppTopBar({ vm }: { vm: AppLayoutViewModel }) {
           {farm.name}
         </Typography>
         <Typography sx={{ fontSize: 9, color: "text.secondary" }}>
-          {isCurrentFarm ? "Current farm" : farm.role === "owner" ? "Farm owner" : "Farm worker"}
+          {isCurrentFarm
+              ? tUi("shell.currentFarm")
+            : farm.role === "owner"
+                ? tUi("shell.farmOwner")
+              : farm.role === "worker"
+                  ? tUi("shell.farmWorker")
+                  : tUi("shell.unknownRole")}
         </Typography>
       </Box>
     </MenuItem>
@@ -128,11 +135,11 @@ export function AppTopBar({ vm }: { vm: AppLayoutViewModel }) {
           sx={{ px: 1, pb: 0.75 }}
         >
           <Typography sx={{ fontSize: 13, fontWeight: 700, color: "text.primary" }}>
-            Your farms
+            {tUi("shell.yourFarms")}
           </Typography>
           <IconButton
             size="small"
-            aria-label="Close farm list"
+            aria-label={tUi("shell.closeFarmList")}
             onClick={vm.closeFarmMenu}
           >
             <CloseIcon sx={{ fontSize: 16 }} />
@@ -143,7 +150,7 @@ export function AppTopBar({ vm }: { vm: AppLayoutViewModel }) {
           <Stack direction="row" alignItems="center" spacing={1} sx={{ px: 1.5, py: 2 }}>
             <CircularProgress size={16} />
             <Typography sx={{ fontSize: 11, color: "text.secondary" }}>
-              Loading farms…
+              {tUi("shell.loadingFarms")}
             </Typography>
           </Stack>
         ) : vm.farmListError ? (
@@ -155,7 +162,7 @@ export function AppTopBar({ vm }: { vm: AppLayoutViewModel }) {
                 size="small"
                 onClick={() => void vm.loadFarms()}
               >
-                Retry
+                {tUi("common.retry")}
               </Button>
             }
             sx={{ my: 1, fontSize: 11, alignItems: "center" }}
@@ -178,7 +185,7 @@ export function AppTopBar({ vm }: { vm: AppLayoutViewModel }) {
                   letterSpacing: 0.5,
                 }}
               >
-                Other farms
+                {tUi("shell.otherFarms")}
               </Typography>
             )}
             {otherFarms.map((farm) => renderFarmItem(farm, false))}
@@ -186,7 +193,7 @@ export function AppTopBar({ vm }: { vm: AppLayoutViewModel }) {
               <Typography
                 sx={{ px: 1.5, py: 2, fontSize: 11, color: "text.secondary" }}
               >
-                You don’t have any farms yet.
+                {tUi("shell.noFarms")}
               </Typography>
             )}
           </>
@@ -208,7 +215,7 @@ export function AppTopBar({ vm }: { vm: AppLayoutViewModel }) {
             textTransform: "none",
           }}
         >
-          View all farms
+          {tUi("shell.viewAllFarms")}
         </Button>
       </Menu>
     </>

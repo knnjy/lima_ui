@@ -1,6 +1,7 @@
 import { Alert, Button, Stack } from "@mui/material";
 import { useCallback, useEffect, useState } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { useNavigate, useOutletContext, useParams } from "react-router-dom";
+import type { AppLayoutViewModel } from "../../../../../app/layout/useAppLayoutViewModel";
 import { FarmOverviewBanner } from "../../../../livestockManagement/presentations/components/FarmOverviewBanner";
 import type { VaccineCatalogResponse } from "../../../model/entities/HealthCatalog";
 import type {
@@ -23,6 +24,7 @@ import { VaccinationScheduleTable } from "../components/VaccinationScheduleTable
 import dashboardContentBackground from "../../../../dashboard/presentation/assets/dashboard-content-background.png";
 
 export function VaccinationsTreatmentsView() {
+  const appVm = useOutletContext<AppLayoutViewModel>();
   const { farmId } = useParams<"farmId">();
   const navigate = useNavigate();
   const [schedules, setSchedules] = useState<ApiRecord[]>([]);
@@ -106,6 +108,10 @@ export function VaccinationsTreatmentsView() {
   const createSchedule = async (
     payload: VaccinationScheduleCreate,
   ): Promise<boolean> => {
+    if (!appVm.permissions.canCreateCareSchedules) {
+      setScheduleError("Only farm owners can create vaccination schedules.");
+      return false;
+    }
     if (!farmId) return false;
     setSavingSchedule(true);
     setScheduleError(null);
@@ -200,7 +206,11 @@ export function VaccinationsTreatmentsView() {
         schedules={schedules}
         vaccineNames={vaccineNames}
         loading={loading}
-        onAddSchedule={() => setAddScheduleOpen(true)}
+        onAddSchedule={
+          appVm.permissions.canCreateCareSchedules
+            ? () => setAddScheduleOpen(true)
+            : undefined
+        }
       />
       <VaccinationLog
         farmId={farmId ?? ""}
@@ -216,7 +226,9 @@ export function VaccinationsTreatmentsView() {
       />
       <VaccinationScheduleDialogs
         farmId={farmId ?? ""}
-        addOpen={addScheduleOpen}
+        addOpen={
+          addScheduleOpen && appVm.permissions.canCreateCareSchedules
+        }
         completingSchedule={null}
         vaccineCatalog={vaccineCatalog}
         saving={savingSchedule}

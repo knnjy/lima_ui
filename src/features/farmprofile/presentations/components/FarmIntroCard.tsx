@@ -35,7 +35,7 @@ export function FarmIntroCard({
     { label: t("farmId"), value: farmId || "N/A" },
     {
       label: t("farmMembers"),
-      value: t("membersCount", { count: membersCount }),
+      value: `${membersCount} ${t("membersCount")}`,
     },
     { label: t("location"), value: location || "N/A" },
   ];

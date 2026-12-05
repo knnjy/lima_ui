@@ -10,6 +10,7 @@ import {
   Typography,
 } from "@mui/material";
 import { useEffect, useState, type FormEvent } from "react";
+import { useTranslation } from "react-i18next";
 import { useLocation, useNavigate } from "react-router-dom";
 import { CircularProgress } from "@mui/material";
 import AuthLayout from "../../../../app/layout/AuthLayout";
@@ -22,6 +23,7 @@ import dashboardBackground from "../../../../features/dashboard/presentation/ass
 type ProfileField = "firstName" | "middleName" | "lastName" | "suffix" | "birthDate" | "gender";
 
 export default function OnboardingPage() {
+  const { t } = useTranslation("ui");
   const navigate = useNavigate();
   const location = useLocation();
   const state = location.state as { email?: unknown; hasProfile?: unknown } | null;
@@ -62,7 +64,7 @@ export default function OnboardingPage() {
     setError(null);
 
     if (!profile.firstName.trim() || !profile.lastName.trim()) {
-      setError("Please enter your first and last name.");
+      setError(t("onboarding.requiredNames"));
       return;
     }
 
@@ -89,8 +91,8 @@ export default function OnboardingPage() {
     } catch (createProfileError) {
       setError(
         createProfileError instanceof Error
-          ? `We couldn't save your profile: ${createProfileError.message}`
-          : "We couldn't save your profile. Please try again.",
+          ? `${t("onboarding.profileSaveError")} ${createProfileError.message}`
+          : t("onboarding.profileSaveErrorFallback"),
       );
     } finally {
       setSaving(false);
@@ -104,8 +106,8 @@ export default function OnboardingPage() {
   if (!verified) {
     return (
       <AuthLayout
-        title="Checking your email"
-        subtitle="Please wait while we confirm your account."
+        title={t("onboarding.checkingEmail")}
+        subtitle={t("onboarding.checkingEmailDescription")}
         backgroundImage={dashboardBackground}
       >
         <Box sx={{ display: "flex", justifyContent: "center", py: 4 }}>
@@ -117,8 +119,8 @@ export default function OnboardingPage() {
 
   return (
     <AuthLayout
-      title="Set up your profile"
-      subtitle="Personalize your LiMa experience. You can update these details later."
+      title={t("onboarding.setupProfile")}
+      subtitle={t("onboarding.setupProfileDescription")}
       backgroundImage={dashboardBackground}
     >
       <SetupProgress activeStep={1} />
@@ -134,7 +136,7 @@ export default function OnboardingPage() {
           >
             <TextField
               fullWidth
-              label="First name"
+              label={t("onboarding.firstName")}
               autoComplete="given-name"
               value={profile.firstName}
               onChange={(event) => updateProfileField("firstName", event.target.value)}
@@ -142,14 +144,14 @@ export default function OnboardingPage() {
             />
             <TextField
               fullWidth
-              label="Middle name"
+              label={t("onboarding.middleName")}
               autoComplete="additional-name"
               value={profile.middleName}
               onChange={(event) => updateProfileField("middleName", event.target.value)}
             />
             <TextField
               fullWidth
-              label="Last name"
+              label={t("onboarding.lastName")}
               autoComplete="family-name"
               value={profile.lastName}
               onChange={(event) => updateProfileField("lastName", event.target.value)}
@@ -157,13 +159,13 @@ export default function OnboardingPage() {
             />
             <TextField
               fullWidth
-              label="Suffix"
+              label={t("onboarding.suffix")}
               value={profile.suffix}
               onChange={(event) => updateProfileField("suffix", event.target.value)}
             />
             <TextField
               fullWidth
-              label="Birth date"
+              label={t("onboarding.birthDate")}
               type="date"
               value={profile.birthDate}
               onChange={(event) => updateProfileField("birthDate", event.target.value)}
@@ -172,21 +174,21 @@ export default function OnboardingPage() {
             <TextField
               select
               fullWidth
-              label="Gender"
+              label={t("onboarding.gender")}
               value={profile.gender}
               onChange={(event) =>
                 updateProfileField("gender", event.target.value)
               }
             >
-              <MenuItem value="">Select gender</MenuItem>
-              <MenuItem value="male">Male</MenuItem>
-              <MenuItem value="female">Female</MenuItem>
-              <MenuItem value="prefer-not-to-say">Prefer not to say</MenuItem>
+              <MenuItem value="">{t("onboarding.selectGender")}</MenuItem>
+              <MenuItem value="male">{t("onboarding.male")}</MenuItem>
+              <MenuItem value="female">{t("onboarding.female")}</MenuItem>
+              <MenuItem value="prefer-not-to-say">{t("onboarding.preferNot")}</MenuItem>
             </TextField>
           </Box>
 
           <Typography variant="subtitle1" fontWeight={700}>
-            Preferences
+            {t("onboarding.preferences")}
           </Typography>
           <FormControlLabel
             control={
@@ -195,7 +197,7 @@ export default function OnboardingPage() {
                 onChange={(event) => setEmailUpdates(event.target.checked)}
               />
             }
-            label="Send me useful product updates by email"
+            label={t("onboarding.productUpdates")}
           />
 
           <Button
@@ -205,7 +207,7 @@ export default function OnboardingPage() {
             disabled={saving || !profile.firstName.trim() || !profile.lastName.trim()}
             sx={{ textTransform: "none", minHeight: 48 }}
           >
-            {saving ? <CircularProgress size={24} color="inherit" /> : "Finish setup"}
+            {saving ? <CircularProgress size={24} color="inherit" /> : t("onboarding.finishSetup")}
           </Button>
         </Stack>
       </Box>

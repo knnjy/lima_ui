@@ -1,8 +1,18 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
-import type { FarmItem } from "../../features/farm/model/entities/FarmItem";
+import i18n from "../localization/i18n";
+import type {
+  FarmItem,
+  FarmRole,
+} from "../../features/farm/model/entities/FarmItem";
+import { getFarmPermissions } from "../../features/farm/model/entities/farmPermissions";
 import type { FarmsRepository } from "../../features/farm/model/repositories/FarmsRepository";
 import { signOut } from "../../features/authentication/model/auth_model";
+import {
+  DEFAULT_PROFILE_LANGUAGE,
+  loadProfileLanguagePreference,
+} from "../../features/profile/model/languagePreference";
 import {
   isUserProfileData,
   readUserProfile,
@@ -15,6 +25,7 @@ import { FARM_NAV_ITEMS } from "./navigation/farmNavigation";
 type FarmsRepositoryPort = Pick<FarmsRepository, "getMyFarms">;
 
 export function useAppLayoutViewModel(farmsRepository: FarmsRepositoryPort) {
+  const { t } = useTranslation("ui");
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [hasNotifications, setHasNotifications] = useState(true);
@@ -23,6 +34,11 @@ export function useAppLayoutViewModel(farmsRepository: FarmsRepositoryPort) {
   const [farms, setFarms] = useState<FarmItem[]>([]);
   const [farmListLoading, setFarmListLoading] = useState(true);
   const [farmListError, setFarmListError] = useState<string | null>(null);
+  const [languagePreferenceLoading, setLanguagePreferenceLoading] =
+    useState(true);
+  const [languagePreferenceError, setLanguagePreferenceError] = useState<
+    string | null
+  >(null);
   const [farmMenuAnchor, setFarmMenuAnchor] = useState<HTMLElement | null>(null);
   const [livestockExpandedOverride, setLivestockExpandedOverride] =
     useState<boolean | null>(null);
@@ -54,6 +70,28 @@ export function useAppLayoutViewModel(farmsRepository: FarmsRepositoryPort) {
     void loadFarms();
   }, [loadFarms]);
 
+  const loadLanguagePreference = useCallback(async () => {
+    setLanguagePreferenceLoading(true);
+    setLanguagePreferenceError(null);
+    try {
+      const language = await loadProfileLanguagePreference();
+      await i18n.changeLanguage(language);
+    } catch (error) {
+      await i18n.changeLanguage(DEFAULT_PROFILE_LANGUAGE);
+      setLanguagePreferenceError(
+        error instanceof Error
+          ? error.message
+          : "We couldn't load or initialize your language preference.",
+      );
+    } finally {
+      setLanguagePreferenceLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    void loadLanguagePreference();
+  }, [loadLanguagePreference]);
+
   useEffect(() => {
     const syncProfile = (event: Event) => {
       if (event instanceof CustomEvent && isUserProfileData(event.detail)) {
@@ -77,21 +115,37 @@ export function useAppLayoutViewModel(farmsRepository: FarmsRepositoryPort) {
     .filter((name): name is string => Boolean(name?.trim()))
     .join(" ");
   const currentFarm = farms.find((farm) => farm.id === farmId);
+  const currentFarmRole: FarmRole | undefined = currentFarm?.role;
+  const permissions = getFarmPermissions(currentFarmRole);
+  const translatedNavItems = FARM_NAV_ITEMS.map((item) => ({
+    ...item,
+    label: t(`shell.${getNavigationTranslationKey(item.id)}`),
+    children: item.children?.map((child) => ({
+      ...child,
+      label: t(`shell.${getNavigationTranslationKey(child.id)}`),
+    })),
+  }));
+  const navItems =
+    permissions.canManageFarmSettings
+      ? translatedNavItems
+      : translatedNavItems.filter((item) => item.id !== "settings");
   const currentUser = useMemo(
     () => ({
       name: profileName,
       role:
         currentFarm?.role === "owner"
-          ? "Owner"
+          ? t("shell.owner")
           : currentFarm?.role === "worker"
-            ? "Worker"
-            : undefined,
+            ? t("shell.worker")
+            : currentFarm?.role === "unknown"
+              ? t("shell.farmMember")
+              : undefined,
       initials: `${userProfile?.firstName.trim().charAt(0) ?? ""}${userProfile?.lastName
         .trim()
         .charAt(0) ?? ""}`.toUpperCase(),
       photoUrl: userProfile?.photoDataUrl ?? null,
     }),
-    [currentFarm, profileName, userProfile],
+    [currentFarm, profileName, t, userProfile],
   );
   const farmProfile = useMemo(
     () => ({ name: currentFarm?.name ?? "", owner: currentUser }),
@@ -99,13 +153,13 @@ export function useAppLayoutViewModel(farmsRepository: FarmsRepositoryPort) {
   );
 
   const activeNavItem =
-    FARM_NAV_ITEMS.find((item) => {
+    translatedNavItems.find((item) => {
       const itemPath = `/farms/${farmId}/${item.path}`;
       return (
         location.pathname === itemPath ||
         location.pathname.startsWith(`${itemPath}/`)
       );
-    }) ?? FARM_NAV_ITEMS[0];
+    }) ?? translatedNavItems[0];
   const activeNavChild =
     activeNavItem.children?.find(
       (child) => location.pathname === `/farms/${farmId}/${child.path}`,
@@ -127,7 +181,7 @@ export function useAppLayoutViewModel(farmsRepository: FarmsRepositoryPort) {
 
   const selectNav = useCallback(
     (id: NavItemId) => {
-      const item = FARM_NAV_ITEMS.find((navItem) => navItem.id === id);
+      const item = navItems.find((navItem) => navItem.id === id);
       if (!item) return;
       if (!farmId) {
         throw new Error("AppLayout requires a farmId route parameter.");
@@ -136,7 +190,7 @@ export function useAppLayoutViewModel(farmsRepository: FarmsRepositoryPort) {
       setHealthExpandedOverride(null);
       navigate(`/farms/${farmId}/${item.path}`);
     },
-    [farmId, navigate],
+    [farmId, navigate, navItems],
   );
 
   const selectNavPath = useCallback(
@@ -244,11 +298,15 @@ export function useAppLayoutViewModel(farmsRepository: FarmsRepositoryPort) {
     farms,
     farmListLoading,
     farmListError,
+    languagePreferenceLoading,
+    languagePreferenceError,
     farmMenuAnchor,
     farmId,
     currentUser,
+    currentFarmRole,
+    permissions,
     farmProfile,
-    navItems: FARM_NAV_ITEMS,
+    navItems,
     breadcrumb,
     toggleSidebar,
     selectNav,
@@ -256,6 +314,7 @@ export function useAppLayoutViewModel(farmsRepository: FarmsRepositoryPort) {
     toggleNavItem,
     onSearchChange,
     loadFarms,
+    loadLanguagePreference,
     openFarmMenu,
     closeFarmMenu,
     selectFarm,
@@ -269,3 +328,17 @@ export function useAppLayoutViewModel(farmsRepository: FarmsRepositoryPort) {
 }
 
 export type AppLayoutViewModel = ReturnType<typeof useAppLayoutViewModel>;
+
+function getNavigationTranslationKey(id: string): string {
+  const keys: Record<string, string> = {
+    dashboard: "dashboard",
+    livestock: "livestock",
+    health: "healthRecords",
+    settings: "farmSettings",
+    animal: "animals",
+    "animal-group": "animalGroups",
+    "health-history": "healthHistory",
+    "care-schedule": "careSchedule",
+  };
+  return keys[id] ?? id;
+}

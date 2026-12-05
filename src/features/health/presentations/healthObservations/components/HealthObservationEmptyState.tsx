@@ -9,6 +9,7 @@ import {
   TableRow,
   Typography,
 } from "@mui/material";
+import { useTranslation } from "react-i18next";
 import { tokens } from "../../../../../shared/theme/tokens";
 
 const tableHeadSx = {
@@ -23,29 +24,30 @@ const tableHeadSx = {
 };
 
 export function HealthObservationEmptyState() {
+  const { t } = useTranslation("ui");
   return (
     <Paper variant="outlined" sx={{ borderRadius: 3, overflow: "hidden" }}>
       <Stack sx={{ px: 2, py: 1.5, borderBottom: 1, borderColor: "divider" }}>
         <Typography variant="h6" component="h2" fontWeight={700}>
-          Observation records
+          {t("health.observationRecords")}
         </Typography>
       </Stack>
       <TableContainer>
-        <Table aria-label="Observation records" sx={{ minWidth: 680 }}>
+        <Table aria-label={t("health.observationRecords")} sx={{ minWidth: 680 }}>
           <TableHead sx={tableHeadSx}>
             <TableRow>
-              <TableCell>Animal / group</TableCell>
-              <TableCell>Severity</TableCell>
-              <TableCell>Status</TableCell>
-              <TableCell>Affected</TableCell>
-              <TableCell>Symptom start</TableCell>
-              <TableCell>Observed at</TableCell>
+              <TableCell>{t("health.animalOrGroup")}</TableCell>
+              <TableCell>{t("health.severity")}</TableCell>
+              <TableCell>{t("health.status")}</TableCell>
+              <TableCell>{t("health.affected")}</TableCell>
+              <TableCell>{t("health.symptomStart")}</TableCell>
+              <TableCell>{t("health.observedAt")}</TableCell>
             </TableRow>
           </TableHead>
           <TableBody>
             <TableRow>
               <TableCell colSpan={6} align="center" sx={{ py: 4 }}>
-                No health observations have been recorded yet.
+                {t("health.noObservationsYet")}
               </TableCell>
             </TableRow>
           </TableBody>

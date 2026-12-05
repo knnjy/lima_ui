@@ -1,5 +1,7 @@
-import { Outlet } from "react-router-dom";
+import { Outlet, useOutletContext } from "react-router-dom";
+import type { AppLayoutViewModel } from "../../../../app/layout/useAppLayoutViewModel";
 
 export function LivestockManagementView() {
-  return <Outlet />;
+  const appVm = useOutletContext<AppLayoutViewModel>();
+  return <Outlet context={appVm} />;
 }

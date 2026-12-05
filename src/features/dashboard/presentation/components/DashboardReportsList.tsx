@@ -1,5 +1,6 @@
 import { ArrowForward as ArrowForwardIcon } from "@mui/icons-material";
 import { Box, ButtonBase, Paper, Stack, Typography } from "@mui/material";
+import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 import type { DashboardAnimalGroup } from "../viewmodel/useDashboardViewModel";
 
@@ -9,58 +10,42 @@ interface Props {
   animalGroups: DashboardAnimalGroup[];
 }
 
-function formatSpeciesCount(name: string, count: number): string {
-  const speciesForms: Record<string, [string, string]> = {
-    cattle: ["cattle", "cattle"],
-    chicken: ["chicken", "chickens"],
-    pig: ["pig", "pigs"],
-    swine: ["pig", "pigs"],
-    sheep: ["sheep", "sheep"],
-  };
-  const normalizedName = name.toLowerCase();
-  const [singular, plural] = speciesForms[normalizedName] ?? [
-    normalizedName,
-    `${normalizedName}s`,
-  ];
-
-  return `${count} ${count === 1 ? singular : plural}`;
-}
-
 export function DashboardReportsList({
   farmId,
   animalCount,
   animalGroups,
 }: Props) {
   const navigate = useNavigate();
+  const { t } = useTranslation("ui");
   const animalSummary =
     animalCount === null
-      ? "Animal data unavailable"
+      ? t("dashboard.animalDataUnavailable")
       : animalGroups.length > 0
         ? animalGroups
-            .map(({ name, count }) => formatSpeciesCount(name, count))
+            .map(({ name, count }) => `${name}: ${count}`)
             .join(" · ")
         : animalCount === 0
-          ? "No animals recorded yet"
-          : `${animalCount} animals recorded`;
+          ? t("dashboard.noAnimalsYet")
+          : `${animalCount} ${t("dashboard.animalsRecordedLabel")}`;
   const reports = [
     {
-      title: "Animals",
+      title: t("dashboard.animalRecords"),
       detail: animalSummary,
       route: "livestock",
     },
     {
-      title: "Animal groups",
-      detail: "Records organized by animal group",
+      title: t("dashboard.animalGroups"),
+      detail: t("dashboard.organizedByGroup"),
       route: "livestock/animal-groups",
     },
     {
-      title: "Health history",
-      detail: "Recorded health history for your animals",
+      title: t("dashboard.healthHistory"),
+      detail: t("dashboard.recordedHealthHistory"),
       route: "health-records",
     },
     {
-      title: "Vaccination & treatment",
-      detail: "Vaccination and treatment schedule",
+      title: t("dashboard.vaccinationTreatment"),
+      detail: t("dashboard.vaccinationSchedule"),
       route: "health-records/treatments-vaccinations",
     },
   ];
@@ -96,10 +81,10 @@ export function DashboardReportsList({
             component="h2"
             sx={{ color: "common.white", fontSize: 13, fontWeight: 700 }}
           >
-            Reports List
+            {t("dashboard.reportList")}
           </Typography>
           <Typography sx={{ mt: 0.35, color: "rgba(255,255,255,0.82)", fontSize: 9 }}>
-            Review your livestock records in one place.
+            {t("dashboard.reportListDescription")}
           </Typography>
         </Box>
         <Typography
@@ -114,7 +99,7 @@ export function DashboardReportsList({
             whiteSpace: "nowrap",
           }}
         >
-          {reports.length} reports
+          {reports.length} {t("dashboard.reports")}
         </Typography>
       </Stack>
       <Box sx={{ px: 1.5 }}>
@@ -122,7 +107,7 @@ export function DashboardReportsList({
           <ButtonBase
             key={report.title}
             onClick={() => navigate(`/farms/${farmId}/${report.route}`)}
-            aria-label={`View ${report.title}`}
+            aria-label={`${t("dashboard.viewReport")} ${report.title}`}
             sx={{
               width: "100%",
               minHeight: 74,
@@ -173,7 +158,7 @@ export function DashboardReportsList({
                 },
               }}
             >
-              View report
+              {t("dashboard.viewReport")}
               <ArrowForwardIcon sx={{ fontSize: 12 }} />
             </Stack>
           </ButtonBase>

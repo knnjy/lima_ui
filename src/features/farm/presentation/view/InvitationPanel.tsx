@@ -16,6 +16,7 @@ import {
   Stack,
   Typography,
 } from "@mui/material";
+import { useTranslation } from "react-i18next";
 import type { InvitationItem } from "../../model/entities/InvitationItem";
 import { formatExpiry, formatInvitationMeta } from "../../model/yourFarms.format";
 import { InvitationItemRow } from "./InvitationItemRow";
@@ -40,6 +41,7 @@ interface Props {
 }
 
 export function InvitationsPanel(props: Props) {
+  const { t } = useTranslation("ui");
   const {
     invitations,
     isOpen,
@@ -80,12 +82,12 @@ export function InvitationsPanel(props: Props) {
         <Stack direction={{ xs: "column", sm: "row" }} spacing={{ xs: 0, sm: 1.25 }} flex={1}>
           <Stack direction="row" spacing={1} alignItems="center">
             <Typography variant="subtitle2" fontWeight={700}>
-              Invitations
+              {t("farm.invitations")}
             </Typography>
             <Chip label={count} size="small" color="secondary" sx={{ height: 20, fontSize: 10 }} />
           </Stack>
           <Typography variant="caption" color="text.secondary" sx={{ alignSelf: { sm: "center" } }}>
-            You have {count} pending farm {count === 1 ? "invitation" : "invitations"}
+            {count} {t(count === 1 ? "farm.pendingInvitationOne" : "farm.pendingInvitationMany")}
           </Typography>
         </Stack>
         <ExpandLessIcon
@@ -109,8 +111,7 @@ export function InvitationsPanel(props: Props) {
             ))}
           </List>
           <Typography variant="caption" color="text.secondary">
-            Missing an invitation? Ask the farm owner to invite the email address you signed up
-            with.
+            {t("farm.missingInvitation")}
           </Typography>
         </Stack>
       </Collapse>
@@ -123,7 +124,7 @@ export function InvitationsPanel(props: Props) {
       >
         {selectedInvitation && (
           <>
-            <DialogTitle>Farm invitation</DialogTitle>
+            <DialogTitle>{t("farm.invitationTitle")}</DialogTitle>
             <DialogContent dividers>
               <Stack spacing={1.5}>
                 <Typography variant="h6" fontWeight={600}>
@@ -138,7 +139,7 @@ export function InvitationsPanel(props: Props) {
                 {isInvitationDetailsLoading && (
                   <Stack direction="row" spacing={1.5} alignItems="center" role="status">
                     <CircularProgress size={20} />
-                    <Typography variant="body2">Loading invitation details…</Typography>
+                    <Typography variant="body2">{t("farm.loadingInvitation")}</Typography>
                   </Stack>
                 )}
                 {invitationDetailsError && (
@@ -149,13 +150,13 @@ export function InvitationsPanel(props: Props) {
             </DialogContent>
             <DialogActions sx={{ px: 3, py: 2 }}>
               <Button onClick={onCloseInvitation} disabled={invitationActionBusy}>
-                Close
+                {t("common.close")}
               </Button>
               <Button
                 onClick={onDecline}
                 disabled={invitationActionBusy || isInvitationDetailsLoading}
               >
-                {invitationActionBusy ? "Updating…" : "Decline"}
+                {invitationActionBusy ? t("farm.updatingInvitation") : t("farm.declineInvitation")}
               </Button>
               <Button
                 variant="contained"
@@ -166,7 +167,7 @@ export function InvitationsPanel(props: Props) {
                   !canAcceptInvitation
                 }
               >
-                {invitationActionBusy ? "Updating…" : "Accept invitation"}
+                {invitationActionBusy ? t("farm.updatingInvitation") : t("farm.acceptInvitation")}
               </Button>
             </DialogActions>
           </>

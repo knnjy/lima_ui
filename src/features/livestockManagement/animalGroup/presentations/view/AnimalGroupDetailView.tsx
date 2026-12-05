@@ -18,7 +18,8 @@ import {
   Typography,
 } from "@mui/material";
 import { useEffect, useState, type FormEvent } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { useNavigate, useOutletContext, useParams } from "react-router-dom";
+import type { AppLayoutViewModel } from "../../../../../app/layout/useAppLayoutViewModel";
 import type { AnimalVaccinationRecord } from "../../../animal/model/entities/Animal";
 import {
   speciesNameForId,
@@ -123,6 +124,8 @@ function getGroupSpecies(
 }
 
 export function AnimalGroupDetailView() {
+  const appVm = useOutletContext<AppLayoutViewModel>();
+  const canDeleteLivestock = appVm.permissions.canDeleteLivestock;
   const { farmId = "", groupId = "" } = useParams();
   const navigate = useNavigate();
   const [group, setGroup] = useState<AnimalGroupRecord | null>(null);
@@ -264,6 +267,7 @@ export function AnimalGroupDetailView() {
   };
 
   const deleteGroup = async () => {
+    if (!canDeleteLivestock) return;
     setMutating(true);
     setMutationError(null);
     try {
@@ -455,17 +459,19 @@ export function AnimalGroupDetailView() {
               >
                 Edit group details
               </Button>
-              <Button
-                color="error"
-                variant="outlined"
-                startIcon={<DeleteOutlineIcon />}
-                onClick={() => {
-                  setMutationError(null);
-                  setDeleteOpen(true);
-                }}
-              >
-                Delete
-              </Button>
+              {canDeleteLivestock && (
+                <Button
+                  color="error"
+                  variant="outlined"
+                  startIcon={<DeleteOutlineIcon />}
+                  onClick={() => {
+                    setMutationError(null);
+                    setDeleteOpen(true);
+                  }}
+                >
+                  Delete
+                </Button>
+              )}
             </Stack>
           </Stack>
 

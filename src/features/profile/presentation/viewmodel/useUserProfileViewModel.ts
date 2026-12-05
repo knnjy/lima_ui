@@ -1,6 +1,10 @@
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import i18n from "../../../../app/localization/i18n";
+import {
+  DEFAULT_PROFILE_LANGUAGE,
+  ensureProfileLanguagePreference,
+} from "../../model/languagePreference";
 import { profileRepositoriesImpl } from "../../model/repositories/profileRepositoriesImpl";
 import {
   emptyUserProfile,
@@ -36,10 +40,6 @@ function mapGender(value: string | null): ProfileGender {
     return "prefer-not-to-say";
   }
   return "";
-}
-
-function mapLanguage(value: string | null | undefined): ProfileLanguage {
-  return value?.trim().toLowerCase().startsWith("tl") ? "tl" : "en";
 }
 
 const personalInformationFields = [
@@ -109,6 +109,11 @@ export function useUserProfileViewModel(
   const [isSaving, setIsSaving] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
+  const [languagePreferenceError, setLanguagePreferenceError] = useState<
+    string | null
+  >(null);
+  const [languagePreferenceSaved, setLanguagePreferenceSaved] =
+    useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -123,10 +128,26 @@ export function useUserProfileViewModel(
         const response = await profileRepositoriesImpl.getProfileView();
         if (!active) return;
 
+        let language = DEFAULT_PROFILE_LANGUAGE;
+        try {
+          language = await ensureProfileLanguagePreference(response);
+          if (!active) return;
+          setLanguagePreferenceSaved(true);
+          setLanguagePreferenceError(null);
+        } catch (preferenceError) {
+          if (!active) return;
+          setLanguagePreferenceSaved(false);
+          setLanguagePreferenceError(
+            preferenceError instanceof Error
+              ? preferenceError.message
+              : i18n.t("userProfile:languagePreferenceFallbackError"),
+          );
+        }
+
         const localProfile =
           initialRead.ok && initialRead.value
             ? initialRead.value
-            : emptyUserProfile(mapLanguage(response.preferences?.language_code));
+            : emptyUserProfile(language);
         const apiProfile: UserProfileData = {
           firstName:
             response.profile?.first_name?.trim() ?? localProfile.firstName,
@@ -140,9 +161,7 @@ export function useUserProfileViewModel(
             ? mapGender(response.profile.gender)
             : localProfile.gender,
           photoDataUrl: localProfile.photoDataUrl,
-          language: response.preferences?.language_code
-            ? mapLanguage(response.preferences.language_code)
-            : localProfile.language,
+          language,
         };
 
         setSavedProfile(apiProfile);
@@ -151,8 +170,16 @@ export function useUserProfileViewModel(
         publishUserProfilePreview(apiProfile);
       } catch (error) {
         if (!active) return;
+        setLanguagePreferenceSaved(false);
+        setLanguagePreferenceError(
+          error instanceof Error
+            ? error.message
+            : i18n.t("userProfile:languagePreferenceFallbackError"),
+        );
         setLoadError(
-          error instanceof Error ? error.message : "Profile could not be loaded.",
+          error instanceof Error
+            ? error.message
+            : i18n.t("userProfile:profileCouldNotBeLoaded"),
         );
       } finally {
         if (active) setIsLoading(false);
@@ -163,7 +190,7 @@ export function useUserProfileViewModel(
     return () => {
       active = false;
     };
-  }, [initialRead, t]);
+  }, [initialRead]);
 
   const updateField = <K extends keyof UserProfileData>(
     field: K,
@@ -239,8 +266,10 @@ export function useUserProfileViewModel(
     const hasPersonalChanges = personalInformationFields.some(
       (field) => normalized[field] !== savedProfile[field],
     );
+    const hasLanguageChanges = normalized.language !== savedProfile.language;
     setIsSaving(true);
 
+    let profileSaved = false;
     try {
       if (hasPersonalChanges) {
         await profileRepositoriesImpl.updateProfile({
@@ -251,6 +280,15 @@ export function useUserProfileViewModel(
           birth_date: normalized.birthDate || null,
           gender: normalized.gender || null,
         });
+        profileSaved = true;
+      }
+
+      if (hasLanguageChanges || !languagePreferenceSaved) {
+        await profileRepositoriesImpl.updatePreferences({
+          language_code: normalized.language,
+        });
+        setLanguagePreferenceSaved(true);
+        setLanguagePreferenceError(null);
       }
 
       const result = writeUserProfile(normalized);
@@ -264,8 +302,12 @@ export function useUserProfileViewModel(
       setSavedConfirmation(true);
       return true;
     } catch (error) {
+      const detail =
+        error instanceof Error ? error.message : t("profileUpdateError");
       setProfileUpdateError(
-        error instanceof Error ? error.message : t("profileUpdateError"),
+        `${profileSaved && (hasLanguageChanges || !languagePreferenceSaved)
+          ? t("partialProfileUpdateError")
+          : t("profileUpdateError")} ${detail}`,
       );
       return false;
     } finally {
@@ -303,6 +345,7 @@ export function useUserProfileViewModel(
     draft,
     isLoading,
     loadError,
+    languagePreferenceError,
     fullName,
     initials,
     savedConfirmation,

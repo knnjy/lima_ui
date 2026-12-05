@@ -10,6 +10,7 @@ import {
   TableRow,
   Typography,
 } from "@mui/material";
+import { useTranslation } from "react-i18next";
 import { tokens } from "../../../../../shared/theme/tokens";
 import type { HealthObservationApiRecord } from "../../../model/entities/HealthObservation";
 
@@ -30,11 +31,11 @@ const tableHeadSx = {
   },
 };
 
-function formatDateTime(value: string): string {
+function formatDateTime(value: string, language: string): string {
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return value;
 
-  return new Intl.DateTimeFormat("en", {
+  return new Intl.DateTimeFormat(language, {
     day: "numeric",
     month: "short",
     year: "numeric",
@@ -43,12 +44,12 @@ function formatDateTime(value: string): string {
   }).format(date);
 }
 
-function formatDate(value: string | null | undefined): string {
+function formatDate(value: string | null | undefined, language: string): string {
   if (!value) return "—";
   const date = new Date(`${value}T00:00:00`);
   if (Number.isNaN(date.getTime())) return value;
 
-  return new Intl.DateTimeFormat("en", {
+  return new Intl.DateTimeFormat(language, {
     day: "numeric",
     month: "short",
     year: "numeric",
@@ -60,6 +61,8 @@ export function HealthObservationList({
   selectedObservationId,
   onSelectObservation,
 }: Props) {
+  const { t, i18n } = useTranslation("ui");
+  const language = i18n.resolvedLanguage ?? i18n.language;
   return (
     <Paper variant="outlined" sx={{ borderRadius: 3, overflow: "hidden" }}>
       <Stack
@@ -78,19 +81,19 @@ export function HealthObservationList({
           fontWeight={700}
           color="common.white"
         >
-          Observation records
+          {t("health.observationRecords")}
         </Typography>
       </Stack>
       <TableContainer>
-        <Table aria-label="Observation records" sx={{ minWidth: 680 }}>
+        <Table aria-label={t("health.observationRecords")} sx={{ minWidth: 680 }}>
           <TableHead sx={tableHeadSx}>
             <TableRow>
-              <TableCell>Animal / group</TableCell>
-              <TableCell>Severity</TableCell>
-              <TableCell>Status</TableCell>
-              <TableCell>Affected</TableCell>
-              <TableCell>Symptom start</TableCell>
-              <TableCell>Observed at</TableCell>
+              <TableCell>{t("health.animalOrGroup")}</TableCell>
+              <TableCell>{t("health.severity")}</TableCell>
+              <TableCell>{t("health.status")}</TableCell>
+              <TableCell>{t("health.affected")}</TableCell>
+              <TableCell>{t("health.symptomStart")}</TableCell>
+              <TableCell>{t("health.observedAt")}</TableCell>
             </TableRow>
           </TableHead>
           <TableBody>
@@ -101,7 +104,11 @@ export function HealthObservationList({
                 selected={selectedObservationId === observation.observation_id}
                 tabIndex={0}
                 role="button"
-                aria-label={`View ${observation.animal_name ?? observation.animal_group_name ?? "health observation"}`}
+                aria-label={`${t("health.viewObservation")}: ${
+                  observation.animal_name ??
+                  observation.animal_group_name ??
+                  t("health.healthObservation")
+                }`}
                 onClick={() => onSelectObservation(observation.observation_id)}
                 onKeyDown={(event) => {
                   if (event.key === "Enter" || event.key === " ") {
@@ -120,7 +127,9 @@ export function HealthObservationList({
                   <Typography variant="body2" fontWeight={600}>
                     {observation.animal_name ??
                       observation.animal_group_name ??
-                      (observation.animal_group_id ? "Animal group" : "Animal")}
+                      (observation.animal_group_id
+                        ? t("health.animalGroup")
+                        : t("health.animal"))}
                   </Typography>
                   {observation.animal_identifier_number && (
                     <Typography variant="caption" color="text.secondary">
@@ -131,8 +140,7 @@ export function HealthObservationList({
                 <TableCell>
                   <Chip
                     label={
-                      observation.severity.charAt(0).toUpperCase() +
-                      observation.severity.slice(1)
+                      t(`health.${observation.severity}`)
                     }
                     size="small"
                     sx={{
@@ -154,12 +162,11 @@ export function HealthObservationList({
                   />
                 </TableCell>
                 <TableCell>
-                  {observation.status.charAt(0).toUpperCase() +
-                    observation.status.slice(1)}
+                  {t(`health.${observation.status}`)}
                 </TableCell>
                 <TableCell>{observation.affected_count}</TableCell>
-                <TableCell>{formatDate(observation.symptom_start_date)}</TableCell>
-                <TableCell>{formatDateTime(observation.observed_at)}</TableCell>
+                <TableCell>{formatDate(observation.symptom_start_date, language)}</TableCell>
+                <TableCell>{formatDateTime(observation.observed_at, language)}</TableCell>
               </TableRow>
             ))}
           </TableBody>

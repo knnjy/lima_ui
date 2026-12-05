@@ -4,6 +4,7 @@ import {
   WarningAmberRounded as WarningAmberRoundedIcon,
 } from "@mui/icons-material";
 import { Box, Button, ButtonBase, Paper, Stack, Typography } from "@mui/material";
+import { useTranslation } from "react-i18next";
 import type { HealthObservationApiRecord } from "../../../health/model/entities/HealthObservation";
 import type { DashboardAnimalGroup } from "../viewmodel/useDashboardViewModel";
 
@@ -44,6 +45,7 @@ export function LivestockAnalysisCard({
   onSelectAnimalGroup,
   onReviewObservations,
 }: Props) {
+  const { t, i18n } = useTranslation("ui");
   const firstObservation = activeObservations[0];
   const observationSubject = firstObservation
     ? firstObservation.animal_name ??
@@ -70,29 +72,36 @@ export function LivestockAnalysisCard({
       labelColor: index < 2 ? "#FFFFFF" : "#163D29",
     }];
   });
-  const reportDate = new Intl.DateTimeFormat(undefined, {
+  const language = i18n.resolvedLanguage ?? i18n.language;
+  const reportDate = new Intl.DateTimeFormat(language, {
     day: "2-digit",
     month: "short",
     year: "numeric",
   }).format(new Date());
   const observationTitle =
     activeObservations.length > 0
-      ? `${activeObservations.length} active health observation${activeObservations.length === 1 ? "" : "s"}`
+      ? `${activeObservations.length} ${t(
+          activeObservations.length === 1
+            ? "dashboard.activeObservationsOne"
+            : "dashboard.activeObservationsMany",
+        )}`
       : observationCount === null
         ? loading
-          ? "Loading health observations…"
-          : "Health observations are unavailable."
+          ? t("dashboard.loadingObservations")
+          : t("dashboard.observationsUnavailable")
         : observationCount === 0
-          ? "No health observations recorded."
-          : "No active health observations.";
+          ? t("dashboard.noObservations")
+          : t("dashboard.noActiveObservations");
   const observationDescription =
     activeObservations.length > 0
       ? observationSubject
-        ? `Latest active record: ${observationSubject}.`
-        : "Review the active records for this farm."
+        ? null
+        : t("dashboard.reviewActiveRecords")
       : observationCount === null
-        ? "Review health records for the latest updates."
-        : "Health observations are up to date.";
+        ? t("dashboard.reviewHealthUpdates")
+        : t("dashboard.healthUpToDate");
+  const showObservationPanel =
+    activeObservations.length > 0 || observationCount !== null || loading;
 
   return (
     <Paper
@@ -124,7 +133,7 @@ export function LivestockAnalysisCard({
           component="h2"
           sx={{ color: "common.white", fontSize: 14, fontWeight: 700 }}
         >
-          Livestock Analysis Report
+          {t("dashboard.analysisReport")}
         </Typography>
         <Typography
           sx={{
@@ -145,7 +154,9 @@ export function LivestockAnalysisCard({
       <Box
         sx={{
           display: "grid",
-          gridTemplateColumns: { xs: "1fr", md: "1.05fr 0.95fr" },
+          gridTemplateColumns: showObservationPanel
+            ? { xs: "1fr", md: "1.05fr 0.95fr" }
+            : "1fr",
           gap: 1.25,
           p: { xs: 1.25, sm: 1.75 },
         }}
@@ -153,7 +164,9 @@ export function LivestockAnalysisCard({
         <Box
           sx={{
             display: "grid",
-            gridTemplateColumns: { xs: "1fr", sm: "minmax(90px, 0.7fr) minmax(0, 1.3fr)" },
+            gridTemplateColumns: showObservationPanel
+              ? { xs: "1fr", sm: "minmax(90px, 0.7fr) minmax(0, 1.3fr)" }
+              : { xs: "1fr", sm: "1fr auto 1fr" },
             alignItems: "center",
             gap: 1.25,
             minHeight: 128,
@@ -164,7 +177,7 @@ export function LivestockAnalysisCard({
         >
           <Box sx={{ textAlign: { xs: "center", sm: "left" } }}>
             <Typography sx={{ color: "#4E5951", fontSize: 9, fontWeight: 500 }}>
-              Total animals
+              {t("dashboard.totalAnimals")}
             </Typography>
             <Typography
               sx={{
@@ -183,7 +196,9 @@ export function LivestockAnalysisCard({
             sx={{
               display: "flex",
               alignItems: "center",
-              justifyContent: { xs: "center", sm: "flex-start" },
+              justifyContent: showObservationPanel
+                ? { xs: "center", sm: "flex-start" }
+                : "center",
               gap: 1.25,
               minWidth: 0,
             }}
@@ -207,9 +222,9 @@ export function LivestockAnalysisCard({
                 <svg
                   viewBox="0 0 100 100"
                   role="group"
-                  aria-label="Animal distribution by species"
+                  aria-label={t("dashboard.animalDistribution")}
                 >
-                  <title>Animal distribution by species</title>
+                  <title>{t("dashboard.animalDistribution")}</title>
                   {chartSlices.map(
                     ({ group, color, path, labelX, labelY, labelColor }) => (
                       <g key={group.speciesId}>
@@ -221,7 +236,7 @@ export function LivestockAnalysisCard({
                           strokeWidth={1.5}
                           tabIndex={0}
                           role="button"
-                          aria-label={`${group.name}, ${group.count} animals. View ${group.name} animals`}
+                          aria-label={`${t("dashboard.viewAnimals")} ${group.name}`}
                           onClick={() =>
                             onSelectAnimalGroup(group.speciesId, group.name)
                           }
@@ -271,7 +286,7 @@ export function LivestockAnalysisCard({
                     onClick={() =>
                       onSelectAnimalGroup(group.speciesId, group.name)
                     }
-                    aria-label={`View ${group.name} animals`}
+                    aria-label={`${t("dashboard.viewAnimals")} ${group.name}`}
                     sx={{
                       minWidth: 0,
                       justifyContent: "flex-start",
@@ -305,62 +320,70 @@ export function LivestockAnalysisCard({
                 ))
               ) : (
                 <Typography sx={{ color: "#4E5951", fontSize: 9 }}>
-                  Animal group breakdown is unavailable.
+                  {t("dashboard.groupBreakdownUnavailable")}
                 </Typography>
               )}
             </Stack>
           </Box>
         </Box>
 
-        <Stack
-          direction={{ xs: "column", sm: "row" }}
-          alignItems={{ xs: "flex-start", sm: "center" }}
-          spacing={1}
-          sx={{
-            minHeight: 128,
-            p: { xs: 1.25, sm: 1.5 },
-            borderRadius: 2,
-            bgcolor: "#EEF3E7",
-          }}
-        >
-          {activeObservations.length > 0 ? (
-            <WarningAmberRoundedIcon
-              sx={{ color: "#8D692D", fontSize: 21, flexShrink: 0 }}
-            />
-          ) : (
-            <CheckCircleOutlineIcon
-              sx={{ color: "secondary.dark", fontSize: 21, flexShrink: 0 }}
-            />
-          )}
-          <Box sx={{ minWidth: 0, flex: 1 }}>
-            <Typography sx={{ color: "primary.main", fontSize: 10, fontWeight: 700 }}>
-              {observationTitle}
-            </Typography>
-            <Typography sx={{ mt: 0.4, color: "#4E5951", fontSize: 8.5, lineHeight: 1.5 }}>
-              {observationDescription}
-            </Typography>
-          </Box>
-          {activeObservations.length > 0 && (
-            <Button
-              size="small"
-              variant="contained"
-              onClick={onReviewObservations}
-              endIcon={<ArrowForwardIcon sx={{ fontSize: "13px !important" }} />}
-              sx={{
-                minWidth: 0,
-                px: 1.1,
-                py: 0.55,
-                borderRadius: 1,
-                fontSize: 8,
-                fontWeight: 600,
-                textTransform: "none",
-                whiteSpace: "nowrap",
-              }}
-            >
-              Review health records
-            </Button>
-          )}
-        </Stack>
+        {showObservationPanel && (
+          <Stack
+            direction={{ xs: "column", sm: "row" }}
+            alignItems={{ xs: "flex-start", sm: "center" }}
+            spacing={1}
+            sx={{
+              minHeight: 128,
+              p: { xs: 1.25, sm: 1.5 },
+              borderRadius: 2,
+              bgcolor: "#EEF3E7",
+            }}
+          >
+            {activeObservations.length > 0 ? (
+              <WarningAmberRoundedIcon
+                sx={{ color: "#8D692D", fontSize: 21, flexShrink: 0 }}
+              />
+            ) : (
+              <CheckCircleOutlineIcon
+                sx={{ color: "secondary.dark", fontSize: 21, flexShrink: 0 }}
+              />
+            )}
+            <Box sx={{ minWidth: 0, flex: 1 }}>
+              <Typography sx={{ color: "primary.main", fontSize: 10, fontWeight: 700 }}>
+                {observationTitle}
+              </Typography>
+              <Typography sx={{ mt: 0.4, color: "#4E5951", fontSize: 8.5, lineHeight: 1.5 }}>
+                {observationSubject && activeObservations.length > 0 ? (
+                  <>
+                    {t("dashboard.latestActiveRecordLabel")} {observationSubject}.
+                  </>
+                ) : (
+                  observationDescription
+                )}
+              </Typography>
+            </Box>
+            {activeObservations.length > 0 && (
+              <Button
+                size="small"
+                variant="contained"
+                onClick={onReviewObservations}
+                endIcon={<ArrowForwardIcon sx={{ fontSize: "13px !important" }} />}
+                sx={{
+                  minWidth: 0,
+                  px: 1.1,
+                  py: 0.55,
+                  borderRadius: 1,
+                  fontSize: 8,
+                  fontWeight: 600,
+                  textTransform: "none",
+                  whiteSpace: "nowrap",
+                }}
+              >
+                {t("dashboard.reviewHealthRecords")}
+              </Button>
+            )}
+          </Stack>
+        )}
       </Box>
     </Paper>
   );

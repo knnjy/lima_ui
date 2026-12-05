@@ -1,5 +1,6 @@
-import { Alert, Box, Snackbar } from "@mui/material";
-import { Outlet, useLocation } from "react-router-dom";
+import { Alert, Box, Button, Snackbar } from "@mui/material";
+import { Navigate, Outlet, useLocation } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import { AppBottomNav } from "./components/AppBottomNav";
 import { AppSidebar } from "./components/AppSidebar";
 import { AppTopBar } from "./components/AppTopBar";
@@ -15,6 +16,7 @@ interface Props {
 
 export function AppLayout({ farmsRepository }: Props) {
   const vm = useAppLayoutViewModel(farmsRepository);
+  const { t } = useTranslation("account");
   const { pathname } = useLocation();
   const isFarmWorkspace = pathname.startsWith("/farms/");
 
@@ -57,7 +59,40 @@ export function AppLayout({ farmsRepository }: Props) {
         >
           <AppTopBar vm={vm} />
           <Box component="main" sx={{ flex: 1, p: { xs: 2, md: 4 }, overflow: "auto" }}>
-            <Outlet context={vm} />
+            {vm.languagePreferenceLoading ? (
+              <Alert severity="info">{t("loadingLanguagePreference")}</Alert>
+            ) : vm.farmListLoading ? (
+              <Alert severity="info">{t("checkingFarmMembership")}</Alert>
+            ) : vm.farmListError ? (
+              <Alert severity="error">
+                {t("farmMembershipLoadError")} {vm.farmListError}
+              </Alert>
+            ) : !vm.currentFarmRole ? (
+              <Navigate to="/home" replace />
+            ) : vm.currentFarmRole === "unknown" ? (
+              <Alert severity="warning">{t("unknownFarmRole")}</Alert>
+            ) : (
+              <>
+                {vm.languagePreferenceError && (
+                  <Alert
+                    severity="warning"
+                    sx={{ mb: 2 }}
+                    action={
+                      <Button
+                        color="inherit"
+                        size="small"
+                        onClick={() => void vm.loadLanguagePreference()}
+                      >
+                        {t("retry")}
+                      </Button>
+                    }
+                  >
+                    {t("languagePreferenceError")} {vm.languagePreferenceError}
+                  </Alert>
+                )}
+                <Outlet context={vm} />
+              </>
+            )}
           </Box>
           <AppBottomNav vm={vm} />
         </Box>

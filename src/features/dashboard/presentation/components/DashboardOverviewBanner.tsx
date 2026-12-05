@@ -1,4 +1,5 @@
 import { Box, Typography } from "@mui/material";
+import { useTranslation } from "react-i18next";
 import farmImage from "../assets/dashboard-overview-header.png";
 
 interface Props {
@@ -6,10 +7,11 @@ interface Props {
 }
 
 export function DashboardOverviewBanner({ farmName }: Props) {
+  const { t } = useTranslation("ui");
   return (
     <Box
       component="section"
-      aria-label="Farm overview"
+      aria-label={t("shell.farmOverview")}
       sx={{
         position: "relative",
         display: "flex",
@@ -56,10 +58,10 @@ export function DashboardOverviewBanner({ farmName }: Props) {
             letterSpacing: -0.5,
           }}
         >
-          Overview
+          {t("dashboard.overview")}
         </Typography>
         <Typography sx={{ mt: 0.6, color: "rgba(255,255,255,0.9)", fontSize: 11 }}>
-          {farmName} · Livestock and care overview
+          {farmName} · {t("dashboard.livestockCareOverview")}
         </Typography>
       </Box>
     </Box>
