@@ -18,7 +18,6 @@ interface Props {
   userName: string; // from your existing auth state
   profileError?: string | null;
   onLogout: () => void; // from your existing auth state
-  helpHref?: string;
 }
 
 export function YourFarmsPage({
@@ -26,7 +25,6 @@ export function YourFarmsPage({
   userName,
   profileError,
   onLogout,
-  helpHref,
 }: Props) {
   const { t } = useTranslation("account");
   const vm = useYourFarmsViewModel(deps);
@@ -34,7 +32,6 @@ export function YourFarmsPage({
   return (
     <AccountLayout
       onLogout={onLogout}
-      helpHref={helpHref}
       footerNote={t("farmFooterNote")}
       backgroundImage={farmDashboardBackground}
     >

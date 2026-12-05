@@ -1,17 +1,20 @@
 import { Box, Button, Dialog, IconButton, Stack, Typography } from "@mui/material";
 import CloseIcon from "@mui/icons-material/Close";
+import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import i18n from "../../../../app/localization/i18n";
 
 interface PrivacyModalProps {
   open: boolean;
   onClose: () => void;
+  onReadComplete?: () => void;
 }
 
 const translations = {
   en: {
     title: "Privacy",
     close: "Close privacy policy",
+    lastUpdated: "Last updated: December 6, 2026",
     
     introTitle: "Your privacy matters",
     intro: "LiMa helps you keep your livestock registry and health records in one place. This policy explains what information we collect, how we use it, and the choices you have.",
@@ -43,10 +46,13 @@ const translations = {
     questions: "We will update this page when things change. Contact us at [privacy email].",
     footer: "Scroll to read the full privacy policy",
     back: "Back to LiMa",
+    scrollToContinue: "Scroll to continue",
+    continue: "Continue",
   },
   tl: {
     title: "Pribasiya",
     close: "Isara ang patakaran sa privacy",
+    lastUpdated: "Huling na-update: Disyembre 6, 2026",
     introTitle: "Mahalaga sa amin ang iyong privacy",
     
     intro: "Tinutulungan ka ng LiMa na panatilihin sa iisang lugar ang tala ng mga hayop at rekord sa kalusugan. Ipinapaliwanag ng patakarang ito kung anong impormasyon ang kinokolekta namin, paano ito ginagamit, at kung anong mga pagpipilian ang mayroon ka.",
@@ -78,6 +84,8 @@ const translations = {
     questions: "Ia-update namin ang pahinang ito kapag may pagbabago. Makipag-ugnayan sa [privacy email].",
     footer: "Mag-scroll para mabasa ang buong patakaran sa privacy",
     back: "Bumalik sa LiMa",
+    scrollToContinue: "Mag-scroll para magpatuloy",
+    continue: "Magpatuloy",
   },
 } as const;
 
@@ -106,8 +114,42 @@ const sections = [
   ["questionsTitle", "questions"],
 ] as const;
 
-export default function PrivacyModal({ open, onClose }: PrivacyModalProps) {
+export default function PrivacyModal({
+  open,
+  onClose,
+  onReadComplete,
+}: PrivacyModalProps) {
   const { t } = useTranslation("landing");
+  const contentRef = useRef<HTMLDivElement>(null);
+  const [hasReachedEnd, setHasReachedEnd] = useState(false);
+
+  const updateReadProgress = (content: HTMLDivElement) => {
+    if (content.clientHeight === 0 || content.scrollHeight === 0) {
+      setHasReachedEnd(false);
+      return;
+    }
+
+    const remainingScroll =
+      content.scrollHeight - content.clientHeight - content.scrollTop;
+    setHasReachedEnd(remainingScroll <= 64);
+  };
+
+  useEffect(() => {
+    if (!open) {
+      setHasReachedEnd(false);
+      return;
+    }
+
+    const content = contentRef.current;
+    if (!content) return;
+
+    const frame = window.requestAnimationFrame(() =>
+      updateReadProgress(content),
+    );
+    return () => {
+      window.cancelAnimationFrame(frame);
+    };
+  }, [open]);
 
   return (
     <Dialog
@@ -161,7 +203,11 @@ export default function PrivacyModal({ open, onClose }: PrivacyModalProps) {
         </IconButton>
       </Box>
 
-      <Box sx={{ minHeight: 0, overflowY: "auto", overscrollBehavior: "contain" }}>
+      <Box
+        ref={contentRef}
+        onScroll={(event) => updateReadProgress(event.currentTarget)}
+        sx={{ minHeight: 0, overflowY: "auto", overscrollBehavior: "contain" }}
+      >
         <Stack spacing={3} sx={{ px: { xs: 2.25, sm: 4 }, pt: 1, pb: 3.5, color: "#193F2D" }}>
           <Stack component="section" spacing={1}>
             <Typography component="h3" sx={{ m: 0, color: "#193F2D", fontSize: 18, fontWeight: 600, lineHeight: "22px" }}>
@@ -233,11 +279,19 @@ export default function PrivacyModal({ open, onClose }: PrivacyModalProps) {
           {t("legal.privacy.footer")}
         </Typography>
         <Button
-          onClick={onClose}
+          onClick={() => {
+            onReadComplete?.();
+            onClose();
+          }}
+          disabled={Boolean(onReadComplete) && !hasReachedEnd}
           variant="contained"
           sx={{ minHeight: 44, flex: "none", px: 2.25, borderRadius: "7px", backgroundColor: "#193F2D", fontSize: 14, fontWeight: 600, textTransform: "none", "&:hover": { backgroundColor: "#163D29" } }}
         >
-          {t("legal.privacy.back")}
+          {onReadComplete
+            ? hasReachedEnd
+              ? t("legal.privacy.continue")
+              : t("legal.privacy.scrollToContinue")
+            : t("legal.privacy.back")}
         </Button>
       </Box>
     </Dialog>

@@ -1,17 +1,20 @@
 import { Box, Button, Dialog, IconButton, Stack, Typography } from "@mui/material";
 import CloseIcon from "@mui/icons-material/Close";
+import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import i18n from "../../../../app/localization/i18n";
 
 interface TermsModalProps {
   open: boolean;
   onClose: () => void;
+  onReadComplete?: () => void;
 }
 
 const translations = {
   en: {
     title: "Terms",
     close: "Close terms",
+    lastUpdated: "Last updated: December 6, 2026",
     introTitle: "Terms and conditions",
     intro: "By creating an account or using LiMa, you agree to these terms. If you do not agree, do not use the service.",
     section1Title: "1. What LiMa does",
@@ -42,10 +45,13 @@ const translations = {
     section13: "We may update these terms and will show the new date. Questions: [support email].",
     footer: "Scroll to read the full terms and conditions",
     back: "Back to LiMa",
+    scrollToContinue: "Scroll to continue",
+    continue: "Continue",
   },
   tl: {
     title: "Mga Tuntunin",
     close: "Isara ang mga tuntunin",
+    lastUpdated: "Huling na-update: Disyembre 6, 2026",
     introTitle: "Mga tuntunin at kondisyon",
   
     intro: "Sa paggawa ng account o paggamit sa LiMa, sumasang-ayon ka sa mga tuntuning ito. Kung hindi ka sumasang-ayon, huwag gamitin ang serbisyo.",
@@ -77,6 +83,8 @@ const translations = {
     section13: "Maaari naming baguhin ang mga tuntuning ito at ilalagay namin ang bagong petsa. Mga tanong: [support email].",
     footer: "Mag-scroll para mabasa ang buong mga tuntunin at kondisyon",
     back: "Bumalik sa LiMa",
+    scrollToContinue: "Mag-scroll para magpatuloy",
+    continue: "Magpatuloy",
   },
 } as const;
 
@@ -88,8 +96,42 @@ const sections = Array.from({ length: 13 }, (_, index) => {
   return [`section${sectionNumber}Title`, `section${sectionNumber}`] as const;
 });
 
-export default function TermsModal({ open, onClose }: TermsModalProps) {
+export default function TermsModal({
+  open,
+  onClose,
+  onReadComplete,
+}: TermsModalProps) {
   const { t } = useTranslation("landing");
+  const contentRef = useRef<HTMLDivElement>(null);
+  const [hasReachedEnd, setHasReachedEnd] = useState(false);
+
+  const updateReadProgress = (content: HTMLDivElement) => {
+    if (content.clientHeight === 0 || content.scrollHeight === 0) {
+      setHasReachedEnd(false);
+      return;
+    }
+
+    const remainingScroll =
+      content.scrollHeight - content.clientHeight - content.scrollTop;
+    setHasReachedEnd(remainingScroll <= 64);
+  };
+
+  useEffect(() => {
+    if (!open) {
+      setHasReachedEnd(false);
+      return;
+    }
+
+    const content = contentRef.current;
+    if (!content) return;
+
+    const frame = window.requestAnimationFrame(() =>
+      updateReadProgress(content),
+    );
+    return () => {
+      window.cancelAnimationFrame(frame);
+    };
+  }, [open]);
 
   return (
     <Dialog
@@ -143,7 +185,11 @@ export default function TermsModal({ open, onClose }: TermsModalProps) {
         </IconButton>
       </Box>
 
-      <Box sx={{ minHeight: 0, overflowY: "auto", overscrollBehavior: "contain" }}>
+      <Box
+        ref={contentRef}
+        onScroll={(event) => updateReadProgress(event.currentTarget)}
+        sx={{ minHeight: 0, overflowY: "auto", overscrollBehavior: "contain" }}
+      >
         <Stack spacing={3} sx={{ px: { xs: 2.25, sm: 4 }, pt: 1, pb: 3.5, color: "#193F2D" }}>
           <Stack component="section" spacing={1}>
             <Typography component="h3" sx={{ m: 0, color: "#193F2D", fontSize: 18, fontWeight: 600, lineHeight: "28px" }}>
@@ -192,11 +238,19 @@ export default function TermsModal({ open, onClose }: TermsModalProps) {
           {t("legal.terms.footer")}
         </Typography>
         <Button
-          onClick={onClose}
+          onClick={() => {
+            onReadComplete?.();
+            onClose();
+          }}
+          disabled={Boolean(onReadComplete) && !hasReachedEnd}
           variant="contained"
           sx={{ minHeight: 44, flex: "none", px: 2.25, borderRadius: "7px", backgroundColor: "#193F2D", fontSize: 14, fontWeight: 600, textTransform: "none", "&:hover": { backgroundColor: "#163D29" } }}
         >
-          {t("legal.terms.back")}
+          {onReadComplete
+            ? hasReachedEnd
+              ? t("legal.terms.continue")
+              : t("legal.terms.scrollToContinue")
+            : t("legal.terms.back")}
         </Button>
       </Box>
     </Dialog>

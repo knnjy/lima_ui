@@ -10,7 +10,6 @@ import { AccountFooter } from "./AccountFooter";
 
 interface Props {
   onLogout: () => void | Promise<void>;
-  helpHref?: string;
   footerNote?: ReactNode;
   backgroundImage?: string;
   floatingWindow?: boolean;
@@ -19,7 +18,6 @@ interface Props {
 
 export function AccountLayout({
   onLogout,
-  helpHref = "/help",
   footerNote,
   backgroundImage,
   floatingWindow = false,
@@ -84,10 +82,7 @@ export function AccountLayout({
           bgcolor: backgroundImage ? "transparent" : "background.default",
         }}
       >
-        <AccountHeader
-          helpHref={helpHref}
-          onLogout={() => setLogoutConfirmOpen(true)}
-        />
+        <AccountHeader onLogout={() => setLogoutConfirmOpen(true)} />
 
         <Box
           component="main"

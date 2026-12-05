@@ -32,10 +32,12 @@ void i18n.use(initReactI18next).init({
           enterPasswordPlaceholder: "Enter your password",
           passwordHint: "At least 8 characters",
           confirmPassword: "Confirm password",
-          agreeToTerms: "I agree to the",
+          agreeToTerms: "I have read and agree to the",
           terms: "Terms",
           and: "and",
           privacyPolicy: "Privacy Policy",
+          readLegalDocuments: "Open and read both documents to enable consent.",
+          legalDocumentsRead: "Both documents read. You can now agree and continue.",
           createAccount: "Create account",
           haveAccount: "Already have an account?",
           signIn: "Sign in",
@@ -59,25 +61,13 @@ void i18n.use(initReactI18next).init({
             title: "Animal records",
             description: "Keep animal details, growth, and farm history in one place.",
           },
-          feedTracking: {
-            title: "Feed tracking",
-            description: "Record feed use and costs so you can plan supplies ahead.",
-          },
           healthReminders: {
             title: "Health reminders",
             description: "Keep track of vaccinations, treatments, and upcoming checkups.",
           },
-          salesExpenses: {
-            title: "Sales and expenses",
-            description: "Log what comes in and what goes out to understand your farm's profit.",
-          },
-          weatherWarnings: {
-            title: "Weather warnings",
-            description: "Stay aware of weather changes so you can prepare your animals.",
-          },
           aiSuggestions: {
-            title: "AI suggestions",
-            description: "Get practical suggestions to help you make sense of your farm data.",
+            title: "AI chatbot",
+            description: "Get practical answers to help you make sense of your farm data.",
           },
         },
         how: {
@@ -157,10 +147,12 @@ void i18n.use(initReactI18next).init({
           enterPasswordPlaceholder: "Ilagay ang iyong password",
           passwordHint: "Hindi bababa sa 8 character",
           confirmPassword: "Kumpirmahin ang password",
-          agreeToTerms: "Sumasang-ayon ako sa",
+          agreeToTerms: "Nabasa ko at sumasang-ayon ako sa",
           terms: "Mga Tuntunin",
           and: "at",
           privacyPolicy: "Patakaran sa Privacy",
+          readLegalDocuments: "Buksan at basahin ang dalawang dokumento para makapagpatuloy.",
+          legalDocumentsRead: "Nabasa na ang dalawang dokumento. Maaari ka nang sumang-ayon at magpatuloy.",
           createAccount: "Gumawa ng account",
           haveAccount: "May account ka na ba?",
           signIn: "Mag-sign in",
@@ -184,21 +176,9 @@ void i18n.use(initReactI18next).init({
             title: "Rekord ng Bawat Hayop",
             description: "I-save ang breed, timbang, paglaki, at history ng bawat alaga sa iisang lugar.",
           },
-          feedTracking: {
-            title: "Monitoring sa Feeds at Patuka",
-            description: "I-track ang konsumo at gastos sa pakain para maiwasan ang biglaang ubos ng suplay.",
-          },
           healthReminders: {
             title: "Paalala sa Bakuna at Gamutan",
             description: "Huwag palampasin ang schedule ng bakuna, deworming, at checkup para iwas-sakit.",
-          },
-          salesExpenses: {
-            title: "Benta at Gastusin",
-            description: "Ilista ang puhunan, gastos, at benta para kitang-kita agad ang tunay na tubo.",
-          },
-          weatherWarnings: {
-            title: "Alerto sa Panahon",
-            description: "Maging handa sa matinding init o bagyo para maprotektahan ang kalusugan ng mga alaga.",
           },
           aiSuggestions: {
             title: "Smart Tips mula sa AI",
@@ -267,7 +247,6 @@ const accountTranslations = {
   en: {
     tagline: "Your farm, in good hands.",
     navLabel: "Account",
-    help: "Need help?",
     openProfile: "Open my profile",
     myProfile: "My profile",
     logOut: "Log out",
@@ -284,7 +263,6 @@ const accountTranslations = {
   tl: {
     tagline: "Ang iyong bukid, nasa mabuting kamay.",
     navLabel: "Account",
-    help: "Kailangan ng tulong?",
     openProfile: "Buksan ang aking profile",
     myProfile: "Aking profile",
     logOut: "Mag-log out",
