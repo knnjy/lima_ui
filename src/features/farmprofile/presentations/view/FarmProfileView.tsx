@@ -2,15 +2,11 @@
 import { useState } from "react";
 import {
   Alert,
-  Box,
-  Button,
   CircularProgress,
-  Paper,
   Snackbar,
   Stack,
   Typography,
 } from "@mui/material";
-import { useTranslation } from "react-i18next";
 import { useOutletContext, useParams } from "react-router-dom";
 import type { AppLayoutViewModel } from "../../../../app/layout/useAppLayoutViewModel";
 import { tokens } from "../../../../shared/theme/tokens";
@@ -26,10 +22,8 @@ import type { FarmProfileMember } from "../../model/farmProfilePreview";
 
 const PROFILE_GREEN = "#193F2D";
 const MUTED_TEXT = "#626F60";
-const SOFT_BORDER = "#D9E3D4";
 
 export function FarmProfileView() {
-  const { t } = useTranslation("farmProfile");
   const [inviteDialogOpen, setInviteDialogOpen] = useState(false);
   const [memberToRemove, setMemberToRemove] =
     useState<FarmProfileMember | null>(null);
