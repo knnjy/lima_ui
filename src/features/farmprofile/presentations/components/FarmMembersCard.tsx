@@ -1,9 +1,11 @@
+import DeleteOutlineIcon from "@mui/icons-material/DeleteOutline";
 import GroupAddOutlinedIcon from "@mui/icons-material/GroupAddOutlined";
 import {
   Avatar,
   Box,
   Button,
   Chip,
+  IconButton,
   Paper,
   Stack,
   Typography,
@@ -28,14 +30,24 @@ interface Props {
   isOwner: boolean;
   currentUserId: string;
   onInvite: () => void;
+  onRequestRemoveMember: (member: FarmProfileMember) => void;
+  removingMemberId: string | null;
 }
 
 function MemberRow({
   member,
   isCurrentUser = false,
+  canRemove = false,
+  isRemoving = false,
+  removeDisabled = false,
+  onRemove,
 }: {
   member: FarmProfileMember;
   isCurrentUser?: boolean;
+  canRemove?: boolean;
+  isRemoving?: boolean;
+  removeDisabled?: boolean;
+  onRemove?: () => void;
 }) {
   const { t } = useTranslation("farmProfile");
 
@@ -58,7 +70,10 @@ function MemberRow({
     <Box
       sx={{
         display: "grid",
-        gridTemplateColumns: { xs: "minmax(0, 1fr)", sm: "minmax(0, 2fr) 1fr 1fr" },
+        gridTemplateColumns: {
+          xs: "minmax(0, 1fr)",
+          sm: "minmax(0, 2fr) 1fr 1fr auto",
+        },
         alignItems: "center",
         gap: { xs: 1, sm: 2 },
         px: { xs: 1.5, sm: 2 },
@@ -104,6 +119,20 @@ function MemberRow({
           fontWeight: 600,
         }}
       />
+      {canRemove && (
+        <IconButton
+          aria-label={t(isRemoving ? "removingMember" : "removeMember")}
+          disabled={removeDisabled}
+          onClick={onRemove}
+          size="small"
+          sx={{
+            justifySelf: { xs: "start", sm: "end" },
+            color: "#B42318",
+          }}
+        >
+          <DeleteOutlineIcon fontSize="small" />
+        </IconButton>
+      )}
     </Box>
   );
 }
@@ -114,6 +143,8 @@ export function FarmMembersCard({
   isOwner,
   currentUserId,
   onInvite,
+  onRequestRemoveMember,
+  removingMemberId,
 }: Props) {
   const { t } = useTranslation("farmProfile");
   const visibleMembers = members.length;
@@ -166,7 +197,7 @@ export function FarmMembersCard({
       <Box
         sx={{
           display: { xs: "none", sm: "grid" },
-          gridTemplateColumns: "minmax(0, 2fr) 1fr 1fr",
+          gridTemplateColumns: "minmax(0, 2fr) 1fr 1fr auto",
           gap: 2,
           px: 2,
           py: 1.25,
@@ -182,12 +213,21 @@ export function FarmMembersCard({
             {t(key)}
           </Typography>
         ))}
+        <Box aria-hidden="true" />
       </Box>
       {members.map((member) => (
         <MemberRow
           key={member.id}
           member={member}
           isCurrentUser={member.userId === currentUserId}
+          canRemove={
+            isOwner &&
+            member.role !== "Owner" &&
+            member.userId !== currentUserId
+          }
+          isRemoving={removingMemberId === member.id}
+          removeDisabled={removingMemberId !== null}
+          onRemove={() => onRequestRemoveMember(member)}
         />
       ))}
 

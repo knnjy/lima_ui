@@ -16,7 +16,7 @@ import type { ProfileStatus } from '../../../profile/model/repositories/profileR
 import { supabaseFarmsRepository } from '../../model/repositories/supabaseFarmsRepository';
 import { InvitationRepositoryImp } from '../../model/repositories/InvitationRepositoryImp';
 import { YourFarmsPage } from './YourFarmPage';
-import { FloatingChatWidget } from '../../../../shared/components/FloatingChatWidget';
+import { FloatingChatWidget } from '../../../chatbot/presentation/components/FloatingChatWidget';
 
 interface UserProfile {
   first_name: string | null;
