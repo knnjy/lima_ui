@@ -4,6 +4,7 @@ import {
   Checkbox,
   Alert,
   FormControlLabel,
+  MenuItem,
   Stack,
   TextField,
   Typography,
@@ -73,7 +74,10 @@ export default function OnboardingPage() {
           last_name: profile.lastName.trim(),
           suffix: profile.suffix.trim() || null,
           birth_date: profile.birthDate || null,
-          gender: profile.gender.trim() || null,
+          gender:
+            profile.gender === "prefer-not-to-say"
+              ? "N/A"
+              : profile.gender || null,
         };
         await profileRepositoriesImpl.createProfile(payload);
       }
@@ -163,11 +167,19 @@ export default function OnboardingPage() {
               slotProps={{ inputLabel: { shrink: true } }}
             />
             <TextField
+              select
               fullWidth
               label="Gender"
               value={profile.gender}
-              onChange={(event) => updateProfileField("gender", event.target.value)}
-            />
+              onChange={(event) =>
+                updateProfileField("gender", event.target.value)
+              }
+            >
+              <MenuItem value="">Select gender</MenuItem>
+              <MenuItem value="male">Male</MenuItem>
+              <MenuItem value="female">Female</MenuItem>
+              <MenuItem value="prefer-not-to-say">Prefer not to say</MenuItem>
+            </TextField>
           </Box>
 
           <Typography variant="subtitle1" fontWeight={700}>

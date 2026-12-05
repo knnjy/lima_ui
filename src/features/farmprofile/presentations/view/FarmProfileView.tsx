@@ -2,14 +2,11 @@
 import { useState } from "react";
 import {
   Alert,
-  Box,
-  Button,
   CircularProgress,
-  Paper,
+  Snackbar,
   Stack,
   Typography,
 } from "@mui/material";
-import { useTranslation } from "react-i18next";
 import { useOutletContext, useParams } from "react-router-dom";
 import type { AppLayoutViewModel } from "../../../../app/layout/useAppLayoutViewModel";
 import { tokens } from "../../../../shared/theme/tokens";
@@ -19,15 +16,17 @@ import { FarmMembersCard } from "../components/FarmMembersCard";
 import { DangerZoneCard } from "../components/DangerZoneCard";
 import { DeleteFarmDialog } from "../components/DeleteFarmDialog";
 import { InviteMemberDialog } from "../components/InviteMemberDialog";
+import { RemoveFarmMemberDialog } from "../components/RemoveFarmMemberDialog";
 import { useFarmProfileViewModel } from "../viewmodel/useFarmProfileViewModel";
+import type { FarmProfileMember } from "../../model/farmProfilePreview";
 
 const PROFILE_GREEN = "#193F2D";
 const MUTED_TEXT = "#626F60";
-const SOFT_BORDER = "#D9E3D4";
 
 export function FarmProfileView() {
-  const { t } = useTranslation("farmProfile");
   const [inviteDialogOpen, setInviteDialogOpen] = useState(false);
+  const [memberToRemove, setMemberToRemove] =
+    useState<FarmProfileMember | null>(null);
 
   const isOwner = true;
   const appVm = useOutletContext<AppLayoutViewModel>();
@@ -46,6 +45,12 @@ export function FarmProfileView() {
     roleId: number;
   }) => {
     await vm.inviteMember(email, roleId);
+  };
+
+  const handleConfirmRemoveMember = async () => {
+    if (!memberToRemove) return;
+    const removed = await vm.removeMember(memberToRemove.id);
+    if (removed) setMemberToRemove(null);
   };
 
   if (vm.isLoading) {
@@ -100,6 +105,22 @@ export function FarmProfileView() {
         </Alert>
       )}
 
+      <Snackbar
+        open={Boolean(vm.successMessage)}
+        autoHideDuration={5000}
+        onClose={vm.clearSuccessMessage}
+        anchorOrigin={{ vertical: "bottom", horizontal: "center" }}
+      >
+        <Alert
+          severity="success"
+          role="status"
+          onClose={vm.clearSuccessMessage}
+          sx={{ width: "100%" }}
+        >
+          {vm.successMessage}
+        </Alert>
+      </Snackbar>
+
       <FarmDetailsCard
         details={vm.details}
         createdAt={vm.farm.createdAt}
@@ -115,60 +136,18 @@ export function FarmProfileView() {
         isOwner={isOwner}
         currentUserId={vm.currentUserId}
         onInvite={() => setInviteDialogOpen(true)}
+        onRequestRemoveMember={setMemberToRemove}
+        removingMemberId={vm.removingMemberId}
       />
 
-      <Paper
-        variant="outlined"
-        sx={{
-          p: { xs: 2, sm: 2.5 },
-          borderColor: SOFT_BORDER,
-          borderRadius: "16px",
-          boxShadow: "none",
-        }}
-      >
-        <Stack
-          direction={{ xs: "column", sm: "row" }}
-          alignItems={{ xs: "stretch", sm: "center" }}
-          justifyContent="space-between"
-          spacing={2}
-        >
-          <Typography sx={{ color: MUTED_TEXT, fontSize: 13 }}>
-            {t("changesApplyToEveryone")}
-          </Typography>
-
-          <Box sx={{ display: "flex", justifyContent: "flex-end", gap: 1.25 }}>
-            <Button
-              onClick={vm.cancelDetails}
-              variant="outlined"
-              sx={{
-                minHeight: 46,
-                borderColor: SOFT_BORDER,
-                borderRadius: "8px",
-                color: PROFILE_GREEN,
-                fontWeight: 600,
-                textTransform: "none",
-              }}
-            >
-              {t("cancel")}
-            </Button>
-
-            <Button
-              onClick={() => void vm.saveDetails()}
-              variant="contained"
-              sx={{
-                minHeight: 46,
-                borderRadius: "8px",
-                bgcolor: PROFILE_GREEN,
-                fontWeight: 600,
-                textTransform: "none",
-                "&:hover": { bgcolor: tokens.colors.primary.main },
-              }}
-            >
-              {t("saveChanges")}
-            </Button>
-          </Box>
-        </Stack>
-      </Paper>
+      <RemoveFarmMemberDialog
+        open={memberToRemove !== null}
+        memberName={memberToRemove?.name ?? ""}
+        isRemoving={vm.removingMemberId !== null}
+        error={vm.memberRemovalError}
+        onClose={() => setMemberToRemove(null)}
+        onConfirm={() => void handleConfirmRemoveMember()}
+      />
 
       {isOwner && <DangerZoneCard onDelete={vm.openDeleteDialog} />}
 

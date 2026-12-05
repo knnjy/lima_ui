@@ -7,10 +7,11 @@ const SOFT_BORDER = "#D9E3D4";
 const MUTED_TEXT = "#626F60";
 
 interface Props {
+  isSaving: boolean;
   onCancel: () => void;
 }
 
-export function ProfileActionsBar({ onCancel }: Props) {
+export function ProfileActionsBar({ isSaving, onCancel }: Props) {
   const { t } = useTranslation("userProfile");
 
   return (
@@ -37,6 +38,7 @@ export function ProfileActionsBar({ onCancel }: Props) {
             type="button"
             variant="outlined"
             onClick={onCancel}
+            disabled={isSaving}
             sx={{
               minHeight: 46,
               borderColor: SOFT_BORDER,
@@ -51,6 +53,7 @@ export function ProfileActionsBar({ onCancel }: Props) {
           <Button
             type="submit"
             variant="contained"
+            disabled={isSaving}
             sx={{
               minHeight: 46,
               borderRadius: "8px",
@@ -60,7 +63,7 @@ export function ProfileActionsBar({ onCancel }: Props) {
               "&:hover": { bgcolor: tokens.colors.primary.main },
             }}
           >
-            {t("save")}
+            {isSaving ? t("saving") : t("save")}
           </Button>
         </Box>
       </Stack>

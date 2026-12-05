@@ -29,10 +29,15 @@ export function useFarmProfileViewModel(farmId: string, realFarmName?: string) {
   const [pendingInvitation, setPendingInvitation] =
     useState<FarmProfileMember | null>(null);
   const [currentUserId, setCurrentUserId] = useState("");
+  const [removingMemberId, setRemovingMemberId] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [deleteStep, setDeleteStep] = useState<1 | 2 | null>(null);
   const [previewMessage, setPreviewMessage] = useState<string | null>(null);
+  const [successMessage, setSuccessMessage] = useState<string | null>(null);
+  const [memberRemovalError, setMemberRemovalError] = useState<string | null>(
+    null,
+  );
 
   useEffect(() => {
     let active = true;
@@ -257,6 +262,33 @@ export function useFarmProfileViewModel(farmId: string, realFarmName?: string) {
     }
   };
 
+  const removeMember = async (membershipId: string): Promise<boolean> => {
+    if (removingMemberId) return false;
+
+    setRemovingMemberId(membershipId);
+    setLoadError(null);
+    setSuccessMessage(null);
+    setMemberRemovalError(null);
+    try {
+      await farmProfileRepositoriesImpl.removeMember(membershipId, farmId);
+      setMembers((current) =>
+        current.filter((member) => member.id !== membershipId),
+      );
+      setSuccessMessage(t("memberRemoved"));
+      return true;
+    } catch (error) {
+      const message =
+        error instanceof Error
+          ? error.message
+          : "We couldn't remove this farm member.";
+      setLoadError(message);
+      setMemberRemovalError(message);
+      return false;
+    } finally {
+      setRemovingMemberId(null);
+    }
+  };
+
   return {
     farm: {
       farmId: farmSettings?.farm_data.farm_id ?? farmId,
@@ -270,14 +302,19 @@ export function useFarmProfileViewModel(farmId: string, realFarmName?: string) {
     members,
     pendingInvitation,
     currentUserId,
+    removingMemberId,
     deleteStep,
     previewMessage,
+    successMessage,
+    memberRemovalError,
     inviteMember,
+    removeMember,
     cancelDetails,
     saveDetails,
     updateDetails,
     showPreviewMessage,
     clearPreviewMessage: () => setPreviewMessage(null),
+    clearSuccessMessage: () => setSuccessMessage(null),
     openDeleteDialog: () => {
       setPreviewMessage(null);
       setDeleteStep(1);
