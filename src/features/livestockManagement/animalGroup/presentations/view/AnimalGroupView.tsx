@@ -40,6 +40,7 @@ import type {
 import { supabaseAnimalGroupRepository } from "../../model/repositories/supabaseAnimalGroupRepository";
 import { EmptyAnimalGroupsState } from "../components/EmptyAnimalGroupsState";
 import { tokens } from "../../../../../shared/theme/tokens";
+import dashboardContentBackground from "../../../../dashboard/presentation/assets/dashboard-content-background.png";
 
 const ANIMAL_GROUPS_PAGE_SIZE = 10;
 
@@ -318,7 +319,20 @@ export function AnimalGroupView() {
   }, [groups, search, speciesOptions]);
 
   return (
-    <Stack spacing={3} useFlexGap>
+    <Stack
+      spacing={3}
+      useFlexGap
+      sx={{
+        mx: { xs: -2, md: -4 },
+        mt: { xs: -2, md: -4 },
+        minHeight: "100%",
+        p: { xs: 2, md: 4 },
+        backgroundImage: `linear-gradient(rgba(247, 248, 242, 0.78), rgba(247, 248, 242, 0.88)), url(${dashboardContentBackground})`,
+        backgroundPosition: "center",
+        backgroundSize: "cover",
+        backgroundRepeat: "no-repeat",
+      }}
+    >
       <FarmOverviewBanner
         title="Animal groups"
         titleComponent="h1"
@@ -379,7 +393,12 @@ export function AnimalGroupView() {
             >
               <Stack
                 direction="row"
-                sx={{ p: 2, borderBottom: 1, borderColor: "divider" }}
+                sx={{
+                  p: 2,
+                  borderBottom: 1,
+                  borderColor: "primary.dark",
+                  bgcolor: "primary.main",
+                }}
               >
                 <TextField
                   size="small"
@@ -394,7 +413,15 @@ export function AnimalGroupView() {
                       </InputAdornment>
                     ),
                   }}
-                  sx={{ width: { xs: "100%", sm: 360 } }}
+                  sx={{
+                    width: { xs: "100%", sm: 360 },
+                    "& .MuiOutlinedInput-root": {
+                      bgcolor: "background.paper",
+                      "&:hover, &.Mui-focused": {
+                        bgcolor: "background.paper",
+                      },
+                    },
+                  }}
                 />
               </Stack>
               <TableContainer>

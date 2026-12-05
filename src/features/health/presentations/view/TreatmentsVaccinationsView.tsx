@@ -34,6 +34,7 @@ import type {
   VaccinationScheduleCreate,
   VaccinationScheduleStatusUpdate,
 } from "../../model/entities/vaccinationScheduleDTO";
+import dashboardContentBackground from "../../../../dashboard/presentation/assets/dashboard-content-background.png";
 
 type ApiRecord = Record<string, unknown>;
 
@@ -157,7 +158,19 @@ export function TreatmentsVaccinationsView() {
   };
 
   return (
-    <Stack spacing={2.5}>
+    <Stack
+      spacing={2.5}
+      sx={{
+        mx: { xs: -2, md: -4 },
+        mt: { xs: -2, md: -4 },
+        minHeight: "100%",
+        p: { xs: 2, md: 4 },
+        backgroundImage: `linear-gradient(rgba(247, 248, 242, 0.78), rgba(247, 248, 242, 0.88)), url(${dashboardContentBackground})`,
+        backgroundPosition: "center",
+        backgroundSize: "cover",
+        backgroundRepeat: "no-repeat",
+      }}
+    >
       <FarmOverviewBanner
         title="Health records"
         description="Monitor observations, treatments, and vaccinations across your farm."

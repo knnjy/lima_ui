@@ -133,7 +133,11 @@ export function FarmMembersCard({
         alignItems={{ xs: "stretch", sm: "center" }}
         justifyContent="space-between"
         spacing={1.5}
-        sx={{ p: { xs: 2.25, sm: 3 } }}
+        sx={{
+          p: { xs: 2.25, sm: 3 },
+          bgcolor: "#EDF3E8",
+          borderBottom: `1px solid ${SOFT_BORDER}`,
+        }}
       >
         <Box>
           <Typography component="h2" sx={{ color: PROFILE_GREEN, fontSize: 20, fontWeight: 700 }}>
@@ -145,17 +149,18 @@ export function FarmMembersCard({
         </Box>
         {isOwner && (
           <Button
-            variant="outlined"
+            variant="contained"
             startIcon={<GroupAddOutlinedIcon />}
             onClick={onInvite}
             sx={{
               alignSelf: { xs: "flex-start", sm: "center" },
               minHeight: 42,
-              borderColor: SOFT_BORDER,
               borderRadius: "8px",
-              color: PROFILE_GREEN,
+              bgcolor: PROFILE_GREEN,
+              color: "#FFFFFF",
               fontWeight: 600,
               textTransform: "none",
+              "&:hover": { bgcolor: "#28563D" },
             }}
           >
             {t("inviteMember")}
@@ -170,7 +175,7 @@ export function FarmMembersCard({
           gap: 2,
           px: 2,
           py: 1.25,
-          bgcolor: tokens.colors.background.default,
+          bgcolor: "#F7F9F4",
           borderTop: `1px solid ${SOFT_BORDER}`,
         }}
       >

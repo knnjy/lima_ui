@@ -3,7 +3,7 @@ import {
   CheckCircleOutline as CheckCircleOutlineIcon,
   WarningAmberRounded as WarningAmberRoundedIcon,
 } from "@mui/icons-material";
-import { Box, Button, Paper, Stack, Typography } from "@mui/material";
+import { Box, Button, ButtonBase, Paper, Stack, Typography } from "@mui/material";
 import type { HealthObservationApiRecord } from "../../../health/model/entities/HealthObservation";
 import type { DashboardAnimalGroup } from "../viewmodel/useDashboardViewModel";
 
@@ -15,7 +15,24 @@ interface Props {
   observationCount: number | null;
   activeObservations: HealthObservationApiRecord[];
   loading: boolean;
+  onSelectAnimalGroup: (speciesId: string, speciesName: string) => void;
   onReviewObservations: () => void;
+}
+
+function getPieSlicePath(startPercent: number, endPercent: number): string {
+  if (endPercent - startPercent >= 100) {
+    return "M 50 2 A 48 48 0 1 1 50 98 A 48 48 0 1 1 50 2 Z";
+  }
+
+  const startAngle = (startPercent / 100) * 360 - 90;
+  const endAngle = (endPercent / 100) * 360 - 90;
+  const startX = 50 + 48 * Math.cos((startAngle * Math.PI) / 180);
+  const startY = 50 + 48 * Math.sin((startAngle * Math.PI) / 180);
+  const endX = 50 + 48 * Math.cos((endAngle * Math.PI) / 180);
+  const endY = 50 + 48 * Math.sin((endAngle * Math.PI) / 180);
+  const largeArc = endPercent - startPercent > 50 ? 1 : 0;
+
+  return `M 50 50 L ${startX} ${startY} A 48 48 0 ${largeArc} 1 ${endX} ${endY} Z`;
 }
 
 export function LivestockAnalysisCard({
@@ -24,6 +41,7 @@ export function LivestockAnalysisCard({
   observationCount,
   activeObservations,
   loading,
+  onSelectAnimalGroup,
   onReviewObservations,
 }: Props) {
   const firstObservation = activeObservations[0];
@@ -32,6 +50,49 @@ export function LivestockAnalysisCard({
       firstObservation.animal_identifier_number ??
       firstObservation.animal_group_name
     : null;
+  const groupTotal = animalGroups.reduce(
+    (total, group) => total + Math.max(0, group.count),
+    0,
+  );
+  let chartOffset = 0;
+  const chartSlices = animalGroups.flatMap((group, index) => {
+    if (group.count <= 0 || groupTotal === 0) return [];
+    const start = chartOffset;
+    chartOffset += (group.count / groupTotal) * 100;
+    const middleAngle = ((start + chartOffset) / 2) * 3.6 - 90;
+    const labelRadius = 30;
+    return [{
+      group,
+      color: groupColors[index % groupColors.length],
+      path: getPieSlicePath(start, chartOffset),
+      labelX: 50 + labelRadius * Math.cos((middleAngle * Math.PI) / 180),
+      labelY: 50 + labelRadius * Math.sin((middleAngle * Math.PI) / 180),
+      labelColor: index < 2 ? "#FFFFFF" : "#163D29",
+    }];
+  });
+  const reportDate = new Intl.DateTimeFormat(undefined, {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+  }).format(new Date());
+  const observationTitle =
+    activeObservations.length > 0
+      ? `${activeObservations.length} active health observation${activeObservations.length === 1 ? "" : "s"}`
+      : observationCount === null
+        ? loading
+          ? "Loading health observations…"
+          : "Health observations are unavailable."
+        : observationCount === 0
+          ? "No health observations recorded."
+          : "No active health observations.";
+  const observationDescription =
+    activeObservations.length > 0
+      ? observationSubject
+        ? `Latest active record: ${observationSubject}.`
+        : "Review the active records for this farm."
+      : observationCount === null
+        ? "Review health records for the latest updates."
+        : "Health observations are up to date.";
 
   return (
     <Paper
@@ -39,197 +100,268 @@ export function LivestockAnalysisCard({
       aria-labelledby="livestock-analysis-title"
       variant="outlined"
       sx={{
-        p: { xs: 1.75, sm: 2 },
+        overflow: "hidden",
         borderColor: "divider",
         borderRadius: 2,
-        boxShadow: "0 3px 14px rgba(22, 61, 41, 0.06)",
+        boxShadow: "0 3px 14px rgba(22, 61, 41, 0.1)",
       }}
     >
       <Stack
-        direction={{ xs: "column", sm: "row" }}
-        alignItems={{ xs: "flex-start", sm: "center" }}
+        direction="row"
+        alignItems="center"
         justifyContent="space-between"
         gap={1}
+        sx={{
+          minHeight: 48,
+          px: { xs: 1.5, sm: 2 },
+          py: 1,
+          bgcolor: "primary.main",
+          color: "common.white",
+        }}
       >
-        <Box>
-          <Typography
-            id="livestock-analysis-title"
-            component="h2"
-            sx={{ color: "primary.main", fontSize: 14, fontWeight: 700 }}
-          >
-            Livestock Analysis Report
-          </Typography>
-          <Typography sx={{ mt: 0.35, color: "text.secondary", fontSize: 10 }}>
-            A summary of recorded livestock and current health observations.
-          </Typography>
-        </Box>
+        <Typography
+          id="livestock-analysis-title"
+          component="h2"
+          sx={{ color: "common.white", fontSize: 14, fontWeight: 700 }}
+        >
+          Livestock Analysis Report
+        </Typography>
+        <Typography
+          sx={{
+            px: 1,
+            py: 0.5,
+            borderRadius: 999,
+            bgcolor: "rgba(255,255,255,0.94)",
+            color: "primary.main",
+            fontSize: 8,
+            fontWeight: 700,
+            whiteSpace: "nowrap",
+          }}
+        >
+          {reportDate}
+        </Typography>
       </Stack>
 
       <Box
         sx={{
           display: "grid",
-          gridTemplateColumns: {
-            xs: "repeat(2, minmax(0, 1fr))",
-            sm: "1.1fr repeat(3, 1fr)",
-          },
-          gap: 1,
-          mt: 1.5,
+          gridTemplateColumns: { xs: "1fr", md: "1.05fr 0.95fr" },
+          gap: 1.25,
+          p: { xs: 1.25, sm: 1.75 },
         }}
       >
         <Box
           sx={{
-            minHeight: 61,
-            display: "flex",
-            flexDirection: "column",
-            justifyContent: "center",
-            px: 1.25,
-            py: 0.75,
-            borderRadius: 1.25,
-            bgcolor: "background.subtle",
+            display: "grid",
+            gridTemplateColumns: { xs: "1fr", sm: "minmax(90px, 0.7fr) minmax(0, 1.3fr)" },
+            alignItems: "center",
+            gap: 1.25,
+            minHeight: 128,
+            p: { xs: 1.25, sm: 1.5 },
+            borderRadius: 2,
+            bgcolor: "#F5F7F1",
           }}
         >
-          <Typography sx={{ color: "primary.main", fontSize: 23, fontWeight: 700, lineHeight: 1.1 }}>
-            {totalAnimals ?? "—"}
-          </Typography>
-          <Typography sx={{ mt: 0.45, color: "text.secondary", fontSize: 9 }}>
-            Total animals
-          </Typography>
-        </Box>
-        {animalGroups.map((group, index) => (
-          <Box
-            key={group.name}
-            sx={{
-              minHeight: 61,
-              display: "flex",
-              flexDirection: "column",
-              justifyContent: "center",
-              px: 1.25,
-              py: 0.75,
-              border: "1px solid",
-              borderColor: "divider",
-              borderRadius: 1.25,
-              borderLeft: `3px solid ${groupColors[index % groupColors.length]}`,
-              bgcolor: "background.paper",
-              boxShadow: "0 2px 6px rgba(22, 61, 41, 0.04)",
-            }}
-          >
-            <Typography sx={{ color: "primary.main", fontSize: 15, fontWeight: 700, lineHeight: 1.1 }}>
-              {group.count}
+          <Box sx={{ textAlign: { xs: "center", sm: "left" } }}>
+            <Typography sx={{ color: "#4E5951", fontSize: 9, fontWeight: 500 }}>
+              Total animals
             </Typography>
-            <Typography sx={{ mt: 0.45, color: "text.secondary", fontSize: 9 }}>
-              {group.name}
+            <Typography
+              sx={{
+                mt: 0.2,
+                color: "primary.main",
+                fontSize: { xs: 30, sm: 36 },
+                fontWeight: 700,
+                lineHeight: 1.05,
+              }}
+            >
+              {totalAnimals ?? "—"}
             </Typography>
           </Box>
-        ))}
-        {!loading && animalGroups.length === 0 && totalAnimals === 0 && (
-          <Typography
-            sx={{
-              gridColumn: { xs: "1 / -1", sm: "2 / -1" },
-              alignSelf: "center",
-              px: 1.25,
-              color: "text.secondary",
-              fontSize: 10,
-            }}
-          >
-            No animals have been recorded for this farm yet.
-          </Typography>
-        )}
-        {!loading && totalAnimals === null && (
-          <Typography
-            sx={{
-              gridColumn: { xs: "1 / -1", sm: "2 / -1" },
-              alignSelf: "center",
-              px: 1.25,
-              color: "text.secondary",
-              fontSize: 10,
-            }}
-          >
-            Animal counts are unavailable.
-          </Typography>
-        )}
-      </Box>
 
-      {totalAnimals !== null && totalAnimals > 0 && animalGroups.length > 0 && (
-        <Box
-          role="img"
-          aria-label={`Animal distribution: ${animalGroups
-            .map(({ name, count }) => `${count} ${name.toLowerCase()}`)
-            .join(", ")}`}
+          <Box
+            sx={{
+              display: "flex",
+              alignItems: "center",
+              justifyContent: { xs: "center", sm: "flex-start" },
+              gap: 1.25,
+              minWidth: 0,
+            }}
+          >
+            <Box
+              sx={{
+                width: { xs: 128, sm: 148 },
+                height: { xs: 128, sm: 148 },
+                flex: "0 0 auto",
+                borderRadius: "50%",
+                "& svg": { display: "block", width: "100%", height: "100%" },
+                "& .dashboard-pie-slice:hover": { opacity: 0.82 },
+                "& .dashboard-pie-slice:focus-visible": {
+                  outline: "none",
+                  stroke: "#163D29",
+                  strokeWidth: 3,
+                },
+              }}
+            >
+              {chartSlices.length > 0 ? (
+                <svg
+                  viewBox="0 0 100 100"
+                  role="group"
+                  aria-label="Animal distribution by species"
+                >
+                  <title>Animal distribution by species</title>
+                  {chartSlices.map(
+                    ({ group, color, path, labelX, labelY, labelColor }) => (
+                      <g key={group.speciesId}>
+                        <path
+                          className="dashboard-pie-slice"
+                          d={path}
+                          fill={color}
+                          stroke="#FFFFFF"
+                          strokeWidth={1.5}
+                          tabIndex={0}
+                          role="button"
+                          aria-label={`${group.name}, ${group.count} animals. View ${group.name} animals`}
+                          onClick={() =>
+                            onSelectAnimalGroup(group.speciesId, group.name)
+                          }
+                          onKeyDown={(event) => {
+                            if (event.key === "Enter" || event.key === " ") {
+                              event.preventDefault();
+                              onSelectAnimalGroup(group.speciesId, group.name);
+                            }
+                          }}
+                          style={{ cursor: "pointer", transition: "opacity 150ms ease" }}
+                        />
+                        <text
+                          x={labelX}
+                          y={labelY}
+                          fill={labelColor}
+                          fontSize="8"
+                          fontWeight="700"
+                          textAnchor="middle"
+                          dominantBaseline="middle"
+                          pointerEvents="none"
+                        >
+                          {group.count}
+                        </text>
+                      </g>
+                    ),
+                  )}
+                </svg>
+              ) : (
+                <Box
+                  aria-hidden="true"
+                  sx={{
+                    width: "100%",
+                    height: "100%",
+                    border: "3px solid #FFFFFF",
+                    borderRadius: "50%",
+                    bgcolor: "#E5EBE1",
+                    boxShadow: "0 1px 5px rgba(22, 61, 41, 0.12)",
+                  }}
+                />
+              )}
+            </Box>
+            <Stack spacing={0.65} sx={{ minWidth: 0 }}>
+              {animalGroups.length > 0 ? (
+                animalGroups.map((group, index) => (
+                  <ButtonBase
+                    key={group.speciesId}
+                    onClick={() =>
+                      onSelectAnimalGroup(group.speciesId, group.name)
+                    }
+                    aria-label={`View ${group.name} animals`}
+                    sx={{
+                      minWidth: 0,
+                      justifyContent: "flex-start",
+                      gap: 0.6,
+                      borderRadius: 0.5,
+                      textAlign: "left",
+                      "&:focus-visible": {
+                        outline: "2px solid",
+                        outlineColor: "secondary.main",
+                        outlineOffset: 2,
+                      },
+                    }}
+                  >
+                    <Box
+                      aria-hidden="true"
+                      sx={{
+                        width: 7,
+                        height: 7,
+                        flex: "0 0 auto",
+                        borderRadius: "50%",
+                        bgcolor: groupColors[index % groupColors.length],
+                      }}
+                    />
+                    <Typography
+                      noWrap
+                      sx={{ minWidth: 0, color: "#4E5951", fontSize: 8 }}
+                    >
+                      {group.name} · <strong>{group.count}</strong>
+                    </Typography>
+                  </ButtonBase>
+                ))
+              ) : (
+                <Typography sx={{ color: "#4E5951", fontSize: 9 }}>
+                  Animal group breakdown is unavailable.
+                </Typography>
+              )}
+            </Stack>
+          </Box>
+        </Box>
+
+        <Stack
+          direction={{ xs: "column", sm: "row" }}
+          alignItems={{ xs: "flex-start", sm: "center" }}
+          spacing={1}
           sx={{
-            display: "flex",
-            gap: 0.5,
-            height: 5,
-            overflow: "hidden",
-            mt: 1.25,
-            borderRadius: 999,
-            bgcolor: "background.default",
+            minHeight: 128,
+            p: { xs: 1.25, sm: 1.5 },
+            borderRadius: 2,
+            bgcolor: "#EEF3E7",
           }}
         >
-          {animalGroups.map((group, index) => (
-            <Box
-              key={group.name}
-              sx={{
-                width: `${(group.count / totalAnimals) * 100}%`,
-                bgcolor: groupColors[index % groupColors.length],
-                borderRadius: 999,
-              }}
+          {activeObservations.length > 0 ? (
+            <WarningAmberRoundedIcon
+              sx={{ color: "#8D692D", fontSize: 21, flexShrink: 0 }}
             />
-          ))}
-        </Box>
-      )}
-
-      <Stack
-        direction={{ xs: "column", sm: "row" }}
-        alignItems={{ xs: "flex-start", sm: "center" }}
-        spacing={1}
-        sx={{ mt: 1.25, p: 1.1, borderRadius: 1.25, bgcolor: "background.subtle" }}
-      >
-        {activeObservations.length > 0 ? (
-          <WarningAmberRoundedIcon sx={{ color: "secondary.dark", fontSize: 18, flexShrink: 0 }} />
-        ) : (
-          <CheckCircleOutlineIcon sx={{ color: "secondary.dark", fontSize: 18, flexShrink: 0 }} />
-        )}
-        <Box sx={{ minWidth: 0, flex: 1 }}>
-          <Typography sx={{ color: "primary.main", fontSize: 10, fontWeight: 700 }}>
-            {activeObservations.length > 0
-              ? `${activeObservations.length} active health observation${activeObservations.length === 1 ? "" : "s"}`
-              : observationCount === null
-                ? loading
-                  ? "Loading health observations…"
-                  : "Health observations are unavailable."
-                : observationCount === 0
-                  ? "No health observations recorded."
-                  : "No active health observations."}
-          </Typography>
-          {activeObservations.length > 0 && (
-            <Typography sx={{ mt: 0.25, color: "text.secondary", fontSize: 9, lineHeight: 1.45 }}>
-              {observationSubject
-                ? `Latest active record: ${observationSubject}.`
-                : "Review the active records for this farm."}
-            </Typography>
+          ) : (
+            <CheckCircleOutlineIcon
+              sx={{ color: "secondary.dark", fontSize: 21, flexShrink: 0 }}
+            />
           )}
-        </Box>
-        {activeObservations.length > 0 && (
-          <Button
-            size="small"
-            variant="contained"
-            onClick={onReviewObservations}
-            endIcon={<ArrowForwardIcon sx={{ fontSize: "13px !important" }} />}
-            sx={{
-              minWidth: 0,
-              px: 1.25,
-              py: 0.6,
-              borderRadius: 999,
-              fontSize: 9,
-              fontWeight: 600,
-              textTransform: "none",
-              whiteSpace: "nowrap",
-            }}
-          >
-            Review health records
-          </Button>
-        )}
-      </Stack>
+          <Box sx={{ minWidth: 0, flex: 1 }}>
+            <Typography sx={{ color: "primary.main", fontSize: 10, fontWeight: 700 }}>
+              {observationTitle}
+            </Typography>
+            <Typography sx={{ mt: 0.4, color: "#4E5951", fontSize: 8.5, lineHeight: 1.5 }}>
+              {observationDescription}
+            </Typography>
+          </Box>
+          {activeObservations.length > 0 && (
+            <Button
+              size="small"
+              variant="contained"
+              onClick={onReviewObservations}
+              endIcon={<ArrowForwardIcon sx={{ fontSize: "13px !important" }} />}
+              sx={{
+                minWidth: 0,
+                px: 1.1,
+                py: 0.55,
+                borderRadius: 1,
+                fontSize: 8,
+                fontWeight: 600,
+                textTransform: "none",
+                whiteSpace: "nowrap",
+              }}
+            >
+              Review health records
+            </Button>
+          )}
+        </Stack>
+      </Box>
     </Paper>
   );
 }

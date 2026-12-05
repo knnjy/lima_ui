@@ -33,12 +33,30 @@ export function VaccinationHistoryCard({
   records,
 }: Props) {
   return (
-    <Paper variant="outlined" sx={{ p: 2.5, borderRadius: 3 }}>
-      <Box sx={{ mb: 1.5 }}>
-        <Typography variant="h6" component="h2" fontWeight={700}>
+    <Paper
+      variant="outlined"
+      sx={{ p: 2.5, borderRadius: 3, overflow: "hidden" }}
+    >
+      <Box
+        sx={{
+          mx: -2.5,
+          mt: -2.5,
+          mb: 1.5,
+          px: 2.5,
+          py: 1.5,
+          bgcolor: "primary.main",
+          color: "common.white",
+        }}
+      >
+        <Typography
+          variant="h6"
+          component="h2"
+          fontWeight={700}
+          color="common.white"
+        >
           {subjectName} · Vaccination records
         </Typography>
-        <Typography variant="body2" color="text.secondary">
+        <Typography variant="body2" sx={{ color: "rgba(255,255,255,0.8)" }}>
           {records.length} {records.length === 1 ? "record" : "records"}
         </Typography>
       </Box>

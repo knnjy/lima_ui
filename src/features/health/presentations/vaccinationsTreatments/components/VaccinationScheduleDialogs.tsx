@@ -254,6 +254,7 @@ export function VaccinationScheduleDialogs({
                 fullWidth
                 label={targetType === "animal" ? "Animal" : "Animal group"}
                 SelectProps={{ native: true }}
+                InputLabelProps={{ shrink: true }}
                 value={scheduleForm.target_id}
                 onChange={(event) =>
                   setScheduleForm((current) => ({

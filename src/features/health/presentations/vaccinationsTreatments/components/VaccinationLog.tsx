@@ -223,13 +223,22 @@ export function VaccinationLog({
         alignItems={{ xs: "stretch", sm: "center" }}
         justifyContent="space-between"
         spacing={1}
-        sx={{ p: 2 }}
+        sx={{
+          p: 2,
+          bgcolor: "primary.main",
+          color: "common.white",
+        }}
       >
         <Box>
-          <Typography variant="h6" component="h2" fontWeight={700}>
+          <Typography
+            variant="h6"
+            component="h2"
+            fontWeight={700}
+            color="common.white"
+          >
             Vaccination log
           </Typography>
-          <Typography variant="body2" color="text.secondary">
+          <Typography variant="body2" sx={{ color: "rgba(255,255,255,0.8)" }}>
             {response?.meta.total ?? 0} administered{" "}
             {(response?.meta.total ?? 0) === 1 ? "vaccination" : "vaccinations"}
           </Typography>
@@ -239,7 +248,12 @@ export function VaccinationLog({
           startIcon={<AddIcon />}
           onClick={openDialog}
           disabled={!farmId}
-          sx={{ alignSelf: { xs: "flex-start", sm: "center" } }}
+          sx={{
+            alignSelf: { xs: "flex-start", sm: "center" },
+            bgcolor: "common.white",
+            color: "primary.main",
+            "&:hover": { bgcolor: "grey.100" },
+          }}
         >
           Add vaccination record
         </Button>
@@ -340,6 +354,7 @@ export function VaccinationLog({
                   fullWidth
                   label="Target type"
                   SelectProps={{ native: true }}
+                  InputLabelProps={{ shrink: true }}
                   value={targetType}
                   onChange={(event) => {
                     setTargetType(event.target.value as TargetType);
@@ -360,6 +375,7 @@ export function VaccinationLog({
                   fullWidth
                   label={targetType === "animal" ? "Animal" : "Animal group"}
                   SelectProps={{ native: true }}
+                  InputLabelProps={{ shrink: true }}
                   value={form.target_id}
                   onChange={(event) =>
                     setForm((current) => ({
@@ -407,6 +423,7 @@ export function VaccinationLog({
                   fullWidth
                   label="Related schedule (optional)"
                   SelectProps={{ native: true }}
+                  InputLabelProps={{ shrink: true }}
                   value={form.schedule_id}
                   onChange={(event) => {
                     const scheduleId = event.target.value;
@@ -472,6 +489,7 @@ export function VaccinationLog({
                   fullWidth
                   label="Vaccine"
                   SelectProps={{ native: true }}
+                  InputLabelProps={{ shrink: true }}
                   value={form.vaccine_id}
                   onChange={(event) =>
                     setForm((current) => ({

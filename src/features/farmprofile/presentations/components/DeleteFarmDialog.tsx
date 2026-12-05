@@ -16,7 +16,7 @@ import { tokens } from "../../../../shared/theme/tokens";
 const PROFILE_GREEN = "#193F2D";
 const MUTED_TEXT = "#626F60";
 const SOFT_BORDER = "#E1E7DC";
-const DANGER_RED = "#A9342B";
+const DANGER_RED = "#A63026";
 const CLOSE_BUTTON_BACKGROUND = "#EDF2E6";
 const WARNING_BORDER = "#E8D49B";
 const WARNING_BACKGROUND = "#FFF8E8";
@@ -263,6 +263,7 @@ export function DeleteFarmDialog({
                 minHeight: 48,
                 bgcolor: DANGER_RED,
                 borderRadius: "7px",
+                color: "#FFFFFF",
                 fontWeight: 600,
                 textTransform: "none",
                 "&:hover": { bgcolor: DANGER_HOVER },

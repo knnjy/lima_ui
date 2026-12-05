@@ -156,7 +156,7 @@ export default function LandingPage() {
               {aboutPhotos.map((photo) => (
                 <img key={photo.alt} src={photo.image} alt={photo.alt} loading="lazy" />
               ))}
-            </div>
+             </div>
           </div>
         </section>
 

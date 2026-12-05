@@ -3,6 +3,7 @@ import type {
   HealthObservationDetailApiResponse,
   HealthObservationListApiResponse,
   HealthObservationResponse,
+  HealthObservationStatusUpdate,
 } from "../entities/HealthObservation";
 
 export interface HealthObservationRepository {
@@ -18,5 +19,10 @@ export interface HealthObservationRepository {
   createObservation(
     farmId: string,
     payload: HealthObservationCreate,
+  ): Promise<HealthObservationResponse>;
+  updateObservationStatus(
+    farmId: string,
+    observationId: string,
+    payload: HealthObservationStatusUpdate,
   ): Promise<HealthObservationResponse>;
 }

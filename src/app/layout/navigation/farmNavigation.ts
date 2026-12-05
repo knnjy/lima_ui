@@ -1,7 +1,7 @@
 import type { NavItem } from "../../../shared/types/navigation";
 
 export const FARM_NAV_ITEMS: NavItem[] = [
-  { id: "dashboard", label: "Dashboard (Home)", path: "dashboard", icon: "home" },
+  { id: "dashboard", label: "Dashboard", path: "dashboard", icon: "home" },
   {
     id: "livestock",
     label: "Livestock Management",
@@ -26,5 +26,5 @@ export const FARM_NAV_ITEMS: NavItem[] = [
       },
     ],
   },
-  { id: "settings", label: "Settings / Profile", path: "settings", icon: "settings" },
+  { id: "settings", label: "Farm settings", path: "settings", icon: "settings" },
 ];

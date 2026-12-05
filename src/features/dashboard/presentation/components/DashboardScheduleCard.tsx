@@ -1,5 +1,9 @@
-import { ArrowForward as ArrowForwardIcon, ChevronRight as ChevronRightIcon } from "@mui/icons-material";
-import { Box, ButtonBase, Paper, Stack, Typography } from "@mui/material";
+import {
+  AddOutlined as AddOutlinedIcon,
+  ArrowForward as ArrowForwardIcon,
+  ChevronRight as ChevronRightIcon,
+} from "@mui/icons-material";
+import { Box, Button, ButtonBase, Paper, Stack, Typography } from "@mui/material";
 import { useNavigate } from "react-router-dom";
 import type { DashboardReminder } from "../viewmodel/useDashboardViewModel";
 
@@ -13,13 +17,17 @@ export function DashboardScheduleCard({ farmId, reminders, loading }: Props) {
   const navigate = useNavigate();
   const dueTodayCount =
     reminders?.filter((reminder) => reminder.statusLabel === "Due today").length ?? 0;
+  const overdueCount =
+    reminders?.filter((reminder) => reminder.overdue).length ?? 0;
   const activeScheduleCount = reminders?.length ?? 0;
   const countLabel =
     reminders === null
       ? loading
         ? "Loading…"
         : "Unavailable"
-      : dueTodayCount > 0
+      : overdueCount > 0
+        ? `${overdueCount} overdue`
+        : dueTodayCount > 0
         ? `${dueTodayCount} due today`
         : `${activeScheduleCount} upcoming`;
 
@@ -40,17 +48,23 @@ export function DashboardScheduleCard({ farmId, reminders, loading }: Props) {
         alignItems="center"
         justifyContent="space-between"
         gap={1}
-        sx={{ minHeight: 60, px: 1.75, py: 1.25, borderBottom: "1px solid", borderColor: "divider" }}
+        sx={{
+          minHeight: 60,
+          px: 1.75,
+          py: 1.25,
+          bgcolor: "primary.main",
+          color: "common.white",
+        }}
       >
         <Box>
           <Typography
             id="dashboard-schedule-title"
             component="h2"
-            sx={{ color: "primary.main", fontSize: 13, fontWeight: 700 }}
+            sx={{ color: "common.white", fontSize: 13, fontWeight: 700 }}
           >
             Schedule Notifier
           </Typography>
-          <Typography sx={{ mt: 0.35, color: "text.secondary", fontSize: 9 }}>
+          <Typography sx={{ mt: 0.35, color: "rgba(255,255,255,0.82)", fontSize: 9 }}>
             Upcoming care and record-keeping reminders.
           </Typography>
         </Box>
@@ -59,9 +73,10 @@ export function DashboardScheduleCard({ farmId, reminders, loading }: Props) {
             px: 0.9,
             py: 0.45,
             borderRadius: 999,
-            bgcolor: dueTodayCount > 0 ? "#FFF4DF" : "background.default",
-            color: dueTodayCount > 0 ? "#8D692D" : "text.secondary",
+            bgcolor: "#F5F7F1",
+            color: overdueCount > 0 || dueTodayCount > 0 ? "#8D692D" : "primary.main",
             fontSize: 9,
+            fontWeight: 600,
             whiteSpace: "nowrap",
           }}
         >
@@ -120,7 +135,7 @@ export function DashboardScheduleCard({ farmId, reminders, loading }: Props) {
               <Typography noWrap sx={{ color: "primary.main", fontSize: 9, fontWeight: 600 }}>
                 {reminder.title}
               </Typography>
-              <Typography noWrap sx={{ mt: 0.25, color: "text.secondary", fontSize: 8 }}>
+              <Typography noWrap sx={{ mt: 0.25, color: "#4E5951", fontSize: 8 }}>
                 {reminder.detail || "Animal not specified"}
               </Typography>
               <Typography
@@ -140,14 +155,43 @@ export function DashboardScheduleCard({ farmId, reminders, loading }: Props) {
           </ButtonBase>
         ))}
         {reminders?.length === 0 && (
-          <Typography sx={{ px: 0.5, py: 2, color: "text.secondary", fontSize: 10 }}>
+          <Typography sx={{ px: 0.5, py: 2, color: "#4E5951", fontSize: 10 }}>
             No upcoming care reminders.
           </Typography>
         )}
         {reminders === null && (
-          <Typography sx={{ px: 0.5, py: 2, color: "text.secondary", fontSize: 10 }}>
-            {loading ? "Loading care schedules…" : "Care schedule data is unavailable."}
-          </Typography>
+          <Stack
+            direction={{ xs: "column", sm: "row" }}
+            alignItems={{ xs: "flex-start", sm: "center" }}
+            justifyContent="space-between"
+            gap={1}
+            sx={{ minHeight: 68, px: 0.5, py: 1.25 }}
+          >
+            <Typography sx={{ color: "#4E5951", fontSize: 10 }}>
+              {loading ? "Loading care schedules…" : "Care schedule data is unavailable."}
+            </Typography>
+            {!loading && (
+              <Button
+                size="small"
+                variant="outlined"
+                startIcon={<AddOutlinedIcon sx={{ fontSize: "14px !important" }} />}
+                onClick={() =>
+                  navigate(`/farms/${farmId}/health-records/treatments-vaccinations`)
+                }
+                sx={{
+                  px: 1,
+                  py: 0.5,
+                  borderRadius: 999,
+                  fontSize: 9,
+                  fontWeight: 600,
+                  textTransform: "none",
+                  whiteSpace: "nowrap",
+                }}
+              >
+                Add reminder
+              </Button>
+            )}
+          </Stack>
         )}
       </Box>
       <ButtonBase
@@ -156,13 +200,20 @@ export function DashboardScheduleCard({ farmId, reminders, loading }: Props) {
           width: "100%",
           minHeight: 38,
           display: "flex",
-          justifyContent: "space-between",
+          justifyContent: "flex-start",
+          gap: 0.6,
           px: 1.75,
           borderTop: "1px solid",
           borderColor: "divider",
           color: "primary.main",
           fontSize: 9,
           fontWeight: 600,
+          "&:hover": { bgcolor: "background.subtle" },
+          "&.Mui-focusVisible": {
+            outline: "2px solid",
+            outlineColor: "secondary.main",
+            outlineOffset: -2,
+          },
         }}
       >
         View full schedule

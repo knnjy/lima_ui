@@ -21,4 +21,9 @@ export const healthObservationRepositoriesImpl: HealthObservationRepository = {
       HealthObservationEndpoint.FARM_OBSERVATIONS(farmId),
       payload,
     ),
+  updateObservationStatus: (farmId, observationId, payload) =>
+    apiClient.post<HealthObservationResponse>(
+      HealthObservationEndpoint.OBSERVATION_STATUS(farmId, observationId),
+      payload,
+    ),
 };

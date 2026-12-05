@@ -41,6 +41,7 @@ import type { AnimalRecord } from "../../model/entities/Animal";
 import { supabaseAnimalRepository } from "../../model/repositories/supabaseAnimalRepository";
 import { supabaseSpeciesRepository } from "../../model/repositories/supabaseSpeciesRepository";
 import { speciesNameForId, type SpeciesRecord } from "../../model/entities/Species";
+import dashboardContentBackground from "../../../../dashboard/presentation/assets/dashboard-content-background.png";
 
 type LoadStatus = "loading" | "ready" | "error";
 type DialogMode = "details" | "edit" | "delete";
@@ -101,6 +102,12 @@ function readAnimalField(animal: AnimalRecord, keys: string[]): string | null {
 
 function getAnimalId(animal: AnimalRecord) {
   return readText(animal.animal_id) ?? readText(animal.id);
+}
+
+function getAnimalTag(animal: AnimalRecord) {
+  const tag = readAnimalField(animal, ["identifier_number", "tag"]);
+  if (!tag) return "—";
+  return tag.startsWith("#") ? tag : `#${tag}`;
 }
 
 export function AnimalSpeciesView() {
@@ -225,7 +232,20 @@ export function AnimalSpeciesView() {
   };
 
   return (
-    <Stack spacing={3} useFlexGap>
+    <Stack
+      spacing={3}
+      useFlexGap
+      sx={{
+        mx: { xs: -2, md: -4 },
+        mt: { xs: -2, md: -4 },
+        minHeight: "100%",
+        p: { xs: 2, md: 4 },
+        backgroundImage: `linear-gradient(rgba(247, 248, 242, 0.78), rgba(247, 248, 242, 0.88)), url(${dashboardContentBackground})`,
+        backgroundPosition: "center",
+        backgroundSize: "cover",
+        backgroundRepeat: "no-repeat",
+      }}
+    >
       <FarmOverviewBanner />
 
       <Button
@@ -288,7 +308,12 @@ export function AnimalSpeciesView() {
           <Paper variant="outlined" sx={{ overflow: "hidden", borderRadius: 3 }}>
             <Stack
               direction="row"
-              sx={{ p: 2, borderBottom: 1, borderColor: "divider" }}
+              sx={{
+                p: 2,
+                borderBottom: 1,
+                borderColor: "primary.dark",
+                bgcolor: "primary.main",
+              }}
             >
               <TextField
                 size="small"
@@ -306,7 +331,15 @@ export function AnimalSpeciesView() {
                     </InputAdornment>
                   ),
                 }}
-                sx={{ width: { xs: "100%", sm: 360 } }}
+                sx={{
+                  width: { xs: "100%", sm: 360 },
+                  "& .MuiOutlinedInput-root": {
+                    bgcolor: "background.paper",
+                    "&:hover, &.Mui-focused": {
+                      bgcolor: "background.paper",
+                    },
+                  },
+                }}
               />
             </Stack>
 
@@ -328,7 +361,7 @@ export function AnimalSpeciesView() {
                   }}
                 >
                   <TableRow>
-                    <TableCell>Animal name</TableCell>
+                    <TableCell>Animal / tag</TableCell>
                     <TableCell>Species</TableCell>
                     <TableCell>Sex</TableCell>
                     <TableCell>Birth date</TableCell>
@@ -364,7 +397,23 @@ export function AnimalSpeciesView() {
                           },
                         }}
                       >
-                        <TableCell sx={{ fontWeight: 600 }}>{name}</TableCell>
+                        <TableCell>
+                          <Stack spacing={0.25}>
+                            <Typography
+                              component="span"
+                              sx={{ fontSize: 13, fontWeight: 600 }}
+                            >
+                              {name}
+                            </Typography>
+                            <Typography
+                              component="span"
+                              variant="caption"
+                              color="text.secondary"
+                            >
+                              {getAnimalTag(animal)}
+                            </Typography>
+                          </Stack>
+                        </TableCell>
                         <TableCell>{speciesName}</TableCell>
                         <TableCell>{readText(animal.sex) ?? "—"}</TableCell>
                         <TableCell>
@@ -455,14 +504,6 @@ export function AnimalSpeciesView() {
             </Stack>
           </Paper>
 
-          <Paper variant="outlined" sx={{ p: 2.5, borderRadius: 3 }}>
-            <Typography variant="h6" component="h2" fontWeight={600}>
-              General tasks · {speciesName.toLowerCase()}
-            </Typography>
-            <Typography color="text.secondary" sx={{ mt: 1.5 }}>
-              Task information for this species is not available here yet.
-            </Typography>
-          </Paper>
         </Stack>
       )}
 

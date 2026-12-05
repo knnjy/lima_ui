@@ -201,7 +201,7 @@ export function useUserProfileViewModel(
     publishUserProfilePreview({ ...savedProfile, photoDataUrl: null });
   };
 
-  const save = () => {
+  const save = (): boolean => {
     const normalized: UserProfileData = {
       ...draft,
       firstName: draft.firstName.trim(),
@@ -218,17 +218,18 @@ export function useUserProfileViewModel(
     setSavedConfirmation(false);
     setStorageError(null);
 
-    if (missingRequiredName || hasFutureBirthDate) return;
+    if (missingRequiredName || hasFutureBirthDate) return false;
 
     const result = writeUserProfile(normalized);
     if (!result.ok) {
       setStorageError(result.message || t("storageWriteError"));
-      return;
+      return false;
     }
 
     setSavedProfile(normalized);
     setDraft(normalized);
     setSavedConfirmation(true);
+    return true;
   };
 
   const cancel = () => {

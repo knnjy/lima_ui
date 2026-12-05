@@ -5,14 +5,21 @@ import {
   Divider,
   Paper,
   Stack,
+  TextField,
   Typography,
 } from "@mui/material";
-import type { HealthObservationDetailApiResponse } from "../../../model/entities/HealthObservation";
+import type {
+  HealthObservationDetailApiResponse,
+  HealthObservationStatus,
+} from "../../../model/entities/HealthObservation";
 
 interface Props {
   observation: HealthObservationDetailApiResponse | null;
   loading: boolean;
   error: string | null;
+  statusError: string | null;
+  statusSaving: boolean;
+  onStatusChange: (status: HealthObservationStatus) => void;
   onRetry: () => void;
 }
 
@@ -59,6 +66,9 @@ export function HealthObservationDetailPanel({
   observation,
   loading,
   error,
+  statusError,
+  statusSaving,
+  onStatusChange,
   onRetry,
 }: Props) {
   const target =
@@ -70,12 +80,27 @@ export function HealthObservationDetailPanel({
     <Paper variant="outlined" sx={{ borderRadius: 3, overflow: "hidden" }}>
       <Stack
         spacing={0.25}
-        sx={{ px: 2, py: 1.5, borderBottom: 1, borderColor: "divider" }}
+        sx={{
+          px: 2,
+          py: 1.5,
+          borderBottom: 1,
+          borderColor: "primary.dark",
+          bgcolor: "primary.main",
+          color: "common.white",
+        }}
       >
-        <Typography variant="overline" color="text.secondary">
+        <Typography
+          variant="overline"
+          sx={{ color: "rgba(255,255,255,0.8)" }}
+        >
           Health observation
         </Typography>
-        <Typography variant="h6" component="h2" fontWeight={700}>
+        <Typography
+          variant="h6"
+          component="h2"
+          fontWeight={700}
+          color="common.white"
+        >
           {target}
         </Typography>
       </Stack>
@@ -120,13 +145,24 @@ export function HealthObservationDetailPanel({
                   observation.severity.slice(1)
                 }
               />
-              <DetailField
+              <TextField
+                select
+                size="small"
                 label="Status"
-                value={
-                  observation.status.charAt(0).toUpperCase() +
-                  observation.status.slice(1)
+                value={observation.status}
+                onChange={(event) =>
+                  onStatusChange(event.target.value as HealthObservationStatus)
                 }
-              />
+                SelectProps={{ native: true }}
+                InputLabelProps={{ shrink: true }}
+                disabled={statusSaving}
+                fullWidth
+              >
+                <option value="active">Active</option>
+                <option value="recovering">Recovering</option>
+                <option value="resolved">Resolved</option>
+                <option value="died">Died</option>
+              </TextField>
               <DetailField
                 label="Affected count"
                 value={String(observation.affected_count)}
@@ -148,6 +184,8 @@ export function HealthObservationDetailPanel({
                 value={formatDateTime(observation.resolved_at)}
               />
             </Box>
+
+            {statusError && <Alert severity="error">{statusError}</Alert>}
 
             <Divider />
 

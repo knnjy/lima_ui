@@ -15,6 +15,8 @@ import {
   Stack,
   Typography,
 } from "@mui/material";
+import { useTranslation } from "react-i18next";
+import { useLocation } from "react-router-dom";
 import { WorkspaceBar } from "../../../shared/components/WorkspaceBar";
 import type { AppLayoutViewModel } from "../useAppLayoutViewModel";
 
@@ -27,8 +29,11 @@ const farmInitials = (name: string) =>
     .join("");
 
 export function AppTopBar({ vm }: { vm: AppLayoutViewModel }) {
+  const { pathname } = useLocation();
+  const { t } = useTranslation("userProfile");
   const currentFarm = vm.farms.find((farm) => farm.id === vm.farmId);
   const otherFarms = vm.farms.filter((farm) => farm.id !== vm.farmId);
+  const isUserProfile = pathname.endsWith("/settings/profile");
 
   const renderFarmItem = (
     farm: (typeof vm.farms)[number],
@@ -76,15 +81,20 @@ export function AppTopBar({ vm }: { vm: AppLayoutViewModel }) {
   return (
     <>
       <WorkspaceBar
-        breadcrumb={vm.breadcrumb}
+        breadcrumb={isUserProfile ? t("profileBreadcrumb") : vm.breadcrumb}
         profile={{
           name: vm.currentUser.name,
           initials: vm.currentUser.initials,
           role: vm.currentUser.role,
           photoUrl: vm.currentUser.photoUrl,
         }}
-        hasNotifications={vm.hasNotifications}
-        onClearNotifications={vm.clearNotifications}
+        profileHref={
+          vm.farmId
+            ? `/farms/${vm.farmId}/settings/profile`
+            : "/profile"
+        }
+        backHref={isUserProfile ? "/home" : undefined}
+        backLabel={isUserProfile ? t("yourFarms") : undefined}
       />
       <Menu
         anchorEl={vm.farmMenuAnchor}

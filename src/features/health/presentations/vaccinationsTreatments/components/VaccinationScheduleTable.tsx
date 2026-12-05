@@ -48,13 +48,22 @@ export function VaccinationScheduleTable({
         alignItems={{ xs: "stretch", sm: "center" }}
         justifyContent="space-between"
         spacing={1}
-        sx={{ p: 2 }}
+        sx={{
+          p: 2,
+          bgcolor: "primary.main",
+          color: "common.white",
+        }}
       >
         <Box>
-          <Typography variant="h6" component="h2" fontWeight={700}>
+          <Typography
+            variant="h6"
+            component="h2"
+            fontWeight={700}
+            color="common.white"
+          >
             Vaccination schedules
           </Typography>
-          <Typography variant="body2" color="text.secondary">
+          <Typography variant="body2" sx={{ color: "rgba(255,255,255,0.8)" }}>
             Planned vaccine records and due dates
           </Typography>
         </Box>
@@ -63,7 +72,12 @@ export function VaccinationScheduleTable({
             variant="contained"
             startIcon={<AddIcon />}
             onClick={onAddSchedule}
-            sx={{ alignSelf: { xs: "flex-start", sm: "center" } }}
+            sx={{
+              alignSelf: { xs: "flex-start", sm: "center" },
+              bgcolor: "common.white",
+              color: "primary.main",
+              "&:hover": { bgcolor: "grey.100" },
+            }}
           >
             Add vaccination schedule
           </Button>
