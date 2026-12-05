@@ -1,15 +1,18 @@
 import {
   Alert,
   Box,
+  Button,
   CircularProgress,
   Paper,
   Stack,
   Typography,
 } from "@mui/material";
+import ArrowBackIcon from "@mui/icons-material/ArrowBack";
 import type { FormEvent } from "react";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { useNavigate } from "react-router-dom";
 import { AccountLayout } from "../../../../app/layout/Account";
-import { WorkspaceBar } from "../../../../shared/components/WorkspaceBar";
 import { tokens } from "../../../../shared/theme/tokens";
 import { LanguageCard } from "../components/LanguageCard";
 import { PersonalInformationCard } from "../components/PersonalInformationCard";
@@ -31,11 +34,20 @@ interface Props {
 
 export function UserProfileView({ onLogout }: Props) {
   const { t } = useTranslation("userProfile");
+  const navigate = useNavigate();
   const vm = useUserProfileViewModel(onLogout);
+  const [isEditingPersonalInformation, setIsEditingPersonalInformation] =
+    useState(false);
+
+  const save = async () => {
+    const saved = await vm.save();
+    if (saved) setIsEditingPersonalInformation(false);
+    return saved;
+  };
 
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    vm.save();
+    void save();
   };
 
   return (
@@ -52,18 +64,18 @@ export function UserProfileView({ onLogout }: Props) {
           },
         }}
       >
-        <WorkspaceBar
-          breadcrumb={t("profileBreadcrumb")}
-          profile={{
-            name: vm.fullName,
-            initials: vm.initials,
-            photoUrl: vm.draft.photoDataUrl,
+        <Button
+          startIcon={<ArrowBackIcon />}
+          onClick={() => navigate("/home")}
+          sx={{
+            alignSelf: "flex-start",
+            color: PROFILE_GREEN,
+            fontWeight: 600,
+            textTransform: "none",
           }}
-          backHref="/home"
-          backLabel={t("yourFarms")}
-          hasNotifications={vm.hasNotifications}
-          onClearNotifications={vm.clearNotifications}
-        />
+        >
+          {t("yourFarms")}
+        </Button>
 
         <Box>
           <Typography
@@ -106,6 +118,16 @@ export function UserProfileView({ onLogout }: Props) {
             sx={{ bgcolor: ERROR_BACKGROUND, color: ERROR_TEXT }}
           >
             {t("storageError", { detail: vm.storageError })}
+          </Alert>
+        )}
+        {vm.profileUpdateError && (
+          <Alert
+            severity="error"
+            role="alert"
+            aria-live="polite"
+            sx={{ bgcolor: ERROR_BACKGROUND, color: ERROR_TEXT }}
+          >
+            {t("profileUpdateError", { detail: vm.profileUpdateError })}
           </Alert>
         )}
         {vm.showRequiredError && (
@@ -176,13 +198,27 @@ export function UserProfileView({ onLogout }: Props) {
                 firstNameError={vm.firstNameError}
                 lastNameError={vm.lastNameError}
                 birthDateError={vm.birthDateError}
+                hasChanges={vm.hasPersonalInformationChanges}
+                isSaving={vm.isSaving}
+                isEditing={isEditingPersonalInformation}
+                onEdit={() => setIsEditingPersonalInformation(true)}
+                onSave={save}
+                onCancel={() => {
+                  vm.cancelPersonalInformation();
+                  setIsEditingPersonalInformation(false);
+                }}
                 onUpdate={vm.updateField}
               />
               <LanguageCard
                 language={vm.draft.language}
                 onChange={vm.changeLanguage}
               />
-              <ProfileActionsBar onCancel={vm.cancel} />
+              {!isEditingPersonalInformation && vm.hasOtherProfileChanges && (
+                <ProfileActionsBar
+                  isSaving={vm.isSaving}
+                  onCancel={vm.cancel}
+                />
+              )}
             </Stack>
           </Box>
         </Box>

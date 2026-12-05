@@ -40,6 +40,15 @@ function mapLanguage(value: string | null | undefined): ProfileLanguage {
   return value?.trim().toLowerCase().startsWith("tl") ? "tl" : "en";
 }
 
+const personalInformationFields = [
+  "firstName",
+  "lastName",
+  "middleName",
+  "suffix",
+  "birthDate",
+  "gender",
+] as const satisfies readonly (keyof UserProfileData)[];
+
 function downscalePhoto(file: File): Promise<string> {
   const objectUrl = URL.createObjectURL(file);
 
@@ -92,6 +101,10 @@ export function useUserProfileViewModel(
     initialRead.ok ? null : initialRead.message,
   );
   const [savedConfirmation, setSavedConfirmation] = useState(false);
+  const [profileUpdateError, setProfileUpdateError] = useState<string | null>(
+    null,
+  );
+  const [isSaving, setIsSaving] = useState(false);
   const [hasNotifications, setHasNotifications] = useState(true);
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -161,6 +174,7 @@ export function useUserProfileViewModel(
     setShowRequiredError(false);
     setBirthDateError(false);
     setStorageError(null);
+    setProfileUpdateError(null);
     setSavedConfirmation(false);
   };
 
@@ -201,7 +215,9 @@ export function useUserProfileViewModel(
     publishUserProfilePreview({ ...savedProfile, photoDataUrl: null });
   };
 
-  const save = () => {
+  const save = async (): Promise<boolean> => {
+    if (isSaving) return false;
+
     const normalized: UserProfileData = {
       ...draft,
       firstName: draft.firstName.trim(),
@@ -217,18 +233,67 @@ export function useUserProfileViewModel(
     setBirthDateError(hasFutureBirthDate);
     setSavedConfirmation(false);
     setStorageError(null);
+    setProfileUpdateError(null);
 
-    if (missingRequiredName || hasFutureBirthDate) return;
+    if (missingRequiredName || hasFutureBirthDate) return false;
 
-    const result = writeUserProfile(normalized);
-    if (!result.ok) {
-      setStorageError(result.message || t("storageWriteError"));
-      return;
+    const hasPersonalChanges = personalInformationFields.some(
+      (field) => normalized[field] !== savedProfile[field],
+    );
+    setIsSaving(true);
+
+    try {
+      if (hasPersonalChanges) {
+        await profileRepositoriesImpl.updateProfile({
+          first_name: normalized.firstName,
+          last_name: normalized.lastName,
+          middle_name: normalized.middleName || null,
+          suffix: normalized.suffix || null,
+          birth_date: normalized.birthDate || null,
+          gender: normalized.gender || null,
+        });
+      }
+
+      const result = writeUserProfile(normalized);
+      if (!result.ok) {
+        setStorageError(result.message || t("storageWriteError"));
+        if (!hasPersonalChanges) return false;
+      }
+
+      setSavedProfile(normalized);
+      setDraft(normalized);
+      setSavedConfirmation(true);
+      return true;
+    } catch (error) {
+      setProfileUpdateError(
+        error instanceof Error ? error.message : t("profileUpdateError"),
+      );
+      return false;
+    } finally {
+      setIsSaving(false);
     }
+  };
 
-    setSavedProfile(normalized);
-    setDraft(normalized);
-    setSavedConfirmation(true);
+  const cancelPersonalInformation = () => {
+    setDraft((current) => ({
+      ...current,
+      firstName: savedProfile.firstName,
+      lastName: savedProfile.lastName,
+      middleName: savedProfile.middleName,
+      suffix: savedProfile.suffix,
+      birthDate: savedProfile.birthDate,
+      gender: savedProfile.gender,
+    }));
+    setShowRequiredError(false);
+    setBirthDateError(false);
+    setStorageError(null);
+    setProfileUpdateError(null);
+    setSavedConfirmation(false);
+    publishUserProfilePreview({
+      ...savedProfile,
+      photoDataUrl: draft.photoDataUrl,
+      language: draft.language,
+    });
   };
 
   const cancel = () => {
@@ -237,27 +302,43 @@ export function useUserProfileViewModel(
     setBirthDateError(false);
     setPhotoError(null);
     setStorageError(null);
+    setProfileUpdateError(null);
     setSavedConfirmation(false);
     void i18n.changeLanguage(savedProfile.language);
     publishUserProfilePreview(savedProfile);
     if (fileInputRef.current) fileInputRef.current.value = "";
   };
 
-  const fullName = [draft.firstName, draft.middleName, draft.lastName, draft.suffix]
+  const fullName = [
+    savedProfile.firstName,
+    savedProfile.middleName,
+    savedProfile.lastName,
+    savedProfile.suffix,
+  ]
     .map((part) => part.trim())
     .filter(Boolean)
     .join(" ");
-  const initials = `${draft.firstName.trim().charAt(0)}${draft.lastName
+  const initials = `${savedProfile.firstName.trim().charAt(0)}${savedProfile.lastName
     .trim()
     .charAt(0)}`.toUpperCase();
+  const hasPersonalInformationChanges = personalInformationFields.some(
+    (field) => draft[field] !== savedProfile[field],
+  );
+  const hasOtherProfileChanges =
+    draft.photoDataUrl !== savedProfile.photoDataUrl ||
+    draft.language !== savedProfile.language;
 
   return {
     draft,
+    hasPersonalInformationChanges,
+    hasOtherProfileChanges,
     isLoading,
     loadError,
     fullName,
     initials,
     savedConfirmation,
+    profileUpdateError,
+    isSaving,
     hasNotifications,
     showRequiredError,
     firstNameError: showRequiredError && !draft.firstName.trim(),
@@ -274,6 +355,7 @@ export function useUserProfileViewModel(
     removePhoto,
     save,
     cancel,
+    cancelPersonalInformation,
   };
 }
 
