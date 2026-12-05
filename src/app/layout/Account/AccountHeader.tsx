@@ -3,7 +3,6 @@ import {
   Box,
   Button,
   Divider,
-  Link,
   Stack,
   Typography,
 } from "@mui/material";
@@ -20,11 +19,10 @@ const FOCUS_GREEN = "#708D36";
 const MUTED_TEXT = "#626F60";
 
 interface Props {
-  helpHref: string;
   onLogout: () => void;
 }
 
-export function AccountHeader({ helpHref, onLogout }: Props) {
+export function AccountHeader({ onLogout }: Props) {
   const { t } = useTranslation("account");
 
   return (
@@ -72,15 +70,6 @@ export function AccountHeader({ helpHref, onLogout }: Props) {
       </Stack>
 
       <Stack component="nav" aria-label={t("navLabel")} direction="row" alignItems="center" spacing={1.5}>
-        <Link
-          href={helpHref}
-          underline="none"
-          fontWeight={500}
-          variant="body2"
-          sx={{ color: MUTED_TEXT }}
-        >
-          {t("help")}
-        </Link>
         <Button
           component={RouterLink}
           to="/profile"

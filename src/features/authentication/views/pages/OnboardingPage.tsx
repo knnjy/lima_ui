@@ -17,6 +17,7 @@ import { SetupProgress } from "../components/SetupProgress";
 import { isEmailVerified } from "../../model/auth_model";
 import { profileRepositoriesImpl } from "../../../profile/model/repositories/profileRepositoriesImpl";
 import type { ProfileCreateRequest } from "../../../profile/model/entities/profileCreateRequest";
+import dashboardBackground from "../../../../features/dashboard/presentation/assets/dashboard-content-background.png";
 
 type ProfileField = "firstName" | "middleName" | "lastName" | "suffix" | "birthDate" | "gender";
 
@@ -105,6 +106,7 @@ export default function OnboardingPage() {
       <AuthLayout
         title="Checking your email"
         subtitle="Please wait while we confirm your account."
+        backgroundImage={dashboardBackground}
       >
         <Box sx={{ display: "flex", justifyContent: "center", py: 4 }}>
           <CircularProgress />
@@ -117,6 +119,7 @@ export default function OnboardingPage() {
     <AuthLayout
       title="Set up your profile"
       subtitle="Personalize your LiMa experience. You can update these details later."
+      backgroundImage={dashboardBackground}
     >
       <SetupProgress activeStep={1} />
       <Box component="form" onSubmit={finishSetup} noValidate>

@@ -40,20 +40,8 @@ export default function LandingPage() {
       desc: t('features.animalRecords.description'),
     },
     {
-      title: t('features.feedTracking.title'),
-      desc: t('features.feedTracking.description'),
-    },
-    {
       title: t('features.healthReminders.title'),
       desc: t('features.healthReminders.description'),
-    },
-    {
-      title: t('features.salesExpenses.title'),
-      desc: t('features.salesExpenses.description'),
-    },
-    {
-      title: t('features.weatherWarnings.title'),
-      desc: t('features.weatherWarnings.description'),
     },
     {
       title: t('features.aiSuggestions.title'),
@@ -269,7 +257,7 @@ export default function LandingPage() {
         .footer-links a,.footer-links button{padding:0;border:0;background:transparent;color:#596558;font:inherit;font-size:8px;text-decoration:none;cursor:pointer}
         .footer-links a:hover,.footer-links button:hover{text-decoration:underline}
         @media(max-width:850px){.site-header{padding:0 24px}.main-nav{gap:16px}.header-actions{gap:10px}.records-section{grid-template-columns:1fr;gap:20px}.records-copy{max-width:500px}.animal-card{height:230px}.about-content{gap:22px}}
-        @media(max-width:600px){.site-header{height:auto;min-height:64px;grid-template-columns:auto 1fr;padding:10px 18px}.logo{gap:6px;font-size:20px}.logo img{width:34px;height:34px}.main-nav{grid-column:1/-1;grid-row:2;justify-content:center;gap:20px;padding-top:7px}.main-nav a,.login{font-size:10px}.header-actions{gap:10px}.create-account{padding:8px 10px;font-size:9px}.hero{min-height:500px;padding:130px 22px 65px}.hero h1{font-size:40px}.hero-copy p{font-size:12px}.features-section{padding:36px 18px}.section-intro h2,.about-section>h2{font-size:22px}.feature-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:22px}.feature{min-height:100px;padding:12px}.feature h3{font-size:12px}.feature p{font-size:9px}.records-section{padding:32px 18px}.records-copy h2{font-size:24px}.animal-gallery{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.animal-card{height:185px}.animal-card:last-child{grid-column:span 2;height:170px}.about-section{padding:28px 20px}.about-content{grid-template-columns:1fr;gap:18px}.about-content>p{max-width:440px;margin:auto}.about-gallery{height:175px}.closing-section{padding:16px}.closing-cta{min-height:175px}.closing-cta h2{font-size:21px}.footer{padding:12px 18px}.footer-links{gap:10px}}
+        @media(max-width:600px){.site-header{height:auto;min-height:64px;grid-template-columns:auto 1fr;padding:10px 18px}.logo{gap:6px;font-size:20px}.logo img{width:34px;height:34px}.main-nav{grid-column:1/-1;grid-row:2;justify-content:center;gap:20px;padding-top:7px}.main-nav a,.login{font-size:10px}.header-actions{gap:10px}.create-account{padding:8px 10px;font-size:9px}.hero{min-height:500px;padding:130px 22px 65px}.hero h1{font-size:40px}.hero-copy p{font-size:12px}.features-section{padding:36px 18px}.section-intro h2,.about-section>h2{font-size:22px}.feature-grid{grid-template-columns:repeat(1,minmax(0,1fr));gap:10px;margin-top:22px}.feature{min-height:100px;padding:12px}.feature h3{font-size:12px}.feature p{font-size:9px}.records-section{padding:32px 18px}.records-copy h2{font-size:24px}.animal-gallery{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.animal-card{height:185px}.animal-card:last-child{grid-column:span 2;height:170px}.about-section{padding:28px 20px}.about-content{grid-template-columns:1fr;gap:18px}.about-content>p{max-width:440px;margin:auto}.about-gallery{height:175px}.closing-section{padding:16px}.closing-cta{min-height:175px}.closing-cta h2{font-size:21px}.footer{padding:12px 18px}.footer-links{gap:10px}}
         @media(prefers-reduced-motion:reduce){.feature,.animal-card,.animal-card img,.about-gallery img,.hero-cta,.create-account,.language,.closing-button,.closing-cta{transition:none}.feature:hover,.feature:focus-within,.animal-card:hover,.about-gallery img:hover,.hero-cta:hover,.create-account:hover,.language:hover,.closing-button:hover,.closing-cta:hover,.closing-cta:focus-within{transform:none}.animal-card:hover,.about-gallery img:hover,.create-account:hover,.closing-button:hover,.closing-cta:hover,.closing-cta:focus-within{box-shadow:none}.animal-card:hover img{transform:none}}
         @media(max-width:370px){.main-nav{gap:13px}.main-nav a{font-size:9px}.header-actions{gap:7px}.login{display:none}.hero h1{font-size:35px}}
       `}</style>

@@ -1,6 +1,6 @@
 import { Avatar, Box, Chip, Paper, Stack, Typography } from "@mui/material";
 import { useTranslation } from "react-i18next";
-import farmImage from "../../../../shared/assets/animal_farm_hero.png";
+import farmImage from "../../../../shared/assets/farm-settings-header.png";
 
 const PROFILE_GREEN = "#193F2D";
 

@@ -11,6 +11,7 @@ import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import AuthLayout from "../../../../app/layout/AuthLayout";
 import { SetupProgress } from "../components/SetupProgress";
+import dashboardBackground from "../../../dashboard/presentation/assets/dashboard-content-background.png";
 
 export default function OnboardingPhotoPage() {
   const navigate = useNavigate();
@@ -38,6 +39,7 @@ export default function OnboardingPhotoPage() {
     <AuthLayout
       title="Add a profile photo"
       subtitle="Choose a photo for your profile, or skip this step and add one later."
+      backgroundImage={dashboardBackground}
     >
       <SetupProgress activeStep={2} />
       <Stack spacing={2.5} alignItems="center">

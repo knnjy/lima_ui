@@ -22,6 +22,8 @@ import limaLogo from '../../../../shared/assets/lima-logo.png';
 import { tokens } from '../../../../shared/theme/tokens';
 import { useLoginViewModel } from '../../viewModel/LoginUseCase';
 import { useRegisterViewModel } from '../../viewModel/RegisterUseCase';
+import PrivacyModal from '../../../landing/views/components/PrivacyModal';
+import TermsModal from '../../../landing/views/components/TermsModal';
 
 export type AuthDialogMode = 'sign-in' | 'sign-up';
 
@@ -36,11 +38,31 @@ export default function AuthDialog({ mode, onClose, onSwitchMode }: AuthDialogPr
   const login = useLoginViewModel();
   const register = useRegisterViewModel();
   const [showLoginPassword, setShowLoginPassword] = useState(false);
+  const [legalDocument, setLegalDocument] = useState<'terms' | 'privacy' | null>(null);
+  const [hasReadTerms, setHasReadTerms] = useState(false);
+  const [hasReadPrivacy, setHasReadPrivacy] = useState(false);
 
   const isSignUp = mode === 'sign-up';
+  const hasReadRequiredDocuments = hasReadTerms && hasReadPrivacy;
   const title = isSignUp ? t('auth.signUpTitle') : t('auth.signInTitle');
 
+  const openLegalDocument = (
+    event: React.MouseEvent<HTMLButtonElement>,
+    document: 'terms' | 'privacy',
+  ) => {
+    event.preventDefault();
+    event.stopPropagation();
+    setLegalDocument(document);
+  };
+
+  const completeLegalDocument = () => {
+    if (legalDocument === 'terms') setHasReadTerms(true);
+    if (legalDocument === 'privacy') setHasReadPrivacy(true);
+    setLegalDocument(null);
+  };
+
   return (
+    <>
     <Dialog
       open={mode !== null}
       onClose={onClose}
@@ -112,7 +134,13 @@ export default function AuthDialog({ mode, onClose, onSwitchMode }: AuthDialogPr
         </Typography>
 
         {isSignUp ? (
-          <Box component="form" onSubmit={register.handleSubmit} noValidate>
+          <Box
+            component="form"
+            onSubmit={(event) =>
+              register.handleSubmit(event, hasReadRequiredDocuments)
+            }
+            noValidate
+          >
             {register.error && <Alert severity="error" sx={{ mb: 2 }}>{register.error}</Alert>}
             <TextField
               fullWidth
@@ -174,6 +202,7 @@ export default function AuthDialog({ mode, onClose, onSwitchMode }: AuthDialogPr
               control={
                 <Checkbox
                   checked={register.agree}
+                  disabled={!hasReadRequiredDocuments}
                   onChange={(event) => register.setAgree(event.target.checked)}
                   size="small"
                 />
@@ -181,17 +210,38 @@ export default function AuthDialog({ mode, onClose, onSwitchMode }: AuthDialogPr
               label={
                 <Typography sx={{ fontSize: 11, color: tokens.colors.text.secondary }}>
                   {t('auth.agreeToTerms')}{' '}
-                  <MuiLink href="#terms">{t('auth.terms')}</MuiLink>{' '}
+                  <MuiLink
+                    component="button"
+                    type="button"
+                    onClick={(event) => openLegalDocument(event, 'terms')}
+                  >
+                    {t('auth.terms')}
+                  </MuiLink>{' '}
                   {t('auth.and')}{' '}
-                  <MuiLink href="#privacy">{t('auth.privacyPolicy')}</MuiLink>
+                  <MuiLink
+                    component="button"
+                    type="button"
+                    onClick={(event) => openLegalDocument(event, 'privacy')}
+                  >
+                    {t('auth.privacyPolicy')}
+                  </MuiLink>
                 </Typography>
               }
+              disabled={!hasReadRequiredDocuments}
               sx={{ mt: 0.5, mb: 1, alignItems: 'flex-start' }}
             />
+            <Typography
+              aria-live="polite"
+              sx={{ mb: 1, color: tokens.colors.text.secondary, fontSize: 10 }}
+            >
+              {hasReadRequiredDocuments
+                ? t('auth.legalDocumentsRead')
+                : t('auth.readLegalDocuments')}
+            </Typography>
             <Button
               type="submit"
               fullWidth
-              disabled={register.loading}
+              disabled={register.loading || !hasReadRequiredDocuments || !register.agree}
               variant="contained"
               sx={{ mt: 1, py: 1.25, textTransform: 'none', fontWeight: 600 }}
             >
@@ -272,5 +322,16 @@ export default function AuthDialog({ mode, onClose, onSwitchMode }: AuthDialogPr
         )}
       </DialogContent>
     </Dialog>
+    <TermsModal
+      open={isSignUp && legalDocument === 'terms'}
+      onClose={() => setLegalDocument(null)}
+      onReadComplete={completeLegalDocument}
+    />
+    <PrivacyModal
+      open={isSignUp && legalDocument === 'privacy'}
+      onClose={() => setLegalDocument(null)}
+      onReadComplete={completeLegalDocument}
+    />
+    </>
   );
 }

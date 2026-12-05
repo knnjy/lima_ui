@@ -9,6 +9,7 @@ interface AuthLayoutProps {
   title: string;
   subtitle?: string;
   mode?: 'sign-in' | 'sign-up';
+  backgroundImage?: string;
 }
 
 /**
@@ -19,6 +20,7 @@ export default function AuthLayout({
   children,
   title,
   subtitle,
+  backgroundImage,
 }: AuthLayoutProps) {
 
   return (
@@ -28,6 +30,14 @@ export default function AuthLayout({
         display: 'flex',
         flexDirection: 'column',
         backgroundColor: tokens.colors.background.default,
+        ...(backgroundImage
+          ? {
+              backgroundImage: `linear-gradient(rgba(247, 248, 242, 0.78), rgba(247, 248, 242, 0.88)), url("${backgroundImage}")`,
+              backgroundPosition: 'center',
+              backgroundSize: 'cover',
+              backgroundRepeat: 'no-repeat',
+            }
+          : {}),
         fontFamily: tokens.fontFamily.body,
         color: tokens.colors.text.primary,
       }}
