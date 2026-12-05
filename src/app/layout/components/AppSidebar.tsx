@@ -17,6 +17,7 @@ import {
   Typography,
 } from "@mui/material";
 import limaLogo from "../../../shared/assets/lima-logo.png";
+import { BrandName } from "../../../shared/components/BrandName";
 import type { AppLayoutViewModel } from "../useAppLayoutViewModel";
 import { AppSidebarNavItem } from "./AppSidebarNavItem";
 
@@ -86,7 +87,7 @@ export function AppSidebar({ vm }: { vm: AppLayoutViewModel }) {
                 letterSpacing: -0.5,
               }}
             >
-              LiMa
+              <BrandName />
             </Typography>
           </Box>
         )}

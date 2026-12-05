@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import { Box, Link as MuiLink, Typography } from '@mui/material';
 import { Link as RouterLink } from 'react-router-dom';
 import { tokens } from '../../shared/theme/tokens';
+import { BrandName } from '../../shared/components/BrandName';
 
 interface AuthLayoutProps {
   children: ReactNode;
@@ -66,7 +67,7 @@ export default function AuthLayout({
             '&:hover': { opacity: 0.8 },
           }}
         >
-          LiMa
+          <BrandName />
         </MuiLink>
 
       </Box>
@@ -164,7 +165,7 @@ export default function AuthLayout({
           borderTop: `1px solid ${tokens.colors.border}`,
         }}
       >
-        LiMa · Built for Filipino farm owners
+        <BrandName /> · Built for Filipino farm owners
       </Box>
     </Box>
   );

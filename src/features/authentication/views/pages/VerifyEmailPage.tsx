@@ -14,6 +14,7 @@ import { useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import CloseIcon from "@mui/icons-material/Close";
 import { tokens } from "../../../../shared/theme/tokens";
+import { BrandName } from "../../../../shared/components/BrandName";
 import { SetupProgress } from "../components/SetupProgress";
 import {
   isEmailVerified,
@@ -115,7 +116,7 @@ export default function VerifyEmailPage() {
         }}
       >
         <Typography component="span" sx={{ fontSize: 20, fontWeight: 700 }}>
-          LiMa
+          <BrandName />
         </Typography>
         <IconButton
           aria-label="Close verification dialog"

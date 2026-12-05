@@ -4,6 +4,7 @@ export class FarmEndpoints {
   static readonly create = '/farms';
 
   static createFarm = 'farms';
+  static softDeleteFarm = (farmId: string) => `/farms/${farmId}`;
 
   static getById = (farmId: string) => `/farms/${farmId}`;
   static update = (farmId: string) => `/farms/${farmId}`;

@@ -58,6 +58,10 @@ export const supabaseFarmsRepository: FarmsRepository = {
       farmData,
     );
   },
+
+  async softDeleteFarm(farmId: string): Promise<void> {
+    await apiClient.delete<void>(FarmEndpoints.softDeleteFarm(farmId));
+  },
   
   async acceptInvitation(invitationId: string) {
     await apiClient.post(
