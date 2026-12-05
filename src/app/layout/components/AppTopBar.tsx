@@ -72,7 +72,13 @@ export function AppTopBar({ vm }: { vm: AppLayoutViewModel }) {
           {farm.name}
         </Typography>
         <Typography sx={{ fontSize: 9, color: "text.secondary" }}>
-          {isCurrentFarm ? "Current farm" : farm.role === "owner" ? "Farm owner" : "Farm worker"}
+          {isCurrentFarm
+            ? "Current farm"
+            : farm.role === "owner"
+              ? "Farm owner"
+              : farm.role === "worker"
+                ? "Farm worker"
+                : "Unrecognized role"}
         </Typography>
       </Box>
     </MenuItem>

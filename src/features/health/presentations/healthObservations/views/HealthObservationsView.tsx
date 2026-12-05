@@ -11,7 +11,9 @@ import {
   TextField,
 } from "@mui/material";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { useNavigate, useOutletContext, useParams } from "react-router-dom";
+import type { AppLayoutViewModel } from "../../../../../app/layout/useAppLayoutViewModel";
+import { getCurrentUser } from "../../../../authentication/model/auth_model";
 import { FarmOverviewBanner } from "../../../../livestockManagement/presentations/components/FarmOverviewBanner";
 import type {
   HealthObservationApiRecord,
@@ -35,6 +37,7 @@ import dashboardContentBackground from "../../../../dashboard/presentation/asset
 type LoadStatus = "loading" | "ready" | "error";
 
 export function HealthObservationsView() {
+  const appVm = useOutletContext<AppLayoutViewModel>();
   const navigate = useNavigate();
   const { farmId } = useParams<"farmId">();
   const [observations, setObservations] = useState<HealthObservationApiRecord[]>([]);
@@ -48,6 +51,8 @@ export function HealthObservationsView() {
   const [detailRetry, setDetailRetry] = useState(0);
   const [statusSaving, setStatusSaving] = useState(false);
   const [statusError, setStatusError] = useState<string | null>(null);
+  const [currentUserId, setCurrentUserId] = useState<string | null>(null);
+  const [identityError, setIdentityError] = useState<string | null>(null);
   const [addOpen, setAddOpen] = useState(false);
   const [saving, setSaving] = useState(false);
   const [addError, setAddError] = useState<string | null>(null);
@@ -66,6 +71,44 @@ export function HealthObservationsView() {
   const [animalGroups, setAnimalGroups] = useState<AnimalGroupCatalogItem[]>([]);
   const [symptoms, setSymptoms] = useState<SymptomCatalogResponse[]>([]);
   const [optionsLoading, setOptionsLoading] = useState(false);
+
+  useEffect(() => {
+    if (appVm.currentFarmRole !== "worker") {
+      setCurrentUserId(null);
+      setIdentityError(null);
+      return;
+    }
+
+    let active = true;
+    setCurrentUserId(null);
+    setIdentityError(null);
+    void getCurrentUser()
+      .then(({ data, error }) => {
+        if (!active) return;
+        if (error) {
+          setIdentityError(error.message);
+          return;
+        }
+        if (!data.user) {
+          setIdentityError("No signed-in account was returned.");
+          return;
+        }
+        setCurrentUserId(data.user.id);
+      })
+      .catch((error: unknown) => {
+        if (active) {
+          setIdentityError(
+            error instanceof Error
+              ? error.message
+              : "We couldn't verify your account.",
+          );
+        }
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [appVm.currentFarmRole]);
 
   const loadObservations = useCallback(async () => {
     if (!farmId) {
@@ -92,6 +135,10 @@ export function HealthObservationsView() {
   }, [farmId]);
 
   useEffect(() => {
+    setSelectedObservationId(null);
+    setObservationDetail(null);
+    setDetailError(null);
+    setStatusError(null);
     void loadObservations();
   }, [loadObservations]);
 
@@ -196,11 +243,48 @@ export function HealthObservationsView() {
     setSelectedObservationId(observationId);
   };
 
+  const currentObservationDetail =
+    observationDetail !== null &&
+    observationDetail.farm_id === farmId &&
+    observationDetail.observation_id === selectedObservationId
+      ? observationDetail
+      : null;
+  const canEditObservationStatus =
+    appVm.permissions.canUpdateObservationStatus(
+      currentObservationDetail?.recorded_by ?? null,
+      currentUserId,
+    );
+  const statusEditDisabledReason = canEditObservationStatus
+    ? null
+    : appVm.currentFarmRole === "worker"
+      ? identityError
+        ? `We couldn't verify your account, so status editing is unavailable. ${identityError}`
+        : currentUserId
+          ? "Workers can update status only on observations they recorded."
+          : "Checking your account before enabling status edits…"
+      : "Status editing is unavailable for this farm role.";
+
   const updateObservationStatus = async (
     status: HealthObservationStatus,
   ): Promise<boolean> => {
     if (!farmId || !selectedObservationId) return false;
-    if (status === observationDetail?.status) return true;
+    if (!currentObservationDetail) {
+      setStatusError("Load the selected observation before editing its status.");
+      return false;
+    }
+    if (
+      !appVm.permissions.canUpdateObservationStatus(
+        currentObservationDetail?.recorded_by ?? null,
+        currentUserId,
+      )
+    ) {
+      setStatusError(
+        statusEditDisabledReason ??
+          "You don't have permission to update this observation.",
+      );
+      return false;
+    }
+    if (status === currentObservationDetail?.status) return true;
 
     const observationId = selectedObservationId;
     const payload: HealthObservationStatusUpdate = { status };
@@ -216,7 +300,8 @@ export function HealthObservationsView() {
       const updatedStatus = updated?.status ?? status;
 
       setObservationDetail((current) =>
-        current?.observation_id === observationId
+        current?.farm_id === farmId &&
+        current.observation_id === observationId
           ? {
               ...current,
               ...(updated ?? {}),
@@ -227,6 +312,7 @@ export function HealthObservationsView() {
       );
       setObservations((current) =>
         current.map((observation) =>
+          observation.farm_id === farmId &&
           observation.observation_id === observationId
             ? {
                 ...observation,
@@ -389,11 +475,13 @@ export function HealthObservationsView() {
             />
             {selectedObservationId && (
               <HealthObservationDetailPanel
-                observation={observationDetail}
+                observation={currentObservationDetail}
                 loading={detailLoading}
                 error={detailError}
                 statusError={statusError}
                 statusSaving={statusSaving}
+                canEditStatus={canEditObservationStatus}
+                statusEditDisabledReason={statusEditDisabledReason}
                 onStatusChange={updateObservationStatus}
                 onRetry={() => setDetailRetry((current) => current + 1)}
               />

@@ -1,6 +1,10 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
-import type { FarmItem } from "../../features/farm/model/entities/FarmItem";
+import type {
+  FarmItem,
+  FarmRole,
+} from "../../features/farm/model/entities/FarmItem";
+import { getFarmPermissions } from "../../features/farm/model/entities/farmPermissions";
 import type { FarmsRepository } from "../../features/farm/model/repositories/FarmsRepository";
 import { signOut } from "../../features/authentication/model/auth_model";
 import {
@@ -77,6 +81,12 @@ export function useAppLayoutViewModel(farmsRepository: FarmsRepositoryPort) {
     .filter((name): name is string => Boolean(name?.trim()))
     .join(" ");
   const currentFarm = farms.find((farm) => farm.id === farmId);
+  const currentFarmRole: FarmRole | undefined = currentFarm?.role;
+  const permissions = getFarmPermissions(currentFarmRole);
+  const navItems =
+    permissions.canManageFarmSettings
+      ? FARM_NAV_ITEMS
+      : FARM_NAV_ITEMS.filter((item) => item.id !== "settings");
   const currentUser = useMemo(
     () => ({
       name: profileName,
@@ -85,7 +95,9 @@ export function useAppLayoutViewModel(farmsRepository: FarmsRepositoryPort) {
           ? "Owner"
           : currentFarm?.role === "worker"
             ? "Worker"
-            : undefined,
+            : currentFarm?.role === "unknown"
+              ? "Farm member"
+              : undefined,
       initials: `${userProfile?.firstName.trim().charAt(0) ?? ""}${userProfile?.lastName
         .trim()
         .charAt(0) ?? ""}`.toUpperCase(),
@@ -127,7 +139,7 @@ export function useAppLayoutViewModel(farmsRepository: FarmsRepositoryPort) {
 
   const selectNav = useCallback(
     (id: NavItemId) => {
-      const item = FARM_NAV_ITEMS.find((navItem) => navItem.id === id);
+      const item = navItems.find((navItem) => navItem.id === id);
       if (!item) return;
       if (!farmId) {
         throw new Error("AppLayout requires a farmId route parameter.");
@@ -136,7 +148,7 @@ export function useAppLayoutViewModel(farmsRepository: FarmsRepositoryPort) {
       setHealthExpandedOverride(null);
       navigate(`/farms/${farmId}/${item.path}`);
     },
-    [farmId, navigate],
+    [farmId, navigate, navItems],
   );
 
   const selectNavPath = useCallback(
@@ -247,8 +259,10 @@ export function useAppLayoutViewModel(farmsRepository: FarmsRepositoryPort) {
     farmMenuAnchor,
     farmId,
     currentUser,
+    currentFarmRole,
+    permissions,
     farmProfile,
-    navItems: FARM_NAV_ITEMS,
+    navItems,
     breadcrumb,
     toggleSidebar,
     selectNav,

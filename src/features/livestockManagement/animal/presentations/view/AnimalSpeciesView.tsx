@@ -33,7 +33,13 @@ import {
   useMemo,
   useState,
 } from "react";
-import { useNavigate, useParams, useSearchParams } from "react-router-dom";
+import {
+  useNavigate,
+  useOutletContext,
+  useParams,
+  useSearchParams,
+} from "react-router-dom";
+import type { AppLayoutViewModel } from "../../../../../app/layout/useAppLayoutViewModel";
 import { tokens } from "../../../../../shared/theme/tokens";
 import { FarmOverviewBanner } from "../../../presentations/components/FarmOverviewBanner";
 import { AnimalFormDialog } from "../components/AnimalFormDialog";
@@ -111,6 +117,8 @@ function getAnimalTag(animal: AnimalRecord) {
 }
 
 export function AnimalSpeciesView() {
+  const appVm = useOutletContext<AppLayoutViewModel>();
+  const canDeleteLivestock = appVm.permissions.canDeleteLivestock;
   const { farmId = "", speciesId = "" } = useParams();
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
@@ -197,6 +205,7 @@ export function AnimalSpeciesView() {
   };
 
   const openDelete = (animal: AnimalRecord) => {
+    if (!canDeleteLivestock) return;
     setSelectedAnimal(animal);
     setMutationError(null);
     setDialogMode("delete");
@@ -210,6 +219,7 @@ export function AnimalSpeciesView() {
   };
 
   const deleteAnimal = async () => {
+    if (!canDeleteLivestock) return;
     if (!selectedAnimalId) {
       setMutationError("This animal is missing an ID and cannot be deleted.");
       return;
@@ -431,18 +441,20 @@ export function AnimalSpeciesView() {
                           >
                             Edit
                           </Button>
-                          <Button
-                            size="small"
-                            color="error"
-                            startIcon={<DeleteOutlineIcon />}
-                            onClick={(event) => {
-                              event.stopPropagation();
-                              openDelete(animal);
-                            }}
-                            disabled={!getAnimalId(animal)}
-                          >
-                            Delete
-                          </Button>
+                          {canDeleteLivestock && (
+                            <Button
+                              size="small"
+                              color="error"
+                              startIcon={<DeleteOutlineIcon />}
+                              onClick={(event) => {
+                                event.stopPropagation();
+                                openDelete(animal);
+                              }}
+                              disabled={!getAnimalId(animal)}
+                            >
+                              Delete
+                            </Button>
+                          )}
                         </TableCell>
                       </TableRow>
                     );

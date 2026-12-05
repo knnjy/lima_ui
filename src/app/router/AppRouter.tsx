@@ -1,4 +1,5 @@
-import { Routes, Route, Navigate } from 'react-router-dom';
+import { Routes, Route, Navigate, useOutletContext } from 'react-router-dom';
+import { Alert, CircularProgress, Stack, Typography } from '@mui/material';
 import LandingPage from '../../features/landing/views/pages/LandingPage';
 import VerifyEmailPage from '../../features/authentication/views/pages/VerifyEmailPage';
 import OnboardingPage from '../../features/authentication/views/pages/OnboardingPage';
@@ -18,6 +19,30 @@ import { VaccinationsTreatmentsView } from '../../features/health/presentations/
 import ProfilePage from '../../features/profile/presentation/ProfilePage';
 import { supabaseFarmsRepository } from '../../features/farm/model/repositories/supabaseFarmsRepository';
 import { FarmProfileView } from '../../features/farmprofile/presentations/view/FarmProfileView';
+import type { AppLayoutViewModel } from '../layout/useAppLayoutViewModel';
+
+function OwnerOnlyFarmSettingsRoute() {
+  const appVm = useOutletContext<AppLayoutViewModel>();
+
+  if (appVm.farmListLoading) {
+    return (
+      <Stack alignItems="center" justifyContent="center" spacing={1.5} sx={{ minHeight: 320 }}>
+        <CircularProgress size={32} />
+        <Typography role="status">Checking farm permissions…</Typography>
+      </Stack>
+    );
+  }
+
+  if (appVm.farmListError) {
+    return <Alert severity="error">{appVm.farmListError}</Alert>;
+  }
+
+  if (!appVm.permissions.canManageFarmSettings) {
+    return <Navigate to={appVm.farmId ? `/farms/${appVm.farmId}/dashboard` : "/home"} replace />;
+  }
+
+  return <FarmProfileView />;
+}
 
 export default function AppRouter() {
   return (
@@ -57,7 +82,7 @@ export default function AppRouter() {
         </Route>
         <Route path="health-records" element={<HealthObservationsView />} />
         <Route path="health-records/treatments-vaccinations" element={<VaccinationsTreatmentsView />} />
-        <Route path="settings" element={<FarmProfileView />} />
+        <Route path="settings" element={<OwnerOnlyFarmSettingsRoute />} />
         <Route
           path="settings/profile"
           element={<ProfilePage workspaceLayout />}

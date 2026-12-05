@@ -28,7 +28,8 @@ import {
   Typography,
 } from "@mui/material";
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { useNavigate, useOutletContext, useParams } from "react-router-dom";
+import type { AppLayoutViewModel } from "../../../../../app/layout/useAppLayoutViewModel";
 import { FarmOverviewBanner } from "../../../presentations/components/FarmOverviewBanner";
 import { speciesNameForId, type SpeciesRecord } from "../../../animal/model/entities/Species";
 import { supabaseSpeciesRepository } from "../../../animal/model/repositories/supabaseSpeciesRepository";
@@ -91,6 +92,8 @@ function getGroupSpecies(
 }
 
 export function AnimalGroupView() {
+  const appVm = useOutletContext<AppLayoutViewModel>();
+  const canDeleteLivestock = appVm.permissions.canDeleteLivestock;
   const { farmId = "" } = useParams();
   const navigate = useNavigate();
   const [groups, setGroups] = useState<AnimalGroupRecord[]>([]);
@@ -222,6 +225,7 @@ export function AnimalGroupView() {
   };
 
   const deleteGroup = async () => {
+    if (!canDeleteLivestock) return;
     const groupId = deletingGroup ? getPersistedGroupId(deletingGroup) : null;
     if (!groupId) {
       setActionError("This group is missing an ID and cannot be deleted.");
@@ -553,19 +557,21 @@ export function AnimalGroupView() {
                               >
                                 Edit
                               </Button>
-                              <Button
-                                size="small"
-                                color="error"
-                                startIcon={<DeleteOutlineIcon />}
-                                disabled={!persistedGroupId || saving}
-                                onClick={(event) => {
-                                  event.stopPropagation();
-                                  setDeletingGroup(group);
-                                  setActionError(null);
-                                }}
-                              >
-                                Delete
-                              </Button>
+                              {canDeleteLivestock && (
+                                <Button
+                                  size="small"
+                                  color="error"
+                                  startIcon={<DeleteOutlineIcon />}
+                                  disabled={!persistedGroupId || saving}
+                                  onClick={(event) => {
+                                    event.stopPropagation();
+                                    setDeletingGroup(group);
+                                    setActionError(null);
+                                  }}
+                                >
+                                  Delete
+                                </Button>
+                              )}
                             </Stack>
                           </TableCell>
                         </TableRow>

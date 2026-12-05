@@ -40,8 +40,8 @@ export function FarmProfileView() {
   const [memberToRemove, setMemberToRemove] =
     useState<FarmProfileMember | null>(null);
 
-  const isOwner = true;
   const appVm = useOutletContext<AppLayoutViewModel>();
+  const isOwner = appVm.permissions.canManageFarmSettings;
   const { farmId } = useParams<"farmId">();
   const vm = useFarmProfileViewModel(farmId ?? "", appVm.farmProfile.name);
 

@@ -32,7 +32,7 @@ export interface FarmListApiResponse {
 
 // ---------- Domain layer (what the UI uses) ----------
 
-export type FarmRole = "owner" | "worker";
+export type FarmRole = "owner" | "worker" | "unknown";
 
 export interface FarmItem {
   id: string;
@@ -67,23 +67,19 @@ const toFarmRole = (
   roleId: number | string | undefined,
   roleName: string | undefined,
 ): FarmRole => {
+  const normalizedRoleId = `${roleId ?? ""}`.trim().toLowerCase();
+  if (normalizedRoleId === "1" || normalizedRoleId === "owner") {
+    return "owner";
+  }
+  if (normalizedRoleId === "2" || normalizedRoleId === "worker") {
+    return "worker";
+  }
+  if (normalizedRoleId) return "unknown";
+
   const normalizedRoleName = roleName?.trim().toLowerCase() ?? "";
-  if (normalizedRoleName.includes("worker")) {
-    return "worker";
-  }
-  if (normalizedRoleName.includes("owner")) {
-    return "owner";
-  }
-
-  const normalizedRoleId = `${roleId ?? ""}`.toLowerCase();
-  if (normalizedRoleId.includes("worker")) {
-    return "worker";
-  }
-  if (normalizedRoleId.includes("owner")) {
-    return "owner";
-  }
-
-  return "worker";
+  if (normalizedRoleName.includes("owner")) return "owner";
+  if (normalizedRoleName.includes("worker")) return "worker";
+  return "unknown";
 };
 
 export const toFarmItem = (api: FarmApiItem): FarmItem => ({

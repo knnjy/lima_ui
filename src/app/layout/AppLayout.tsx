@@ -1,5 +1,5 @@
 import { Alert, Box, Snackbar } from "@mui/material";
-import { Outlet, useLocation } from "react-router-dom";
+import { Navigate, Outlet, useLocation } from "react-router-dom";
 import { AppBottomNav } from "./components/AppBottomNav";
 import { AppSidebar } from "./components/AppSidebar";
 import { AppTopBar } from "./components/AppTopBar";
@@ -57,7 +57,20 @@ export function AppLayout({ farmsRepository }: Props) {
         >
           <AppTopBar vm={vm} />
           <Box component="main" sx={{ flex: 1, p: { xs: 2, md: 4 }, overflow: "auto" }}>
-            <Outlet context={vm} />
+            {vm.farmListLoading ? (
+              <Alert severity="info">Checking farm membership…</Alert>
+            ) : vm.farmListError ? (
+              <Alert severity="error">{vm.farmListError}</Alert>
+            ) : !vm.currentFarmRole ? (
+              <Navigate to="/home" replace />
+            ) : vm.currentFarmRole === "unknown" ? (
+              <Alert severity="warning">
+                Your role for this farm is not recognized. Ask a farm owner to
+                confirm your membership role.
+              </Alert>
+            ) : (
+              <Outlet context={vm} />
+            )}
           </Box>
           <AppBottomNav vm={vm} />
         </Box>

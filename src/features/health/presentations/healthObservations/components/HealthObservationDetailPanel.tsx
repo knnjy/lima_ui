@@ -21,6 +21,8 @@ interface Props {
   error: string | null;
   statusError: string | null;
   statusSaving: boolean;
+  canEditStatus: boolean;
+  statusEditDisabledReason: string | null;
   onStatusChange: (status: HealthObservationStatus) => Promise<boolean>;
   onRetry: () => void;
 }
@@ -70,6 +72,8 @@ export function HealthObservationDetailPanel({
   error,
   statusError,
   statusSaving,
+  canEditStatus,
+  statusEditDisabledReason,
   onStatusChange,
   onRetry,
 }: Props) {
@@ -191,7 +195,7 @@ export function HealthObservationDetailPanel({
                         setDraftStatus(observation.status);
                         setEditingStatus(true);
                       }}
-                      disabled={statusSaving}
+                      disabled={statusSaving || !canEditStatus}
                     >
                       Edit
                     </Button>
@@ -210,7 +214,7 @@ export function HealthObservationDetailPanel({
                         )
                       }
                       SelectProps={{ native: true }}
-                      disabled={statusSaving}
+                      disabled={statusSaving || !canEditStatus}
                       fullWidth
                     >
                       <option value="active">Active</option>
@@ -224,7 +228,9 @@ export function HealthObservationDetailPanel({
                         variant="contained"
                         onClick={() => void saveStatus()}
                         disabled={
-                          statusSaving || draftStatus === observation.status
+                          statusSaving ||
+                          !canEditStatus ||
+                          draftStatus === observation.status
                         }
                       >
                         {statusSaving ? "Saving…" : "Save"}
@@ -242,6 +248,15 @@ export function HealthObservationDetailPanel({
                   <Typography variant="body2" fontWeight={600}>
                     {observation.status.charAt(0).toUpperCase() +
                       observation.status.slice(1)}
+                  </Typography>
+                )}
+                {!canEditStatus && statusEditDisabledReason && (
+                  <Typography
+                    variant="caption"
+                    color="text.secondary"
+                    sx={{ display: "block", mt: 0.5 }}
+                  >
+                    {statusEditDisabledReason}
                   </Typography>
                 )}
               </Box>
