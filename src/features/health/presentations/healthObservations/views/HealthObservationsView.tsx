@@ -17,6 +17,7 @@ import type {
   HealthObservationApiRecord,
   HealthObservationDetailApiResponse,
   HealthObservationStatus,
+  HealthObservationStatusUpdate,
 } from "../../../model/entities/HealthObservation";
 import type { SymptomCatalogResponse } from "../../../model/entities/HealthCatalog";
 import type { AnimalCatalogItem } from "../../../../livestockManagement/animal/model/entities/Animal";
@@ -195,11 +196,14 @@ export function HealthObservationsView() {
     setSelectedObservationId(observationId);
   };
 
-  const updateObservationStatus = async (status: HealthObservationStatus) => {
-    if (!farmId || !selectedObservationId) return;
-    if (status === observationDetail?.status) return;
+  const updateObservationStatus = async (
+    status: HealthObservationStatus,
+  ): Promise<boolean> => {
+    if (!farmId || !selectedObservationId) return false;
+    if (status === observationDetail?.status) return true;
 
     const observationId = selectedObservationId;
+    const payload: HealthObservationStatusUpdate = { status };
     setStatusSaving(true);
     setStatusError(null);
     try {
@@ -207,7 +211,7 @@ export function HealthObservationsView() {
         await healthObservationRepositoriesImpl.updateObservationStatus(
           farmId,
           observationId,
-          { status },
+          payload,
         );
       const updatedStatus = updated?.status ?? status;
 
@@ -234,12 +238,14 @@ export function HealthObservationsView() {
             : observation,
         ),
       );
+      return true;
     } catch (error) {
       setStatusError(
         error instanceof Error
           ? error.message
           : "We couldn't update the observation status.",
       );
+      return false;
     } finally {
       setStatusSaving(false);
     }
@@ -388,7 +394,7 @@ export function HealthObservationsView() {
                 error={detailError}
                 statusError={statusError}
                 statusSaving={statusSaving}
-                onStatusChange={(status) => void updateObservationStatus(status)}
+                onStatusChange={updateObservationStatus}
                 onRetry={() => setDetailRetry((current) => current + 1)}
               />
             )}

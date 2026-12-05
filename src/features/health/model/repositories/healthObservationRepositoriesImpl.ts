@@ -22,7 +22,7 @@ export const healthObservationRepositoriesImpl: HealthObservationRepository = {
       payload,
     ),
   updateObservationStatus: (farmId, observationId, payload) =>
-    apiClient.post<HealthObservationResponse>(
+    apiClient.patch<HealthObservationResponse>(
       HealthObservationEndpoint.OBSERVATION_STATUS(farmId, observationId),
       payload,
     ),
