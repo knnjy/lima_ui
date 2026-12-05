@@ -17,6 +17,7 @@ interface Props {
   deps: YourFarmsDeps;
   userName: string; // from your existing auth state
   profileError?: string | null;
+  languagePreferenceError?: string | null;
   onLogout: () => void; // from your existing auth state
 }
 
@@ -24,6 +25,7 @@ export function YourFarmsPage({
   deps,
   userName,
   profileError,
+  languagePreferenceError,
   onLogout,
 }: Props) {
   const { t } = useTranslation("account");
@@ -40,6 +42,11 @@ export function YourFarmsPage({
           <FarmsHeader userName={userName} onCreateFarm={vm.showFarmForm} />
 
           {profileError && <Alert severity="warning">{profileError}</Alert>}
+          {languagePreferenceError && (
+            <Alert severity="warning">
+              {t("languagePreferenceError")} {languagePreferenceError}
+            </Alert>
+          )}
 
           {vm.status === "loading" && (
             <Stack direction="row" spacing={2} alignItems="center" role="status">

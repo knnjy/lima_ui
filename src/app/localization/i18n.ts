@@ -1,5 +1,6 @@
 import i18n from "i18next";
 import { initReactI18next } from "react-i18next";
+import { uiTranslations } from "./uiTranslations";
 
 void i18n.use(initReactI18next).init({
   resources: {
@@ -17,7 +18,7 @@ void i18n.use(initReactI18next).init({
         },
         languages: {
           english: "English",
-          filipino: "Filipino",
+          tagalog: "Tagalog",
         },
         auth: {
           close: "Close",
@@ -130,7 +131,7 @@ void i18n.use(initReactI18next).init({
         },
         languages: {
           english: "Ingles",
-          filipino: "Filipino",
+          tagalog: "Tagalog",
         },
         auth: {
           close: "Isara",
@@ -233,7 +234,7 @@ void i18n.use(initReactI18next).init({
   lng: "tl",
   fallbackLng: "en",
   defaultNS: "landing",
-  ns: ["landing", "account", "farmProfile"],
+  ns: ["landing", "account", "farmProfile", "userProfile", "ui"],
   interpolation: {
     escapeValue: false,
   },
@@ -253,6 +254,13 @@ const accountTranslations = {
     farmFooterNote:
       "You can own a farm and work with other farms using the same account.",
     loadingFarms: "Loading your farms…",
+    loadingLanguagePreference: "Loading your language preference…",
+    checkingFarmMembership: "Checking farm membership…",
+    farmMembershipLoadError: "We couldn't check your farm membership:",
+    unknownFarmRole:
+      "Your role for this farm is not recognized. Ask a farm owner to confirm your membership role.",
+    languagePreferenceError:
+      "The default language is active, but the account preference could not be saved:",
     retry: "Try again",
     loadFarmsError: "We couldn't load your farms.",
   },
@@ -269,6 +277,13 @@ const accountTranslations = {
     farmFooterNote:
       "Maaari kang magkaroon ng sariling bukid at makipagtulungan sa ibang bukid gamit ang iisang account.",
     loadingFarms: "Ikinakarga ang iyong mga bukid…",
+    loadingLanguagePreference: "Ikinakarga ang pinili mong wika…",
+    checkingFarmMembership: "Sinusuri ang membership sa bukid…",
+    farmMembershipLoadError: "Hindi masuri ang membership mo sa bukid:",
+    unknownFarmRole:
+      "Hindi makilala ang tungkulin mo sa bukid na ito. Ipa-confirm sa may-ari ng bukid ang iyong membership.",
+    languagePreferenceError:
+      "Gumagana ang default na wika, pero hindi na-save ang preference sa account:",
     retry: "Subukan muli",
     loadFarmsError: "Hindi namin maikarga ang iyong mga bukid.",
   },
@@ -294,7 +309,7 @@ const farmProfileTranslations = {
     createdAt: "Created at",
     updatedAt: "Updated at",
     farmMembers: "Farm members",
-    membersCount: "{{count}} members",
+    membersCount: "members",
     inviteMember: "Invite member",
     invitationSent: "Invitation sent successfully.",
     member: "Member",
@@ -341,9 +356,9 @@ const farmProfileTranslations = {
     acknowledgeDelete: "I have read and understand these effects",
     finalConfirmation: "FINAL CONFIRMATION · 2 OF 2",
     closeConfirmation: "Close deactivation confirmation",
-    deactivateFarmQuestion: "Deactivate {{farmName}}?",
+    deactivateFarmQuestion: "Deactivate this farm?",
     deactivateFarmDescription:
-      "{{farmName}} will be removed from your active farms. Its records will be retained, but you and its members will no longer have access.",
+      "This farm will be removed from your active farms. Its records will be retained, but you and its members will no longer have access.",
     farmWillBeDeactivated: "This farm will be marked inactive.",
     keepOtherFarms: "Your LiMa account and other farms will not be affected.",
     deactivateFarm: "Deactivate farm",
@@ -368,7 +383,7 @@ const farmProfileTranslations = {
     createdAt: "Petsa ng pagkakagawa",
     updatedAt: "Huling na-update",
     farmMembers: "Mga miyembro ng bukid",
-    membersCount: "{{count}} miyembro",
+    membersCount: "miyembro",
     inviteMember: "Mag-imbita ng miyembro",
     invitationSent: "Matagumpay na naipadala ang imbitasyon.",
     member: "Miyembro",
@@ -415,9 +430,9 @@ const farmProfileTranslations = {
     acknowledgeDelete: "Nabasa at nauunawaan ko ang mga epekto nito",
     finalConfirmation: "PANGHULING KUMPIRMASYON · 2 SA 2",
     closeConfirmation: "Isara ang kumpirmasyon sa pag-deactivate",
-    deactivateFarmQuestion: "I-deactivate ang {{farmName}}?",
+    deactivateFarmQuestion: "I-deactivate ang bukid na ito?",
     deactivateFarmDescription:
-      "Aalisin ang {{farmName}} sa iyong mga aktibong bukid. Mananatili ang mga rekord nito, ngunit mawawalan ka at ang mga miyembro nito ng access.",
+      "Aalisin ang bukid na ito sa iyong mga aktibong bukid. Mananatili ang mga rekord nito, ngunit mawawalan ka at ang mga miyembro nito ng access.",
     farmWillBeDeactivated: "Itatakda ang bukid na ito bilang hindi aktibo.",
     keepOtherFarms: "Hindi maaapektuhan ang iyong LiMa account at iba pang bukid.",
     deactivateFarm: "I-deactivate ang bukid",
@@ -437,6 +452,13 @@ for (const language of ["en", "tl"] as const) {
     language,
     "farmProfile",
     farmProfileTranslations[language],
+    true,
+    true,
+  );
+  i18n.addResourceBundle(
+    language,
+    "ui",
+    uiTranslations[language],
     true,
     true,
   );

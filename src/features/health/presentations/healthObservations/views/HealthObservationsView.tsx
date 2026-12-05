@@ -11,6 +11,7 @@ import {
   TextField,
 } from "@mui/material";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { useTranslation } from "react-i18next";
 import { useNavigate, useOutletContext, useParams } from "react-router-dom";
 import type { AppLayoutViewModel } from "../../../../../app/layout/useAppLayoutViewModel";
 import { getCurrentUser } from "../../../../authentication/model/auth_model";
@@ -37,6 +38,7 @@ import dashboardContentBackground from "../../../../dashboard/presentation/asset
 type LoadStatus = "loading" | "ready" | "error";
 
 export function HealthObservationsView() {
+  const { t } = useTranslation("ui");
   const appVm = useOutletContext<AppLayoutViewModel>();
   const navigate = useNavigate();
   const { farmId } = useParams<"farmId">();
@@ -90,7 +92,7 @@ export function HealthObservationsView() {
           return;
         }
         if (!data.user) {
-          setIdentityError("No signed-in account was returned.");
+          setIdentityError(t("health.noSignedInAccount"));
           return;
         }
         setCurrentUserId(data.user.id);
@@ -100,7 +102,7 @@ export function HealthObservationsView() {
           setIdentityError(
             error instanceof Error
               ? error.message
-              : "We couldn't verify your account.",
+              : t("health.verifyAccountErrorFallback"),
           );
         }
       });
@@ -108,12 +110,12 @@ export function HealthObservationsView() {
     return () => {
       active = false;
     };
-  }, [appVm.currentFarmRole]);
+  }, [appVm.currentFarmRole, t]);
 
   const loadObservations = useCallback(async () => {
     if (!farmId) {
       setLoadStatus("error");
-      setLoadError("A farm must be selected to load health observations.");
+      setLoadError(t("health.selectFarmToLoadObservations"));
       return;
     }
 
@@ -129,10 +131,10 @@ export function HealthObservationsView() {
       setLoadError(
         error instanceof Error
           ? error.message
-          : "We couldn't load health observations.",
+          : t("health.loadObservationsError"),
       );
     }
-  }, [farmId]);
+  }, [farmId, t]);
 
   useEffect(() => {
     setSelectedObservationId(null);
@@ -222,7 +224,7 @@ export function HealthObservationsView() {
         setDetailError(
           error instanceof Error
             ? error.message
-            : "We couldn't load this observation.",
+            : t("health.loadObservationError"),
         );
       })
       .finally(() => {
@@ -232,7 +234,7 @@ export function HealthObservationsView() {
     return () => {
       active = false;
     };
-  }, [farmId, selectedObservationId, detailRetry]);
+  }, [farmId, selectedObservationId, detailRetry, t]);
 
   const selectObservation = (observationId: string) => {
     if (statusSaving) return;
@@ -258,18 +260,18 @@ export function HealthObservationsView() {
     ? null
     : appVm.currentFarmRole === "worker"
       ? identityError
-        ? `We couldn't verify your account, so status editing is unavailable. ${identityError}`
+        ? `${t("health.verifyAccountErrorPrefix")} ${identityError}`
         : currentUserId
-          ? "Workers can update status only on observations they recorded."
-          : "Checking your account before enabling status edits…"
-      : "Status editing is unavailable for this farm role.";
+          ? t("health.workersOwnObservation")
+          : t("health.checkingAccount")
+      : t("health.statusRoleUnavailable");
 
   const updateObservationStatus = async (
     status: HealthObservationStatus,
   ): Promise<boolean> => {
     if (!farmId || !selectedObservationId) return false;
     if (!currentObservationDetail) {
-      setStatusError("Load the selected observation before editing its status.");
+      setStatusError(t("health.statusLoadFirst"));
       return false;
     }
     if (
@@ -280,7 +282,7 @@ export function HealthObservationsView() {
     ) {
       setStatusError(
         statusEditDisabledReason ??
-          "You don't have permission to update this observation.",
+          t("health.statusPermissionError"),
       );
       return false;
     }
@@ -329,7 +331,7 @@ export function HealthObservationsView() {
       setStatusError(
         error instanceof Error
           ? error.message
-          : "We couldn't update the observation status.",
+          : t("health.observationStatusError"),
       );
       return false;
     } finally {
@@ -340,13 +342,13 @@ export function HealthObservationsView() {
   const createObservation = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (!farmId || !targetId.trim() || !symptomId.trim() || !observedAt) {
-      setAddError("Enter a target, symptom, and observed date.");
+      setAddError(t("health.enterObservationRequiredFields"));
       return;
     }
 
     const observedDate = new Date(observedAt);
     if (Number.isNaN(observedDate.getTime())) {
-      setAddError("Enter a valid observed date.");
+      setAddError(t("health.enterValidObservedDate"));
       return;
     }
 
@@ -355,7 +357,7 @@ export function HealthObservationsView() {
       targetType === "Animal group" &&
       (!Number.isInteger(parsedAffectedCount) || parsedAffectedCount < 1)
     ) {
-      setAddError("Affected count must be a positive whole number.");
+      setAddError(t("health.positiveAffectedCount"));
       return;
     }
 
@@ -388,7 +390,7 @@ export function HealthObservationsView() {
       setAddError(
         error instanceof Error
           ? error.message
-          : "We couldn't create the health observation.",
+          : t("health.createObservationError"),
       );
     } finally {
       setSaving(false);
@@ -411,9 +413,9 @@ export function HealthObservationsView() {
       }}
     >
       <FarmOverviewBanner
-        title="Health observations"
+        title={t("health.observationsTitle")}
         titleComponent="h1"
-        description="Review health observation records for this farm."
+        description={t("health.reviewObservations")}
         action={
           <Button
             variant="contained"
@@ -421,7 +423,7 @@ export function HealthObservationsView() {
             onClick={() => setAddOpen(true)}
             sx={{ whiteSpace: "nowrap" }}
           >
-            Create Observation Report
+            {t("health.createObservationReport")}
           </Button>
         }
       />
@@ -433,7 +435,7 @@ export function HealthObservationsView() {
       />
 
       {loadStatus === "loading" && (
-        <Alert severity="info">Loading health observations…</Alert>
+        <Alert severity="info">{t("health.loadingObservations")}</Alert>
       )}
       {loadStatus === "error" && (
         <Alert
@@ -444,11 +446,11 @@ export function HealthObservationsView() {
               size="small"
               onClick={() => void loadObservations()}
             >
-              Retry
+              {t("common.retry")}
             </Button>
           }
         >
-          {loadError ?? "We couldn't load health observations."}
+          {loadError ?? t("health.loadObservationsError")}
         </Alert>
       )}
       {loadStatus === "ready" &&
@@ -494,13 +496,13 @@ export function HealthObservationsView() {
         fullWidth
         maxWidth="sm"
       >
-        <DialogTitle>Add health observation</DialogTitle>
+        <DialogTitle>{t("health.addObservation")}</DialogTitle>
         <form onSubmit={(event) => void createObservation(event)}>
           <DialogContent>
             <Stack spacing={2} sx={{ pt: 1 }}>
               <TextField
                 select
-                label="Target type"
+                label={t("health.targetType")}
                 value={targetType}
                 onChange={(event) => {
                   setTargetType(
@@ -518,8 +520,8 @@ export function HealthObservationsView() {
                 required
                 label={
                   targetType === "Animal group"
-                    ? "Animal group"
-                    : "Animal"
+                    ? t("health.animalGroup")
+                    : t("health.animal")
                 }
                 value={targetId}
                 onChange={(event) => setTargetId(event.target.value)}
@@ -527,7 +529,7 @@ export function HealthObservationsView() {
                 InputLabelProps={{ shrink: true }}
               >
                 <option value="" disabled>
-                  {optionsLoading ? "Loading..." : "Select a target"}
+                  {optionsLoading ? t("common.loading") : t("health.selectTarget")}
                 </option>
                 {targetType === "Animal group"
                   ? animalGroups.map((group) => {
@@ -547,7 +549,7 @@ export function HealthObservationsView() {
                       const label =
                         name && identifier
                           ? `${name} · ${identifier}`
-                          : name || identifier || "Unnamed animal";
+                          : name || identifier || t("livestock.unnamedAnimal");
                       return (
                         <option key={animalId} value={animalId}>
                           {label}
@@ -558,14 +560,14 @@ export function HealthObservationsView() {
               <TextField
                 select
                 required
-                label="Symptom"
+                label={t("health.symptom")}
                 value={symptomId}
                 onChange={(event) => setSymptomId(event.target.value)}
                 SelectProps={{ native: true }}
                 InputLabelProps={{ shrink: true }}
               >
                 <option value="" disabled>
-                  {optionsLoading ? "Loading..." : "Select a symptom"}
+                  {optionsLoading ? t("common.loading") : t("health.selectSymptom")}
                 </option>
                 {symptoms.map((symptom) => (
                   <option key={symptom.symptom_id} value={symptom.symptom_id}>
@@ -575,7 +577,7 @@ export function HealthObservationsView() {
               </TextField>
               <TextField
                 select
-                label="Severity"
+                label={t("health.severity")}
                 value={severity}
                 onChange={(event) =>
                   setSeverity(
@@ -584,15 +586,15 @@ export function HealthObservationsView() {
                 }
                 SelectProps={{ native: true }}
               >
-                <option value="mild">Mild</option>
-                <option value="moderate">Moderate</option>
-                <option value="severe">Severe</option>
+                <option value="mild">{t("health.mild")}</option>
+                <option value="moderate">{t("health.moderate")}</option>
+                <option value="severe">{t("health.severe")}</option>
               </TextField>
               {targetType === "Animal group" && (
                 <TextField
                   required
                   type="number"
-                  label="Affected count"
+                  label={t("health.affectedCount")}
                   inputProps={{ min: 1, step: 1 }}
                   value={affectedCount}
                   onChange={(event) => setAffectedCount(event.target.value)}
@@ -601,20 +603,20 @@ export function HealthObservationsView() {
               <TextField
                 required
                 type="datetime-local"
-                label="Observed at"
+                label={t("health.observedAtLabel")}
                 InputLabelProps={{ shrink: true }}
                 value={observedAt}
                 onChange={(event) => setObservedAt(event.target.value)}
               />
               <TextField
                 type="datetime-local"
-                label="Symptom start"
+                label={t("health.symptomStart")}
                 InputLabelProps={{ shrink: true }}
                 value={symptomStart}
                 onChange={(event) => setSymptomStart(event.target.value)}
               />
               <TextField
-                label="Notes"
+                label={t("health.notes")}
                 multiline
                 minRows={2}
                 value={notes}
@@ -625,10 +627,10 @@ export function HealthObservationsView() {
           </DialogContent>
           <DialogActions>
             <Button onClick={() => setAddOpen(false)} disabled={saving}>
-              Cancel
+              {t("common.cancel")}
             </Button>
             <Button type="submit" variant="contained" disabled={saving}>
-              {saving ? "Saving..." : "Add observation"}
+              {saving ? t("common.saving") : t("health.addObservation")}
             </Button>
           </DialogActions>
         </form>

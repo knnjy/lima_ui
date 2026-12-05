@@ -12,11 +12,13 @@ import {
 } from '@mui/material';
 import { Visibility, VisibilityOff } from '@mui/icons-material';
 import { Link as RouterLink } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import AuthLayout from '../../../../app/layout/AuthLayout';
 import { tokens } from '../../../../shared/theme/tokens';
 import { useLoginViewModel } from '../../viewModel/LoginUseCase';
 
 export default function LoginPage() {
+  const { t } = useTranslation('landing');
   const {
     email,
     password,
@@ -32,8 +34,8 @@ export default function LoginPage() {
   return (
     
     <AuthLayout
-      title="Welcome back"
-      subtitle="Sign in to continue to LiMa."
+      title={t('auth.signInTitle')}
+      subtitle={t('auth.signInDescription')}
       mode="sign-in"
     >
       
@@ -53,9 +55,9 @@ export default function LoginPage() {
 
         <TextField
           fullWidth
-          label="Email"
+          label={t('auth.email')}
           type="email"
-          placeholder="Enter your email address"
+          placeholder={t('auth.emailPlaceholder')}
           autoComplete="email"
           value={email}
           onChange={(e) => setEmail(e.target.value)}
@@ -66,9 +68,9 @@ export default function LoginPage() {
 
         <TextField
           fullWidth
-          label="Password"
+          label={t('auth.password')}
           type={showPassword ? 'text' : 'password'}
-          placeholder="Enter your password"
+          placeholder={t('auth.enterPasswordPlaceholder')}
           autoComplete="current-password"
           value={password}
           onChange={(e) => setPassword(e.target.value)}
@@ -79,7 +81,7 @@ export default function LoginPage() {
             endAdornment: (
               <InputAdornment position="end">
                 <IconButton
-                  aria-label="toggle password visibility"
+                  aria-label={showPassword ? t('auth.hidePassword') : t('auth.showPassword')}
                   onClick={() => setShowPassword((v) => !v)}
                   edge="end"
                   size="small"
@@ -103,7 +105,7 @@ export default function LoginPage() {
               '&:hover': { textDecoration: 'underline' },
             }}
           >
-            Forgot password?
+            {t('auth.forgotPassword')}
           </MuiLink>
         </Box>
 
@@ -134,7 +136,7 @@ export default function LoginPage() {
           {loading ? (
             <CircularProgress size={24} color="inherit" />
           ) : (
-            'Sign in'
+            t('auth.signIn')
           )}
         </Button>
 
@@ -146,7 +148,7 @@ export default function LoginPage() {
             color: tokens.colors.text.secondary,
           }}
         >
-          New to LiMa?{' '}
+          {t('auth.newToLima')}{' '}
           <MuiLink
             component={RouterLink}
             to="/register"
@@ -157,7 +159,7 @@ export default function LoginPage() {
               '&:hover': { textDecoration: 'underline' },
             }}
           >
-            Sign up
+            {t('auth.signUp')}
           </MuiLink>
         </Typography>
       </Box>

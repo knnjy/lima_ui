@@ -4,6 +4,8 @@ import {
   ChevronRight as ChevronRightIcon,
 } from "@mui/icons-material";
 import { Box, Button, ButtonBase, Paper, Stack, Typography } from "@mui/material";
+import type { TFunction } from "i18next";
+import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 import type { DashboardReminder } from "../viewmodel/useDashboardViewModel";
 
@@ -15,6 +17,7 @@ interface Props {
 
 export function DashboardScheduleCard({ farmId, reminders, loading }: Props) {
   const navigate = useNavigate();
+  const { t, i18n } = useTranslation("ui");
   const dueTodayCount =
     reminders?.filter((reminder) => reminder.statusLabel === "Due today").length ?? 0;
   const overdueCount =
@@ -23,13 +26,13 @@ export function DashboardScheduleCard({ farmId, reminders, loading }: Props) {
   const countLabel =
     reminders === null
       ? loading
-        ? "Loading…"
-        : "Unavailable"
+        ? t("dashboard.loading")
+        : t("dashboard.unavailable")
       : overdueCount > 0
-        ? `${overdueCount} overdue`
+        ? `${overdueCount} ${t("dashboard.overdue")}`
         : dueTodayCount > 0
-        ? `${dueTodayCount} due today`
-        : `${activeScheduleCount} upcoming`;
+        ? `${dueTodayCount} ${t("dashboard.dueTodayCount")}`
+        : `${activeScheduleCount} ${t("dashboard.upcomingCount")}`;
 
   return (
     <Paper
@@ -62,10 +65,10 @@ export function DashboardScheduleCard({ farmId, reminders, loading }: Props) {
             component="h2"
             sx={{ color: "common.white", fontSize: 13, fontWeight: 700 }}
           >
-            Schedule Notifier
+            {t("dashboard.scheduleNotifier")}
           </Typography>
           <Typography sx={{ mt: 0.35, color: "rgba(255,255,255,0.82)", fontSize: 9 }}>
-            Upcoming care and record-keeping reminders.
+            {t("dashboard.upcomingReminders")}
           </Typography>
         </Box>
         <Typography
@@ -90,7 +93,7 @@ export function DashboardScheduleCard({ farmId, reminders, loading }: Props) {
             onClick={() =>
               navigate(`/farms/${farmId}/health-records/treatments-vaccinations`)
             }
-            aria-label={`${reminder.title}, ${reminder.day} ${reminder.month}`}
+            aria-label={`${reminder.title}, ${reminder.day} ${getReminderMonth(reminder, i18n.resolvedLanguage ?? i18n.language)}. ${getReminderStatus(reminder.statusLabel, t)}`}
             sx={{
               width: "100%",
               minHeight: 61,
@@ -127,7 +130,7 @@ export function DashboardScheduleCard({ farmId, reminders, loading }: Props) {
               </Typography>
               {reminder.month && (
                 <Typography sx={{ mt: 0.25, fontSize: 6.5, fontWeight: 700, lineHeight: 1 }}>
-                  {reminder.month}
+                  {getReminderMonth(reminder, i18n.resolvedLanguage ?? i18n.language)}
                 </Typography>
               )}
             </Box>
@@ -136,7 +139,7 @@ export function DashboardScheduleCard({ farmId, reminders, loading }: Props) {
                 {reminder.title}
               </Typography>
               <Typography noWrap sx={{ mt: 0.25, color: "#4E5951", fontSize: 8 }}>
-                {reminder.detail || "Animal not specified"}
+                {getReminderTarget(reminder.detail, t)}
               </Typography>
               <Typography
                 sx={{
@@ -148,7 +151,7 @@ export function DashboardScheduleCard({ farmId, reminders, loading }: Props) {
                   fontWeight: reminder.overdue || reminder.statusLabel === "Due today" ? 600 : 400,
                 }}
               >
-                {reminder.statusLabel}
+                {getReminderStatus(reminder.statusLabel, t)}
               </Typography>
             </Box>
             <ChevronRightIcon sx={{ color: "text.disabled", fontSize: 17 }} />
@@ -156,7 +159,7 @@ export function DashboardScheduleCard({ farmId, reminders, loading }: Props) {
         ))}
         {reminders?.length === 0 && (
           <Typography sx={{ px: 0.5, py: 2, color: "#4E5951", fontSize: 10 }}>
-            No upcoming care reminders.
+            {t("dashboard.noCareReminders")}
           </Typography>
         )}
         {reminders === null && (
@@ -168,7 +171,9 @@ export function DashboardScheduleCard({ farmId, reminders, loading }: Props) {
             sx={{ minHeight: 68, px: 0.5, py: 1.25 }}
           >
             <Typography sx={{ color: "#4E5951", fontSize: 10 }}>
-              {loading ? "Loading care schedules…" : "Care schedule data is unavailable."}
+              {loading
+                ? t("dashboard.loadingCareSchedules")
+                : t("dashboard.careScheduleUnavailable")}
             </Typography>
             {!loading && (
               <Button
@@ -188,7 +193,7 @@ export function DashboardScheduleCard({ farmId, reminders, loading }: Props) {
                   whiteSpace: "nowrap",
                 }}
               >
-                Add reminder
+                {t("dashboard.addReminder")}
               </Button>
             )}
           </Stack>
@@ -216,9 +221,50 @@ export function DashboardScheduleCard({ farmId, reminders, loading }: Props) {
           },
         }}
       >
-        View full schedule
+        {t("dashboard.viewFullSchedule")}
         <ArrowForwardIcon sx={{ fontSize: 14 }} />
       </ButtonBase>
     </Paper>
   );
+}
+
+function getReminderMonth(reminder: DashboardReminder, language: string): string {
+  if (!reminder.sortDate) return reminder.month;
+  const date = new Date(`${reminder.sortDate}T00:00:00Z`);
+  if (Number.isNaN(date.getTime())) return reminder.month;
+  return new Intl.DateTimeFormat(language, {
+    month: "short",
+    timeZone: "UTC",
+  }).format(date);
+}
+
+function getReminderStatus(
+  statusLabel: string,
+  t: TFunction<"ui">,
+): string {
+  if (statusLabel === "Date unavailable") return t("dashboard.dateUnavailable");
+  if (statusLabel === "Due today") return t("dashboard.dueToday");
+  const overdue = /^(\d+) days? overdue$/.exec(statusLabel);
+  if (overdue) {
+    const count = Number(overdue[1]);
+    return `${count} ${t(count === 1 ? "dashboard.oneDayOverdue" : "dashboard.daysOverdue")}`;
+  }
+  const upcoming = /^Due in (\d+) days?$/.exec(statusLabel);
+  if (upcoming) {
+    const count = Number(upcoming[1]);
+    return count === 1
+      ? t("dashboard.dueInOneDay")
+      : `${t("dashboard.dueInDays")} ${count}`;
+  }
+  return statusLabel;
+}
+
+function getReminderTarget(
+  target: string,
+  t: TFunction<"ui">,
+): string {
+  if (target === "Individual animal") return t("dashboard.individualAnimal");
+  if (target === "Animal group") return t("health.animalGroup");
+  if (target === "All animals") return t("dashboard.allAnimals");
+  return target || t("dashboard.animalNotSpecified");
 }

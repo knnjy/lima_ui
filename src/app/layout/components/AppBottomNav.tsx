@@ -1,12 +1,14 @@
 import { Box, ButtonBase, Typography } from "@mui/material";
+import { useTranslation } from "react-i18next";
 import type { AppLayoutViewModel } from "../useAppLayoutViewModel";
 import { NavItemIcon } from "./NavItemIcon";
 
 export function AppBottomNav({ vm }: { vm: AppLayoutViewModel }) {
+  const { t } = useTranslation("ui");
   return (
     <Box
       component="nav"
-      aria-label="Farm navigation"
+      aria-label={t("shell.farmNavigation")}
       sx={{
         display: { xs: "flex", sm: "none" },
         height: 64,

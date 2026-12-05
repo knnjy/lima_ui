@@ -8,12 +8,14 @@ import {
   Typography,
 } from "@mui/material";
 import { useEffect, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 import AuthLayout from "../../../../app/layout/AuthLayout";
 import { SetupProgress } from "../components/SetupProgress";
 import dashboardBackground from "../../../dashboard/presentation/assets/dashboard-content-background.png";
 
 export default function OnboardingPhotoPage() {
+  const { t } = useTranslation("ui");
   const navigate = useNavigate();
   const [photo, setPhoto] = useState<File | null>(null);
   const [photoPreview, setPhotoPreview] = useState<string | null>(null);
@@ -37,15 +39,15 @@ export default function OnboardingPhotoPage() {
 
   return (
     <AuthLayout
-      title="Add a profile photo"
-      subtitle="Choose a photo for your profile, or skip this step and add one later."
+      title={t("onboarding.profilePhotoTitle")}
+      subtitle={t("onboarding.profilePhotoDescription")}
       backgroundImage={dashboardBackground}
     >
       <SetupProgress activeStep={2} />
       <Stack spacing={2.5} alignItems="center">
         <Avatar
           src={photoPreview ?? undefined}
-          alt="Profile photo preview"
+          alt={t("onboarding.profilePhotoPreview")}
           sx={{ width: 112, height: 112, bgcolor: "secondary.light" }}
         >
           <PersonOutlineIcon sx={{ fontSize: 64, color: "primary.main" }} />
@@ -57,7 +59,7 @@ export default function OnboardingPhotoPage() {
           startIcon={<PhotoCameraOutlinedIcon />}
           sx={{ textTransform: "none" }}
         >
-          Choose photo
+          {t("onboarding.choosePhoto")}
           <input
             ref={photoInputRef}
             hidden
@@ -77,7 +79,7 @@ export default function OnboardingPhotoPage() {
               onClick={clearPhoto}
               sx={{ textTransform: "none" }}
             >
-              Remove photo
+              {t("onboarding.removePhoto")}
             </Button>
           </Box>
         )}
@@ -91,7 +93,7 @@ export default function OnboardingPhotoPage() {
             onClick={() => navigate("/home")}
             sx={{ textTransform: "none", minHeight: 48 }}
           >
-            Finish setup
+            {t("onboarding.finishSetup")}
           </Button>
           <Button
             fullWidth
@@ -99,7 +101,7 @@ export default function OnboardingPhotoPage() {
             onClick={() => navigate("/home")}
             sx={{ textTransform: "none" }}
           >
-            Skip for now
+            {t("onboarding.skipForNow")}
           </Button>
         </Stack>
       </Stack>

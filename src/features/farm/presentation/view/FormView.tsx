@@ -12,6 +12,7 @@ import {
   CircularProgress,
 } from "@mui/material";
 import type { FormEvent } from "react";
+import { useTranslation } from "react-i18next";
 import CloseIcon from "@mui/icons-material/Close";
 import type { FarmItem } from "../../model/entities/FarmItem";
 import type { FarmCreate } from "../../model/entities/FarmCreate";
@@ -33,6 +34,7 @@ export default function FarmCreateView({
   farmId,
   initialFarm,
 }: FarmCreateViewProps) {
+  const { t } = useTranslation("ui");
   const vm = useFarmFormViewModel({ ...deps, farmId, initialFarm });
 
   const closeForm = () => {
@@ -97,7 +99,7 @@ export default function FarmCreateView({
                 mb: 1,
               }}
             >
-              FOR FARM OWNERS
+              {t("farm.forFarmOwners")}
             </Typography>
 
             <Typography
@@ -109,11 +111,11 @@ export default function FarmCreateView({
                 mb: 1,
               }}
             >
-              {vm.isCreateMode ? "Create your farm" : "Update your farm"}
+              {vm.isCreateMode ? t("farm.createYourFarm") : t("farm.updateYourFarm")}
             </Typography>
 
             <Typography sx={{ color: "#718078", fontSize: 14 }}>
-              Set up your farm, then invite your workers to join.
+              {t("farm.setupFarmIntro")}
             </Typography>
           </Box>
 
@@ -122,8 +124,8 @@ export default function FarmCreateView({
             <Stack spacing={2}>
               <TextField
                 fullWidth
-                label="Farm name"
-                placeholder="Enter your farm name"
+                label={t("farm.farmName")}
+                placeholder={t("farm.farmNamePlaceholder")}
                 required
                 value={vm.values.farm_name}
                 onChange={(event) => vm.setField("farm_name", event.target.value)}
@@ -140,7 +142,7 @@ export default function FarmCreateView({
               >
                 <TextField
                   fullWidth
-                  label="Province"
+                  label={t("farm.province")}
                   required
                   value={vm.values.province}
                   onChange={(event) => vm.setField("province", event.target.value)}
@@ -150,7 +152,7 @@ export default function FarmCreateView({
 
                 <TextField
                   fullWidth
-                  label="City / municipality"
+                  label={t("farm.cityMunicipality")}
                   required
                   value={vm.values.city_municipality}
                   onChange={(event) =>
@@ -163,8 +165,8 @@ export default function FarmCreateView({
 
               <TextField
                 fullWidth
-                label="Barangay / street address"
-                placeholder="Enter your barangay or street address"
+                label={t("farm.address")}
+                placeholder={t("farm.addressPlaceholder")}
                 value={vm.values.address_line}
                 onChange={(event) => vm.setField("address_line", event.target.value)}
               />
@@ -192,10 +194,10 @@ export default function FarmCreateView({
                 }}
               >
                 {vm.isSubmitting
-                  ? "Saving…"
+                  ? t("common.saving")
                   : vm.isCreateMode
-                    ? "Create farm"
-                    : "Save changes"}
+                    ? t("farm.createFarm")
+                    : t("common.save")}
               </Button>
             </Stack>
           </Box>

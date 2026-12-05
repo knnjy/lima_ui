@@ -13,11 +13,13 @@ import {
 } from '@mui/material';
 import { Visibility, VisibilityOff } from '@mui/icons-material';
 import { Link as RouterLink } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import AuthLayout from '../../../../app/layout/AuthLayout';
 import { tokens } from '../../../../shared/theme/tokens';
 import { useRegisterViewModel } from '../../viewModel/RegisterUseCase';
 
 export default function RegisterPage() {
+  const { t } = useTranslation('landing');
   const {
     email,
     password,
@@ -36,8 +38,8 @@ export default function RegisterPage() {
 
   return (
     <AuthLayout
-      title="Create account"
-      subtitle="Start organizing your farm with LiMa."
+      title={t('auth.signUpTitle')}
+      subtitle={t('auth.signUpDescription')}
     >
       <Box component="form" onSubmit={handleSubmit} noValidate>
         {error && (
@@ -48,7 +50,7 @@ export default function RegisterPage() {
 
         <TextField
           fullWidth
-          label="Email"
+          label={t('auth.email')}
           type="email"
           autoComplete="email"
           value={email}
@@ -59,19 +61,19 @@ export default function RegisterPage() {
 
         <TextField
           fullWidth
-          label="Password"
+          label={t('auth.password')}
           type={showPassword ? 'text' : 'password'}
           autoComplete="new-password"
           value={password}
           onChange={(e) => setPassword(e.target.value)}
           sx={{ mb: 2.5 }}
           InputLabelProps={{ shrink: true }}
-          helperText="At least 8 characters"
+          helperText={t('auth.passwordHint')}
           InputProps={{
             endAdornment: (
               <InputAdornment position="end">
                 <IconButton
-                  aria-label="toggle password visibility"
+                  aria-label={showPassword ? t('auth.hidePassword') : t('auth.showPassword')}
                   onClick={() => setShowPassword((v) => !v)}
                   edge="end"
                   size="small"
@@ -85,7 +87,7 @@ export default function RegisterPage() {
 
         <TextField
           fullWidth
-          label="Confirm password"
+          label={t('auth.confirmPassword')}
           type={showPassword ? 'text' : 'password'}
           autoComplete="new-password"
           value={confirmPassword}
@@ -107,13 +109,13 @@ export default function RegisterPage() {
           }
           label={
             <Typography sx={{ fontSize: 13, color: tokens.colors.text.secondary }}>
-              I agree to the{' '}
+              {t('auth.agreeToTerms')}{' '}
               <MuiLink href="#" sx={{ color: tokens.colors.primary.main }}>
-                Terms
+                {t('auth.terms')}
               </MuiLink>{' '}
-              and{' '}
+              {t('auth.and')}{' '}
               <MuiLink href="#" sx={{ color: tokens.colors.primary.main }}>
-                Privacy Policy
+                {t('auth.privacyPolicy')}
               </MuiLink>
             </Typography>
           }
@@ -136,7 +138,7 @@ export default function RegisterPage() {
             '&.Mui-disabled': { backgroundColor: tokens.colors.primary.main, opacity: 0.7 },
           }}
         >
-          {loading ? <CircularProgress size={24} color="inherit" /> : 'Create account'}
+          {loading ? <CircularProgress size={24} color="inherit" /> : t('auth.createAccount')}
         </Button>
 
         <Typography
@@ -147,7 +149,7 @@ export default function RegisterPage() {
             color: tokens.colors.text.secondary,
           }}
         >
-          Already have an account?{' '}
+          {t('auth.haveAccount')}{' '}
           <MuiLink
             component={RouterLink}
             to="/login"
@@ -158,7 +160,7 @@ export default function RegisterPage() {
               '&:hover': { textDecoration: 'underline' },
             }}
           >
-            Sign in
+            {t('auth.signIn')}
           </MuiLink>
         </Typography>
       </Box>

@@ -1,4 +1,5 @@
 import { Alert, Box, Button } from "@mui/material";
+import { useTranslation } from "react-i18next";
 import { useNavigate, useOutletContext } from "react-router-dom";
 import type { AppLayoutViewModel } from "../../../../app/layout/useAppLayoutViewModel";
 import { DashboardOverviewBanner } from "../components/DashboardOverviewBanner";
@@ -16,6 +17,7 @@ function requireFarmId(farmId: string | undefined): string {
 }
 
 export function DashboardView() {
+  const { t } = useTranslation("ui");
   const vm = useOutletContext<AppLayoutViewModel>();
   const navigate = useNavigate();
   const farmId = requireFarmId(vm.farmId);
@@ -51,12 +53,12 @@ export function DashboardView() {
                 size="small"
                 onClick={() => void dashboard.retry()}
               >
-                Retry
+                {t("common.retry")}
               </Button>
             }
             sx={{ mb: 1.75, fontSize: 11 }}
           >
-            Some dashboard data could not be loaded: {dashboard.loadErrors.join(" · ")}
+            {t("dashboard.loadWarning")} {dashboard.loadErrors.join(" · ")}
           </Alert>
         )}
         <LivestockAnalysisCard

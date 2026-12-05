@@ -175,7 +175,7 @@ export function FarmMembersCard({
             {t("farmMembers")}
           </Typography>
           <Typography sx={{ mt: 0.5, color: MUTED_TEXT, fontSize: 13 }}>
-            {t("membersCount", { count: visibleMembers })}
+            {visibleMembers} {t("membersCount")}
           </Typography>
         </Box>
         {isOwner && (

@@ -1,6 +1,7 @@
 import AddIcon from "@mui/icons-material/Add";
 import HomeWorkOutlinedIcon from "@mui/icons-material/HomeWorkOutlined";
 import { Avatar, Button, Paper, Typography } from "@mui/material";
+import { useTranslation } from "react-i18next";
 
 interface Props {
   hasInvitations: boolean;
@@ -8,6 +9,7 @@ interface Props {
 }
 
 export function EmptyFarmsState({ hasInvitations, onCreateFarm }: Props) {
+  const { t } = useTranslation("ui");
   return (
     <Paper
       variant="outlined"
@@ -28,12 +30,12 @@ export function EmptyFarmsState({ hasInvitations, onCreateFarm }: Props) {
         <HomeWorkOutlinedIcon fontSize="medium" />
       </Avatar>
       <Typography variant="subtitle1" component="h2" fontWeight={700} color="primary.dark">
-        No farms yet
+        {t("farm.noFarmsTitle")}
       </Typography>
       <Typography variant="caption" color="text.secondary" sx={{ maxWidth: 420 }}>
         {hasInvitations
-          ? "Accept an invitation above to join a farm as a worker, or create your own farm as an owner."
-          : "Create your own farm as an owner to start keeping records."}
+          ? t("farm.emptyWithInvitation")
+          : t("farm.emptyWithoutInvitation")}
       </Typography>
       <Button
         variant="contained"
@@ -42,7 +44,7 @@ export function EmptyFarmsState({ hasInvitations, onCreateFarm }: Props) {
         onClick={onCreateFarm}
         sx={{ mt: 0.5, px: 2, textTransform: "none", fontWeight: 600 }}
       >
-        Create your first farm
+        {t("farm.createFirstFarm")}
       </Button>
     </Paper>
   );

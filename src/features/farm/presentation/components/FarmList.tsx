@@ -20,6 +20,7 @@ import HomeWorkOutlinedIcon from "@mui/icons-material/HomeWorkOutlined";
 import LocationOnOutlinedIcon from "@mui/icons-material/LocationOnOutlined";
 import SearchIcon from "@mui/icons-material/Search";
 import { useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import type { FarmItem } from "../../model/entities/FarmItem";
 import { formatRole } from "../../model/yourFarms.format";
 
@@ -29,6 +30,7 @@ interface Props {
 }
 
 export function FarmList({ farms, onOpen }: Props) {
+  const { t } = useTranslation("ui");
   const [search, setSearch] = useState("");
   const normalizedSearch = search.trim().toLowerCase();
   const visibleFarms = useMemo(
@@ -63,22 +65,22 @@ export function FarmList({ farms, onOpen }: Props) {
             fontWeight={700}
             color="common.white"
           >
-            All farms ({farms.length})
+            {t("farm.allFarms")} ({farms.length})
           </Typography>
           <Typography
             variant="caption"
             sx={{ color: "rgba(255,255,255,0.82)" }}
           >
-            {ownedCount} farms you own <Box component="span" sx={{ px: 0.5 }}>·</Box>
-            {joinedCount} farms you joined
+            {ownedCount} {t("farm.farmsYouOwn")} <Box component="span" sx={{ px: 0.5 }}>·</Box>
+            {joinedCount} {t("farm.farmsYouJoined")}
           </Typography>
         </Box>
         <TextField
           size="small"
           value={search}
           onChange={(event) => setSearch(event.target.value)}
-          placeholder="Search your farms"
-          aria-label="Search your farms"
+          placeholder={t("farm.searchYourFarms")}
+          aria-label={t("farm.searchYourFarms")}
           sx={{
             width: { xs: "100%", sm: 250 },
             bgcolor: "common.white",
@@ -100,16 +102,16 @@ export function FarmList({ farms, onOpen }: Props) {
           <TableHead>
             <TableRow sx={{ bgcolor: "rgba(22, 61, 41, 0.035)" }}>
               <TableCell sx={{ py: 1.25, color: "text.secondary", fontSize: 10, fontWeight: 700, textTransform: "uppercase" }}>
-                Farm
+                {t("farm.farm")}
               </TableCell>
               <TableCell sx={{ py: 1.25, color: "text.secondary", fontSize: 10, fontWeight: 700, textTransform: "uppercase" }}>
-                Your role
+                {t("farm.yourRole")}
               </TableCell>
               <TableCell sx={{ py: 1.25, color: "text.secondary", fontSize: 10, fontWeight: 700, textTransform: "uppercase" }}>
-                Location
+                {t("farm.location")}
               </TableCell>
               <TableCell align="right" sx={{ py: 1.25, color: "text.secondary", fontSize: 10, fontWeight: 700, textTransform: "uppercase" }}>
-                Actions
+                {t("common.actions")}
               </TableCell>
             </TableRow>
           </TableHead>
@@ -136,7 +138,13 @@ export function FarmList({ farms, onOpen }: Props) {
                 </TableCell>
                 <TableCell sx={{ py: 1.25 }}>
                   <Chip
-                    label={formatRole(farm.role)}
+                    label={
+                      farm.role === "owner"
+                        ? t("farm.owner")
+                        : farm.role === "worker"
+                          ? t("farm.worker")
+                          : t("common.notAvailable")
+                    }
                     size="small"
                     sx={{
                       bgcolor: farm.role === "owner" ? "rgba(112, 141, 54, 0.12)" : "grey.100",
@@ -161,7 +169,7 @@ export function FarmList({ farms, onOpen }: Props) {
                       onClick={() => onOpen(farm.id)}
                       sx={{ minWidth: 82, textTransform: "none", fontSize: 11 }}
                     >
-                      Open farm
+                      {t("farm.openFarm")}
                     </Button>
                   </Stack>
                 </TableCell>
@@ -170,7 +178,7 @@ export function FarmList({ farms, onOpen }: Props) {
             {visibleFarms.length === 0 && (
               <TableRow>
                 <TableCell colSpan={4} align="center" sx={{ py: 4, color: "text.secondary" }}>
-                  {normalizedSearch ? `No farms found for “${search}”.` : "No farms to show."}
+                  {normalizedSearch ? t("farm.noSearchResults") : t("farm.noFarmsToShow")}
                 </TableCell>
               </TableRow>
             )}
@@ -183,7 +191,9 @@ export function FarmList({ farms, onOpen }: Props) {
         color="text.secondary"
         sx={{ display: "block", px: 2, py: 1.25, borderTop: 1, borderColor: "divider" }}
       >
-        Showing {visibleFarms.length === farms.length ? `all ${farms.length} farms` : `${visibleFarms.length} of ${farms.length} farms`}
+        {visibleFarms.length === farms.length
+          ? `${t("farm.showingAllFarms")} ${farms.length}`
+          : `${t("farm.showingSomeFarms")} ${visibleFarms.length} / ${farms.length}`}
       </Typography>
     </Paper>
   );

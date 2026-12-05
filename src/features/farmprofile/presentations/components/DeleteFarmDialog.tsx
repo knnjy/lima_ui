@@ -227,10 +227,13 @@ export function DeleteFarmDialog({
             <Stack spacing={2.5}>
               {error && <Alert severity="error">{error}</Alert>}
               <Typography component="h2" sx={{ color: PROFILE_GREEN, fontSize: 26, fontWeight: 700, lineHeight: 1.3 }}>
-                {t("deactivateFarmQuestion", { farmName })}
+                {t("deactivateFarmQuestion")}
+              </Typography>
+              <Typography sx={{ color: PROFILE_GREEN, fontSize: 18, fontWeight: 600 }}>
+                {farmName}
               </Typography>
               <Typography sx={{ color: MUTED_TEXT, fontSize: 14, lineHeight: 1.6 }}>
-                {t("deactivateFarmDescription", { farmName })}
+                {t("deactivateFarmDescription")}
               </Typography>
               <Box sx={{ px: 2, py: 1.75, borderRadius: "8px", bgcolor: FINAL_WARNING_BACKGROUND }}>
                 <Typography sx={{ color: FINAL_WARNING_TITLE, fontSize: 14, fontWeight: 600 }}>

@@ -83,7 +83,7 @@ export function LanguageCard({ language, isEditing, onChange }: Props) {
           }}
         >
           <MenuItem value="en">{t("english")}</MenuItem>
-          <MenuItem value="tl">{t("filipino")}</MenuItem>
+          <MenuItem value="tl">{t("tagalog")}</MenuItem>
         </TextField>
       </Stack>
     </Paper>

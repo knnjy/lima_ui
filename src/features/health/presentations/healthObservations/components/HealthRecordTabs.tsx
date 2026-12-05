@@ -1,16 +1,18 @@
 import { Button, Stack } from "@mui/material";
+import { useTranslation } from "react-i18next";
 
 interface Props {
   onVaccinationsClick: () => void;
 }
 
 export function HealthRecordTabs({ onVaccinationsClick }: Props) {
+  const { t } = useTranslation("ui");
   return (
     <Stack
       direction="row"
       spacing={1}
       role="tablist"
-      aria-label="Health record types"
+      aria-label={t("health.healthRecordTypes")}
       sx={{ flexWrap: "wrap" }}
     >
       <Button
@@ -24,7 +26,7 @@ export function HealthRecordTabs({ onVaccinationsClick }: Props) {
           fontWeight: 600,
         }}
       >
-        Health observation
+        {t("health.healthObservationTab")}
       </Button>
       <Button
         role="tab"
@@ -40,7 +42,7 @@ export function HealthRecordTabs({ onVaccinationsClick }: Props) {
           color: "primary.main",
         }}
       >
-        Vaccinations &amp; treatments
+        {t("health.vaccinationsTreatmentsTab")}
       </Button>
     </Stack>
   );

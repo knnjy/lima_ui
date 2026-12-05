@@ -4,6 +4,7 @@ import {
   WarningAmberRounded as WarningAmberRoundedIcon,
 } from "@mui/icons-material";
 import { Box, Button, ButtonBase, Paper, Stack, Typography } from "@mui/material";
+import { useTranslation } from "react-i18next";
 import type { HealthObservationApiRecord } from "../../../health/model/entities/HealthObservation";
 import type { DashboardAnimalGroup } from "../viewmodel/useDashboardViewModel";
 
@@ -44,6 +45,7 @@ export function LivestockAnalysisCard({
   onSelectAnimalGroup,
   onReviewObservations,
 }: Props) {
+  const { t, i18n } = useTranslation("ui");
   const firstObservation = activeObservations[0];
   const observationSubject = firstObservation
     ? firstObservation.animal_name ??
@@ -70,29 +72,34 @@ export function LivestockAnalysisCard({
       labelColor: index < 2 ? "#FFFFFF" : "#163D29",
     }];
   });
-  const reportDate = new Intl.DateTimeFormat(undefined, {
+  const language = i18n.resolvedLanguage ?? i18n.language;
+  const reportDate = new Intl.DateTimeFormat(language, {
     day: "2-digit",
     month: "short",
     year: "numeric",
   }).format(new Date());
   const observationTitle =
     activeObservations.length > 0
-      ? `${activeObservations.length} active health observation${activeObservations.length === 1 ? "" : "s"}`
+      ? `${activeObservations.length} ${t(
+          activeObservations.length === 1
+            ? "dashboard.activeObservationsOne"
+            : "dashboard.activeObservationsMany",
+        )}`
       : observationCount === null
         ? loading
-          ? "Loading health observations…"
-          : "Health observations are unavailable."
+          ? t("dashboard.loadingObservations")
+          : t("dashboard.observationsUnavailable")
         : observationCount === 0
-          ? "No health observations recorded."
-          : "No active health observations.";
+          ? t("dashboard.noObservations")
+          : t("dashboard.noActiveObservations");
   const observationDescription =
     activeObservations.length > 0
       ? observationSubject
-        ? `Latest active record: ${observationSubject}.`
-        : "Review the active records for this farm."
+        ? null
+        : t("dashboard.reviewActiveRecords")
       : observationCount === null
-        ? "Review health records for the latest updates."
-        : "Health observations are up to date.";
+        ? t("dashboard.reviewHealthUpdates")
+        : t("dashboard.healthUpToDate");
 
   return (
     <Paper
@@ -124,7 +131,7 @@ export function LivestockAnalysisCard({
           component="h2"
           sx={{ color: "common.white", fontSize: 14, fontWeight: 700 }}
         >
-          Livestock Analysis Report
+          {t("dashboard.analysisReport")}
         </Typography>
         <Typography
           sx={{
@@ -164,7 +171,7 @@ export function LivestockAnalysisCard({
         >
           <Box sx={{ textAlign: { xs: "center", sm: "left" } }}>
             <Typography sx={{ color: "#4E5951", fontSize: 9, fontWeight: 500 }}>
-              Total animals
+              {t("dashboard.totalAnimals")}
             </Typography>
             <Typography
               sx={{
@@ -207,9 +214,9 @@ export function LivestockAnalysisCard({
                 <svg
                   viewBox="0 0 100 100"
                   role="group"
-                  aria-label="Animal distribution by species"
+                  aria-label={t("dashboard.animalDistribution")}
                 >
-                  <title>Animal distribution by species</title>
+                  <title>{t("dashboard.animalDistribution")}</title>
                   {chartSlices.map(
                     ({ group, color, path, labelX, labelY, labelColor }) => (
                       <g key={group.speciesId}>
@@ -221,7 +228,7 @@ export function LivestockAnalysisCard({
                           strokeWidth={1.5}
                           tabIndex={0}
                           role="button"
-                          aria-label={`${group.name}, ${group.count} animals. View ${group.name} animals`}
+                          aria-label={`${t("dashboard.viewAnimals")} ${group.name}`}
                           onClick={() =>
                             onSelectAnimalGroup(group.speciesId, group.name)
                           }
@@ -271,7 +278,7 @@ export function LivestockAnalysisCard({
                     onClick={() =>
                       onSelectAnimalGroup(group.speciesId, group.name)
                     }
-                    aria-label={`View ${group.name} animals`}
+                    aria-label={`${t("dashboard.viewAnimals")} ${group.name}`}
                     sx={{
                       minWidth: 0,
                       justifyContent: "flex-start",
@@ -305,7 +312,7 @@ export function LivestockAnalysisCard({
                 ))
               ) : (
                 <Typography sx={{ color: "#4E5951", fontSize: 9 }}>
-                  Animal group breakdown is unavailable.
+                  {t("dashboard.groupBreakdownUnavailable")}
                 </Typography>
               )}
             </Stack>
@@ -337,7 +344,13 @@ export function LivestockAnalysisCard({
               {observationTitle}
             </Typography>
             <Typography sx={{ mt: 0.4, color: "#4E5951", fontSize: 8.5, lineHeight: 1.5 }}>
-              {observationDescription}
+              {observationSubject && activeObservations.length > 0 ? (
+                <>
+                  {t("dashboard.latestActiveRecordLabel")} {observationSubject}.
+                </>
+              ) : (
+                observationDescription
+              )}
             </Typography>
           </Box>
           {activeObservations.length > 0 && (
@@ -357,7 +370,7 @@ export function LivestockAnalysisCard({
                 whiteSpace: "nowrap",
               }}
             >
-              Review health records
+              {t("dashboard.reviewHealthRecords")}
             </Button>
           )}
         </Stack>

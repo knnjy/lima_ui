@@ -10,6 +10,7 @@ import {
   Typography,
 } from "@mui/material";
 import { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 import type {
   HealthObservationDetailApiResponse,
   HealthObservationStatus,
@@ -27,12 +28,12 @@ interface Props {
   onRetry: () => void;
 }
 
-function formatDateTime(value: string | null | undefined): string {
+function formatDateTime(value: string | null | undefined, language: string): string {
   if (!value) return "—";
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return value;
 
-  return new Intl.DateTimeFormat("en", {
+  return new Intl.DateTimeFormat(language, {
     day: "numeric",
     month: "short",
     year: "numeric",
@@ -41,12 +42,12 @@ function formatDateTime(value: string | null | undefined): string {
   }).format(date);
 }
 
-function formatDate(value: string | null | undefined): string {
+function formatDate(value: string | null | undefined, language: string): string {
   if (!value) return "—";
   const date = new Date(`${value}T00:00:00`);
   if (Number.isNaN(date.getTime())) return value;
 
-  return new Intl.DateTimeFormat("en", {
+  return new Intl.DateTimeFormat(language, {
     day: "numeric",
     month: "short",
     year: "numeric",
@@ -77,6 +78,8 @@ export function HealthObservationDetailPanel({
   onStatusChange,
   onRetry,
 }: Props) {
+  const { t, i18n } = useTranslation("ui");
+  const language = i18n.resolvedLanguage ?? i18n.language;
   const [editingStatus, setEditingStatus] = useState(false);
   const [draftStatus, setDraftStatus] =
     useState<HealthObservationStatus>("active");
@@ -89,7 +92,9 @@ export function HealthObservationDetailPanel({
   const target =
     observation?.animal_name ??
     observation?.animal_group_name ??
-    (observation?.animal_group_id ? "Animal group" : "Animal");
+    (observation?.animal_group_id
+      ? t("health.animalGroup")
+      : t("health.animal"));
 
   const saveStatus = async () => {
     if (await onStatusChange(draftStatus)) setEditingStatus(false);
@@ -117,7 +122,7 @@ export function HealthObservationDetailPanel({
           variant="overline"
           sx={{ color: "rgba(255,255,255,0.8)" }}
         >
-          Health observation
+          {t("health.healthObservation")}
         </Typography>
         <Typography
           variant="h6"
@@ -129,13 +134,13 @@ export function HealthObservationDetailPanel({
         </Typography>
       </Stack>
       <Box sx={{ p: 2 }}>
-        {loading && <Alert severity="info">Loading observation details…</Alert>}
+        {loading && <Alert severity="info">{t("health.loadingObservation")}</Alert>}
         {error && (
           <Alert
             severity="error"
             action={
               <Button color="inherit" size="small" onClick={onRetry}>
-                Retry
+                {t("common.retry")}
               </Button>
             }
           >
@@ -155,7 +160,7 @@ export function HealthObservationDetailPanel({
               }}
             >
               <DetailField
-                label="Animal"
+                label={t("health.animal")}
                 value={
                   observation.animal_identifier_number
                     ? `${target} · ${observation.animal_identifier_number}`
@@ -163,10 +168,9 @@ export function HealthObservationDetailPanel({
                 }
               />
               <DetailField
-                label="Severity"
+                label={t("health.severity")}
                 value={
-                  observation.severity.charAt(0).toUpperCase() +
-                  observation.severity.slice(1)
+                  t(`health.${observation.severity}`)
                 }
               />
               <Box>
@@ -177,7 +181,7 @@ export function HealthObservationDetailPanel({
                   sx={{ mb: 0.5 }}
                 >
                   <Typography variant="caption" color="text.secondary">
-                    Status
+                    {t("health.status")}
                   </Typography>
                   {editingStatus ? (
                     <Typography
@@ -185,7 +189,7 @@ export function HealthObservationDetailPanel({
                       color="primary.main"
                       fontWeight={700}
                     >
-                      Editing status
+                      {t("health.editingStatus")}
                     </Typography>
                   ) : (
                     <Button
@@ -197,7 +201,7 @@ export function HealthObservationDetailPanel({
                       }}
                       disabled={statusSaving || !canEditStatus}
                     >
-                      Edit
+                      {t("common.edit")}
                     </Button>
                   )}
                 </Stack>
@@ -206,7 +210,7 @@ export function HealthObservationDetailPanel({
                     <TextField
                       select
                       size="small"
-                      aria-label="Status"
+                      aria-label={t("health.status")}
                       value={draftStatus}
                       onChange={(event) =>
                         setDraftStatus(
@@ -217,10 +221,10 @@ export function HealthObservationDetailPanel({
                       disabled={statusSaving || !canEditStatus}
                       fullWidth
                     >
-                      <option value="active">Active</option>
-                      <option value="recovering">Recovering</option>
-                      <option value="resolved">Resolved</option>
-                      <option value="died">Died</option>
+                      <option value="active">{t("health.active")}</option>
+                      <option value="recovering">{t("health.recovering")}</option>
+                      <option value="resolved">{t("health.resolved")}</option>
+                      <option value="died">{t("health.died")}</option>
                     </TextField>
                     <Stack direction="row" spacing={1}>
                       <Button
@@ -233,21 +237,20 @@ export function HealthObservationDetailPanel({
                           draftStatus === observation.status
                         }
                       >
-                        {statusSaving ? "Saving…" : "Save"}
+                        {statusSaving ? t("common.saving") : t("health.saveStatus")}
                       </Button>
                       <Button
                         size="small"
                         onClick={cancelStatusEdit}
                         disabled={statusSaving}
                       >
-                        Cancel
+                        {t("common.cancel")}
                       </Button>
                     </Stack>
                   </Stack>
                 ) : (
                   <Typography variant="body2" fontWeight={600}>
-                    {observation.status.charAt(0).toUpperCase() +
-                      observation.status.slice(1)}
+                    {t(`health.${observation.status}`)}
                   </Typography>
                 )}
                 {!canEditStatus && statusEditDisabledReason && (
@@ -261,24 +264,24 @@ export function HealthObservationDetailPanel({
                 )}
               </Box>
               <DetailField
-                label="Affected count"
+                label={t("health.affectedCount")}
                 value={String(observation.affected_count)}
               />
               <DetailField
-                label="Symptom start"
-                value={formatDate(observation.symptom_start_date)}
+                label={t("health.symptomStart")}
+                value={formatDate(observation.symptom_start_date, language)}
               />
               <DetailField
-                label="Observed at"
-                value={formatDateTime(observation.observed_at)}
+                label={t("health.observedAt")}
+                value={formatDateTime(observation.observed_at, language)}
               />
               <DetailField
-                label="Recorded by"
+                label={t("health.recordedBy")}
                 value={observation.recorded_by_name ?? "—"}
               />
               <DetailField
-                label="Resolved at"
-                value={formatDateTime(observation.resolved_at)}
+                label={t("health.resolvedAt")}
+                value={formatDateTime(observation.resolved_at, language)}
               />
             </Box>
 
@@ -288,7 +291,7 @@ export function HealthObservationDetailPanel({
 
             <Box>
               <Typography variant="subtitle2" fontWeight={700} sx={{ mb: 1 }}>
-                Symptoms
+                {t("health.symptoms")}
               </Typography>
               {observation.symptoms?.length ? (
                 <Stack spacing={1.5}>
@@ -302,7 +305,9 @@ export function HealthObservationDetailPanel({
                       }}
                     >
                       <Typography variant="body2" fontWeight={600}>
-                        {symptom.name_english ?? symptom.name}
+                        {i18n.language === "tl"
+                          ? symptom.name_filipino ?? symptom.name_english ?? symptom.name
+                          : symptom.name_english ?? symptom.name}
                       </Typography>
                       {symptom.name_filipino && (
                         <Typography variant="body2" color="text.secondary">
@@ -319,17 +324,17 @@ export function HealthObservationDetailPanel({
                 </Stack>
               ) : (
                 <Typography variant="body2" color="text.secondary">
-                  No symptoms recorded.
+                  {t("health.noSymptoms")}
                 </Typography>
               )}
             </Box>
 
             <Box>
               <Typography variant="subtitle2" fontWeight={700} sx={{ mb: 0.5 }}>
-                Observation notes
+                {t("health.observationNotes")}
               </Typography>
               <Typography variant="body2" color={observation.notes ? "text.primary" : "text.secondary"}>
-                {observation.notes ?? "No notes recorded."}
+                {observation.notes ?? t("health.noNotes")}
               </Typography>
             </Box>
           </Stack>
