@@ -9,6 +9,7 @@ import {
 } from "@mui/material";
 import { Link as RouterLink } from "react-router-dom";
 import { useTranslation } from "react-i18next";
+import limaLogo from "../../../shared/assets/lima-logo.png";
 import { tokens } from "../../../shared/theme/tokens";
 
 const PROFILE_GREEN = "#193F2D";
@@ -47,14 +48,23 @@ export function AccountHeader({ helpHref, onLogout }: Props) {
       }}
     >
       <Stack direction="row" alignItems="center" spacing={2}>
-        <Typography
-          variant="h5"
-          component="span"
-          fontWeight={700}
-          sx={{ color: PROFILE_GREEN }}
-        >
-          LiMa
-        </Typography>
+        <Stack direction="row" alignItems="center" spacing={0.75}>
+          <Box
+            component="img"
+            src={limaLogo}
+            alt=""
+            aria-hidden="true"
+            sx={{ width: 32, height: 32, objectFit: "contain", flex: "none" }}
+          />
+          <Typography
+            variant="h5"
+            component="span"
+            fontWeight={700}
+            sx={{ color: PROFILE_GREEN }}
+          >
+            LiMa
+          </Typography>
+        </Stack>
         <Divider orientation="vertical" flexItem sx={{ my: 1.5 }} />
         <Typography variant="body2" sx={{ color: MUTED_TEXT }}>
           {t("tagline")}

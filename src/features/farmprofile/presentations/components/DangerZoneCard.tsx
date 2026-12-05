@@ -3,8 +3,8 @@ import { Box, Button, Paper, Stack, Typography } from "@mui/material";
 import { useTranslation } from "react-i18next";
 
 const DANGER_RED = "#A63026";
-const DANGER_BORDER = "#B53D30";
 const MUTED_TEXT = "#626F60";
+const DANGER_HOVER = "#8F2C25";
 
 interface Props {
   onDelete: () => void;
@@ -18,9 +18,10 @@ export function DangerZoneCard({ onDelete }: Props) {
       variant="outlined"
       sx={{
         p: { xs: 2.25, sm: 3 },
-        borderColor: DANGER_BORDER,
+        borderColor: "#E8BEB7",
         borderRadius: "16px",
         boxShadow: "none",
+        bgcolor: "#FFF9F7",
       }}
     >
       <Stack
@@ -38,17 +39,19 @@ export function DangerZoneCard({ onDelete }: Props) {
           </Typography>
         </Box>
         <Button
-          variant="outlined"
-          color="error"
+          variant="contained"
           startIcon={<DeleteOutlineIcon />}
           onClick={onDelete}
           sx={{
             minHeight: 46,
-            borderColor: DANGER_BORDER,
             borderRadius: "8px",
-            color: DANGER_RED,
+            bgcolor: DANGER_RED,
+            color: "#FFFFFF",
             fontWeight: 600,
             textTransform: "none",
+            "&:hover": {
+              bgcolor: DANGER_HOVER,
+            },
           }}
         >
           {t("deleteFarm")}

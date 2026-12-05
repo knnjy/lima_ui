@@ -62,8 +62,22 @@ export function HealthObservationList({
 }: Props) {
   return (
     <Paper variant="outlined" sx={{ borderRadius: 3, overflow: "hidden" }}>
-      <Stack sx={{ px: 2, py: 1.5, borderBottom: 1, borderColor: "divider" }}>
-        <Typography variant="h6" component="h2" fontWeight={700}>
+      <Stack
+        sx={{
+          px: 2,
+          py: 1.5,
+          borderBottom: 1,
+          borderColor: "primary.dark",
+          bgcolor: "primary.main",
+          color: "common.white",
+        }}
+      >
+        <Typography
+          variant="h6"
+          component="h2"
+          fontWeight={700}
+          color="common.white"
+        >
           Observation records
         </Typography>
       </Stack>

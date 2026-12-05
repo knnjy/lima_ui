@@ -23,6 +23,13 @@ export class HealthObservationEndpoint {
     observationId: string
   ) =>
     `${this.BASE_URL}/farms/${encodeURIComponent(farmId)}/${encodeURIComponent(observationId)}`;
+
+  readonly OBSERVATION_STATUS = (farmId: string, observationId: string) =>
+    `${this.BASE_URL}/farms/${encodeURIComponent(farmId)}/${encodeURIComponent(observationId)}/status`;
+
+  UPDATE_OBSERVATION = (farmId: string, observationId: string) =>
+    `${this.BASE_URL}/farms/${encodeURIComponent(farmId)}/${encodeURIComponent(observationId)}/status`;
+
 }
 
 export default new HealthObservationEndpoint();

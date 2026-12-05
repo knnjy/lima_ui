@@ -13,6 +13,7 @@ interface Props {
   helpHref?: string;
   footerNote?: ReactNode;
   backgroundImage?: string;
+  floatingWindow?: boolean;
   children: ReactNode;
 }
 
@@ -21,6 +22,7 @@ export function AccountLayout({
   helpHref = "/help",
   footerNote,
   backgroundImage,
+  floatingWindow = false,
   children,
 }: Props) {
   const { t } = useTranslation("account");
@@ -45,7 +47,8 @@ export function AccountLayout({
         minHeight: "100vh",
         display: "flex",
         flexDirection: "column",
-        bgcolor: "background.default",
+        p: floatingWindow ? { xs: 0, sm: 1.5, md: 2 } : 0,
+        bgcolor: floatingWindow ? "#19271D" : "background.default",
         position: "relative",
         isolation: "isolate",
         "&::before": backgroundImage
@@ -67,16 +70,42 @@ export function AccountLayout({
         },
       }}
     >
-      <AccountHeader
-        helpHref={helpHref}
-        onLogout={() => setLogoutConfirmOpen(true)}
-      />
+      <Box
+        sx={{
+          display: "flex",
+          flex: 1,
+          flexDirection: "column",
+          minWidth: 0,
+          overflow: floatingWindow ? "hidden" : "visible",
+          borderRadius: floatingWindow ? { xs: 0, sm: 2, md: 2.5 } : 0,
+          boxShadow: floatingWindow
+            ? "0 20px 56px rgba(11, 25, 16, 0.42), 0 4px 14px rgba(11, 25, 16, 0.22)"
+            : "none",
+          bgcolor: backgroundImage ? "transparent" : "background.default",
+        }}
+      >
+        <AccountHeader
+          helpHref={helpHref}
+          onLogout={() => setLogoutConfirmOpen(true)}
+        />
 
-      <Box component="main" sx={{ flex: 1, pt: 5, px: { xs: 3, md: 12 } }}>
-        {children}
+        <Box
+          component="main"
+          sx={{
+            flex: 1,
+            minHeight: 0,
+            pt: 5,
+            pb: { xs: 4, md: 6 },
+            px: { xs: 3, md: 12 },
+            overflowY: floatingWindow ? "auto" : "visible",
+          }}
+        >
+          {children}
+        </Box>
+
+        {footerNote && <AccountFooter>{footerNote}</AccountFooter>}
       </Box>
 
-      {footerNote && <AccountFooter>{footerNote}</AccountFooter>}
       <LogoutConfirmationDialog
         open={logoutConfirmOpen}
         onClose={() => setLogoutConfirmOpen(false)}

@@ -18,6 +18,7 @@ import CloseIcon from '@mui/icons-material/Close';
 import { Visibility, VisibilityOff } from '@mui/icons-material';
 import { Link as RouterLink } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import limaLogo from '../../../../shared/assets/lima-logo.png';
 import { tokens } from '../../../../shared/theme/tokens';
 import { useLoginViewModel } from '../../viewModel/LoginUseCase';
 import { useRegisterViewModel } from '../../viewModel/RegisterUseCase';
@@ -76,6 +77,13 @@ export default function AuthDialog({ mode, onClose, onSwitchMode }: AuthDialogPr
           fontWeight: 700,
         }}
       >
+        <Box
+          component="img"
+          src={limaLogo}
+          alt=""
+          aria-hidden="true"
+          sx={{ width: 30, height: 30, objectFit: 'contain', mr: 0.75 }}
+        />
         <Typography component="span" sx={{ fontSize: 20, fontWeight: 700 }}>
           LiMa
         </Typography>

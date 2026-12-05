@@ -37,6 +37,7 @@ export function AppSidebarNavItem({
     <>
       <ListItemButton
         selected={active}
+        aria-current={active ? "page" : undefined}
         // Expand parent entries in the full sidebar; use the parent route when collapsed.
         onClick={() =>
           hasChildren && !collapsed ? onToggle(item.id) : onSelect(item.id)
@@ -49,9 +50,11 @@ export function AppSidebarNavItem({
           py: 1,
           minHeight: 40,
           justifyContent: collapsed ? "center" : "flex-start",
+          borderLeft: "3px solid transparent",
           "&.Mui-selected": {
             backgroundColor: "#EDF2E6",
             color: "primary.main",
+            borderLeftColor: "secondary.main",
             "&:hover": { backgroundColor: "#E2EAD9" },
             "& .MuiListItemIcon-root": { color: "primary.main" },
           },

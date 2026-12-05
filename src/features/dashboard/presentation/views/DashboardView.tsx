@@ -6,6 +6,7 @@ import { DashboardReportsList } from "../components/DashboardReportsList";
 import { DashboardScheduleCard } from "../components/DashboardScheduleCard";
 import { LivestockAnalysisCard } from "../components/LivestockAnalysisCard";
 import { useDashboardViewModel } from "../viewmodel/useDashboardViewModel";
+import contentBackground from "../assets/dashboard-content-background.png";
 
 function requireFarmId(farmId: string | undefined): string {
   if (!farmId) {
@@ -26,7 +27,10 @@ export function DashboardView() {
         mx: { xs: -2, md: -4 },
         mt: { xs: -2, md: -4 },
         minHeight: "100%",
-        bgcolor: "background.subtle",
+        backgroundImage: `linear-gradient(rgba(247, 248, 242, 0.78), rgba(247, 248, 242, 0.88)), url(${contentBackground})`,
+        backgroundPosition: "center",
+        backgroundSize: "cover",
+        backgroundRepeat: "no-repeat",
       }}
     >
       <DashboardOverviewBanner farmName={vm.farmProfile.name} />
@@ -61,6 +65,11 @@ export function DashboardView() {
           observationCount={dashboard.observationCount}
           activeObservations={dashboard.activeObservations}
           loading={dashboard.loading}
+          onSelectAnimalGroup={(speciesId, speciesName) =>
+            navigate(
+              `/farms/${farmId}/livestock/animals/${encodeURIComponent(speciesId)}?name=${encodeURIComponent(speciesName)}`,
+            )
+          }
           onReviewObservations={() =>
             navigate(`/farms/${farmId}/health-records`)
           }
@@ -77,8 +86,7 @@ export function DashboardView() {
           <DashboardReportsList
             farmId={farmId}
             animalCount={dashboard.totalAnimalCount}
-            observationCount={dashboard.observationCount}
-            reminderCount={dashboard.reminders?.length ?? null}
+            animalGroups={dashboard.animalGroups}
           />
           <DashboardScheduleCard
             farmId={farmId}

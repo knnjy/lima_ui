@@ -24,9 +24,7 @@ export function AnimalHealthReviewCard({
       : status === "error"
         ? "Health review unavailable"
         : count > 0
-          ? `${count} active health ${
-              count === 1 ? "observation" : "observations"
-            } to review`
+          ? `${count} health record${count === 1 ? "" : "s"} need review`
           : "No active health observations";
 
   const description =
@@ -46,7 +44,10 @@ export function AnimalHealthReviewCard({
       sx={{
         p: { xs: 2, sm: 2.5 },
         borderRadius: 3,
-        bgcolor: "background.paper",
+        borderColor: "transparent",
+        bgcolor: "primary.main",
+        color: "common.white",
+        boxShadow: "0 4px 14px rgba(22, 61, 41, 0.12)",
       }}
     >
       <Stack
@@ -56,18 +57,34 @@ export function AnimalHealthReviewCard({
         spacing={2}
       >
         <Stack spacing={0.5} sx={{ minWidth: 0 }}>
-          <Typography variant="h6" component="h2" fontWeight={700}>
+          <Typography
+            variant="h6"
+            component="h2"
+            fontWeight={700}
+            sx={{ color: "common.white" }}
+          >
             {title}
           </Typography>
-          <Typography color="text.secondary" variant="body2">
+          <Typography
+            variant="body2"
+            sx={{ color: "rgba(255,255,255,0.82)" }}
+          >
             {description}
           </Typography>
         </Stack>
         <Button
-          variant="outlined"
+          variant="contained"
           endIcon={<ArrowForwardIcon />}
           onClick={status === "error" ? onRetry : onReview}
-          sx={{ alignSelf: { xs: "flex-start", sm: "center" }, whiteSpace: "nowrap" }}
+          sx={{
+            alignSelf: { xs: "flex-start", sm: "center" },
+            px: 1.75,
+            bgcolor: "#FFFFFF",
+            color: "primary.main",
+            fontWeight: 700,
+            whiteSpace: "nowrap",
+            "&:hover": { bgcolor: "#EDF2E6" },
+          }}
         >
           {status === "error" ? "Retry" : "Review health records"}
         </Button>

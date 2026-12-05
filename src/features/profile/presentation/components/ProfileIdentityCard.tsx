@@ -1,4 +1,5 @@
-import CameraAltOutlinedIcon from "@mui/icons-material/CameraAltOutlined";
+import CloudUploadOutlinedIcon from "@mui/icons-material/CloudUploadOutlined";
+import PersonOutlineIcon from "@mui/icons-material/PersonOutline";
 import {
   Avatar,
   Box,
@@ -22,6 +23,7 @@ interface Props {
   profile: UserProfileData;
   fullName: string;
   initials: string;
+  isEditing: boolean;
   photoError: string | null;
   fileInputRef: RefObject<HTMLInputElement | null>;
   onSelectPhoto: (file: File | null) => void;
@@ -32,6 +34,7 @@ export function ProfileIdentityCard({
   profile,
   fullName,
   initials,
+  isEditing,
   photoError,
   fileInputRef,
   onSelectPhoto,
@@ -43,114 +46,154 @@ export function ProfileIdentityCard({
     <Paper
       variant="outlined"
       sx={{
-        p: 3,
+        p: 0,
         borderColor: SOFT_BORDER,
         borderRadius: "16px",
         boxShadow: "none",
+        overflow: "hidden",
       }}
     >
-      <Stack spacing={2}>
-        <Typography
-          component="p"
+      <Stack spacing={0}>
+        <Box
           sx={{
-            m: 0,
-            color: MUTED_TEXT,
-            fontSize: 11,
-            fontWeight: 700,
-            letterSpacing: 0.8,
+            display: "flex",
+            alignItems: "center",
+            gap: 1.5,
+            px: 2,
+            py: 1.5,
+            bgcolor: "#E6EFE1",
+            borderBottom: `1px solid ${SOFT_BORDER}`,
           }}
         >
-          {t("personalAccount")}
-        </Typography>
-        <Avatar
-          src={profile.photoDataUrl ?? undefined}
-          alt={fullName || t("profilePhoto")}
-          sx={{
-            width: 96,
-            height: 96,
-            bgcolor: PROFILE_TINT,
-            color: PROFILE_GREEN,
-            fontSize: 28,
-            fontWeight: 600,
-          }}
-        >
-          {initials}
-        </Avatar>
-        <Box>
+          <Avatar
+            variant="rounded"
+            sx={{
+              width: 36,
+              height: 36,
+              bgcolor: "#FFFFFF",
+              color: PROFILE_GREEN,
+              border: `1px solid ${SOFT_BORDER}`,
+              borderRadius: "10px",
+            }}
+          >
+            <PersonOutlineIcon fontSize="small" />
+          </Avatar>
           <Typography
             component="h2"
-            sx={{
-              color: PROFILE_GREEN,
-              fontSize: 20,
-              fontWeight: 700,
-              lineHeight: 1.35,
-              overflowWrap: "anywhere",
-            }}
+            sx={{ color: PROFILE_GREEN, fontSize: 16, fontWeight: 700 }}
           >
-            {fullName || t("yourProfile")}
-          </Typography>
-          <Typography sx={{ mt: 0.75, color: MUTED_TEXT, fontSize: 12 }}>
-            {t("photoHint")}
+            {t("personalAccount")}
           </Typography>
         </Box>
-        <input
-          ref={fileInputRef}
-          type="file"
-          accept="image/jpeg,image/png"
-          aria-label={t("changePhoto")}
-          onChange={(event) => {
-            onSelectPhoto(event.currentTarget.files?.[0] ?? null);
-            event.currentTarget.value = "";
-          }}
-          style={{
-            position: "absolute",
-            width: 1,
-            height: 1,
-            overflow: "hidden",
-            clip: "rect(0, 0, 0, 0)",
-            clipPath: "inset(50%)",
-            whiteSpace: "nowrap",
-          }}
-        />
-        <Stack direction="row" spacing={1} flexWrap="wrap">
-          <Button
-            variant="outlined"
-            startIcon={<CameraAltOutlinedIcon />}
-            onClick={() => fileInputRef.current?.click()}
+
+        <Stack
+          spacing={1.75}
+          alignItems="center"
+          sx={{ p: { xs: 2.25, sm: 2.5 } }}
+        >
+          <Avatar
+            src={profile.photoDataUrl ?? undefined}
+            alt={fullName || t("profilePhoto")}
             sx={{
-              minHeight: 42,
-              borderColor: SOFT_BORDER,
-              borderRadius: 1,
+              width: 96,
+              height: 96,
+              bgcolor: PROFILE_TINT,
               color: PROFILE_GREEN,
-              fontSize: 13,
+              fontSize: 28,
               fontWeight: 600,
-              textTransform: "none",
-              "&:focus-visible": { outline: `3px solid ${FOCUS_GREEN}`, outlineOffset: 2 },
+              border: "3px solid #D9E7D1",
+              boxShadow: "0 0 0 2px #FFFFFF",
             }}
           >
-            {t("changePhoto")}
-          </Button>
-          <Button
-            onClick={onRemovePhoto}
-            disabled={!profile.photoDataUrl}
-            sx={{
-              minHeight: 42,
-              borderRadius: 1,
-              color: PROFILE_GREEN,
-              fontSize: 13,
-              fontWeight: 600,
-              textTransform: "none",
-              "&:focus-visible": { outline: `3px solid ${FOCUS_GREEN}`, outlineOffset: 2 },
+            {initials}
+          </Avatar>
+          <Box sx={{ textAlign: "center", minWidth: 0 }}>
+            <Typography
+              sx={{
+                color: PROFILE_GREEN,
+                fontSize: 18,
+                fontWeight: 700,
+                lineHeight: 1.35,
+                overflowWrap: "anywhere",
+              }}
+            >
+              {fullName || t("yourProfile")}
+            </Typography>
+            <Typography sx={{ mt: 0.5, color: MUTED_TEXT, fontSize: 12 }}>
+              {t("photoHint")}
+            </Typography>
+          </Box>
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept="image/jpeg,image/png"
+            disabled={!isEditing}
+            aria-label={t("changePhoto")}
+            onChange={(event) => {
+              onSelectPhoto(event.currentTarget.files?.[0] ?? null);
+              event.currentTarget.value = "";
             }}
-          >
-            {t("removePhoto")}
-          </Button>
+            style={{
+              position: "absolute",
+              width: 1,
+              height: 1,
+              overflow: "hidden",
+              clip: "rect(0, 0, 0, 0)",
+              clipPath: "inset(50%)",
+              whiteSpace: "nowrap",
+            }}
+          />
+          <Stack spacing={0.75} sx={{ width: "100%" }}>
+            <Button
+              variant="outlined"
+              startIcon={<CloudUploadOutlinedIcon />}
+              onClick={() => fileInputRef.current?.click()}
+              disabled={!isEditing}
+              sx={{
+                minHeight: 42,
+                borderColor: "#829782",
+                borderRadius: "8px",
+                color: PROFILE_GREEN,
+                fontSize: 13,
+                fontWeight: 600,
+                textTransform: "none",
+                "&:focus-visible": {
+                  outline: `3px solid ${FOCUS_GREEN}`,
+                  outlineOffset: 2,
+                },
+              }}
+            >
+              {t("changePhoto")}
+            </Button>
+            <Button
+              onClick={onRemovePhoto}
+              disabled={!isEditing || !profile.photoDataUrl}
+              sx={{
+                minHeight: 36,
+                borderRadius: 1,
+                color: PROFILE_GREEN,
+                fontSize: 13,
+                fontWeight: 600,
+                textTransform: "none",
+                "&:focus-visible": {
+                  outline: `3px solid ${FOCUS_GREEN}`,
+                  outlineOffset: 2,
+                },
+              }}
+            >
+              {t("removePhoto")}
+            </Button>
+          </Stack>
+          {photoError && (
+            <Typography
+              role="alert"
+              aria-live="polite"
+              sx={{ color: ERROR_RED, fontSize: 12, textAlign: "center" }}
+            >
+              {photoError}
+            </Typography>
+          )}
         </Stack>
-        {photoError && (
-          <Typography role="alert" aria-live="polite" sx={{ color: ERROR_RED, fontSize: 12 }}>
-            {photoError}
-          </Typography>
-        )}
       </Stack>
     </Paper>
   );

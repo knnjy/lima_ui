@@ -33,6 +33,7 @@ import type {
 } from "../../model/entities/HealthObservation";
 import { healthCatalogRepositoriesImpl } from "../../model/repositories/healthCatalogRepositoriesImpl";
 import { healthObservationRepositoriesImpl } from "../../model/repositories/healthObservationRepositoriesImpl";
+import dashboardContentBackground from "../../../../dashboard/presentation/assets/dashboard-content-background.png";
 
 type ApiRecord = Record<string, unknown>;
 type LoadStatus = "loading" | "ready" | "error";
@@ -288,7 +289,19 @@ export function HealthObservationsView() {
   };
 
   return (
-    <Stack spacing={2.5}>
+    <Stack
+      spacing={2.5}
+      sx={{
+        mx: { xs: -2, md: -4 },
+        mt: { xs: -2, md: -4 },
+        minHeight: "100%",
+        p: { xs: 2, md: 4 },
+        backgroundImage: `linear-gradient(rgba(247, 248, 242, 0.78), rgba(247, 248, 242, 0.88)), url(${dashboardContentBackground})`,
+        backgroundPosition: "center",
+        backgroundSize: "cover",
+        backgroundRepeat: "no-repeat",
+      }}
+    >
       <FarmOverviewBanner
         title="Health records"
         description="Monitor observations, treatments, and vaccinations across your farm."
@@ -388,9 +401,21 @@ export function HealthObservationsView() {
                 alignItems={{ xs: "stretch", sm: "center" }}
                 justifyContent="space-between"
                 spacing={1.5}
-                sx={{ px: 2, py: 1.5, borderBottom: 1, borderColor: "divider" }}
+                sx={{
+                  px: 2,
+                  py: 1.5,
+                  borderBottom: 1,
+                  borderColor: "primary.dark",
+                  bgcolor: "primary.main",
+                  color: "common.white",
+                }}
               >
-                <Typography variant="h6" component="h2" fontWeight={700}>
+                <Typography
+                  variant="h6"
+                  component="h2"
+                  fontWeight={700}
+                  color="common.white"
+                >
                   Observation records
                 </Typography>
                 <TextField
@@ -402,7 +427,12 @@ export function HealthObservationsView() {
                   }
                   SelectProps={{ native: true }}
                   inputProps={{ "aria-label": "Filter observations" }}
-                  sx={{ minWidth: 170 }}
+                  sx={{
+                    minWidth: 170,
+                    "& .MuiOutlinedInput-root": {
+                      bgcolor: "background.paper",
+                    },
+                  }}
                 >
                   <option value="all">All observations</option>
                   <option value="individual">Individual animals</option>
@@ -529,14 +559,29 @@ export function HealthObservationsView() {
                   alignItems={{ xs: "stretch", sm: "center" }}
                   justifyContent="space-between"
                   spacing={1}
-                  sx={{ px: 2, py: 1.5, borderBottom: 1, borderColor: "divider" }}
+                  sx={{
+                    px: 2,
+                    py: 1.5,
+                    borderBottom: 1,
+                    borderColor: "primary.dark",
+                    bgcolor: "primary.main",
+                    color: "common.white",
+                  }}
                 >
                   <Box>
-                    <Typography variant="h6" component="h2" fontWeight={700}>
+                    <Typography
+                      variant="h6"
+                      component="h2"
+                      fontWeight={700}
+                      color="common.white"
+                    >
                       {selectedObservation.target} · Observation{" "}
                       {selectedObservation.id}
                     </Typography>
-                    <Typography variant="body2" color="text.secondary">
+                    <Typography
+                      variant="body2"
+                      sx={{ color: "rgba(255,255,255,0.8)" }}
+                    >
                       Recorded by {selectedObservation.recordedBy}
                     </Typography>
                   </Box>
@@ -544,7 +589,12 @@ export function HealthObservationsView() {
                     variant="contained"
                     onClick={saveObservation}
                     disabled
-                    sx={{ alignSelf: { xs: "flex-start", sm: "center" } }}
+                    sx={{
+                      alignSelf: { xs: "flex-start", sm: "center" },
+                      bgcolor: "common.white",
+                      color: "primary.main",
+                      "&:hover": { bgcolor: "grey.100" },
+                    }}
                   >
                     Save observation
                   </Button>

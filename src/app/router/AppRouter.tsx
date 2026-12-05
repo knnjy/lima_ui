@@ -58,6 +58,10 @@ export default function AppRouter() {
         <Route path="health-records" element={<HealthObservationsView />} />
         <Route path="health-records/treatments-vaccinations" element={<VaccinationsTreatmentsView />} />
         <Route path="settings" element={<FarmProfileView />} />
+        <Route
+          path="settings/profile"
+          element={<ProfilePage workspaceLayout />}
+        />
       </Route>
       <Route path="/profile" element={<ProfilePage />} />
 

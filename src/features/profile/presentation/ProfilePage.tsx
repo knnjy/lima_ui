@@ -3,13 +3,18 @@ import i18n from "../../../app/localization/i18n";
 import { signOut } from "../../authentication/model/auth_model";
 import { UserProfileView } from "./view/UserProfileView";
 
+interface Props {
+  workspaceLayout?: boolean;
+}
+
 const translations = {
   en: {
     title: "User profile",
     subtitle: "Manage your personal information and preferences in one place.",
     profileBreadcrumb: "Account / User profile",
     yourFarms: "Your farms",
-    personalAccount: "PERSONAL ACCOUNT",
+    notifications: "Notifications",
+    personalAccount: "Personal account",
     profilePhoto: "Profile photo",
     yourProfile: "Your profile",
     photoHint: "JPG or PNG. Max 5 MB.",
@@ -22,6 +27,8 @@ const translations = {
       "Your personal details follow your account. Farm settings stay with each farm.",
     personalInformation: "Personal information",
     requiredFields: "* Required fields",
+    edit: "Edit",
+    notProvided: "N/A",
     firstName: "First name",
     lastName: "Last name",
     middleName: "Middle name (optional)",
@@ -37,18 +44,19 @@ const translations = {
     personalDetailsNote:
       "Your personal details help identify your account across your farms.",
     language: "Language",
-    timezone: "Philippine time · Fixed default",
+    timezone: "Time is fixed to Philippine time (UTC+08:00).",
     english: "English",
     filipino: "Filipino",
-    saveNote: "Changes apply to your profile across all farms.",
     cancel: "Cancel",
     save: "Save changes",
     requiredNamesMessage:
       "Please enter both your first name and your last name before saving.",
-    saved: "Profile changes saved in this preview.",
+    saved: "Profile changes saved.",
     storageError: "Profile storage issue: {{detail}}",
     storageWriteError: "Profile data could not be saved in this browser.",
     profileLoadError: "Profile could not be loaded: {{detail}}",
+    profileUpdateError: "Profile could not be updated: {{detail}}",
+    saving: "Saving...",
     loadingProfile: "Loading profile",
   },
   tl: {
@@ -57,7 +65,8 @@ const translations = {
       "Pamahalaan ang iyong personal na impormasyon at mga preference sa iisang lugar.",
     profileBreadcrumb: "Account / Profile ng user",
     yourFarms: "Mga bukid mo",
-    personalAccount: "PERSONAL NA ACCOUNT",
+    notifications: "Mga abiso",
+    personalAccount: "Personal na account",
     profilePhoto: "Larawan sa profile",
     yourProfile: "Iyong profile",
     photoHint: "JPG o PNG. Hanggang 5 MB.",
@@ -70,6 +79,8 @@ const translations = {
       "Nakasunod sa account mo ang personal na detalye. Nananatili sa bawat bukid ang mga setting nito.",
     personalInformation: "Personal na impormasyon",
     requiredFields: "* Mga kinakailangang field",
+    edit: "I-edit",
+    notProvided: "Wala",
     firstName: "Pangalan",
     lastName: "Apelyido",
     middleName: "Gitnang pangalan (opsyonal)",
@@ -85,18 +96,19 @@ const translations = {
     personalDetailsNote:
       "Tumutulong ang iyong personal na detalye na makilala ang account mo sa lahat ng bukid mo.",
     language: "Wika",
-    timezone: "Oras sa Pilipinas · Nakatakdang default",
+    timezone: "Nakatakda ang oras sa Pilipinas (UTC+08:00).",
     english: "Ingles",
     filipino: "Filipino",
-    saveNote: "Mailalapat ang mga pagbabago sa lahat ng bukid mo.",
     cancel: "Kanselahin",
     save: "I-save ang mga pagbabago",
     requiredNamesMessage:
       "Ilagay ang iyong pangalan at apelyido bago mag-save.",
-    saved: "Na-save ang mga pagbabago sa profile para sa preview na ito.",
+    saved: "Na-save ang mga pagbabago sa profile.",
     storageError: "Problema sa pag-save ng profile: {{detail}}",
     storageWriteError: "Hindi na-save ang profile sa browser na ito.",
     profileLoadError: "Hindi ma-load ang profile: {{detail}}",
+    profileUpdateError: "Hindi ma-update ang profile: {{detail}}",
+    saving: "Nagse-save...",
     loadingProfile: "Nilo-load ang profile",
   },
 } as const;
@@ -104,7 +116,7 @@ const translations = {
 i18n.addResourceBundle("en", "userProfile", translations.en, true, true);
 i18n.addResourceBundle("tl", "userProfile", translations.tl, true, true);
 
-export default function ProfilePage() {
+export default function ProfilePage({ workspaceLayout = false }: Props) {
   const navigate = useNavigate();
 
   const handleLogout = async () => {
@@ -113,5 +125,10 @@ export default function ProfilePage() {
     navigate("/login", { replace: true });
   };
 
-  return <UserProfileView onLogout={handleLogout} />;
+  return (
+    <UserProfileView
+      onLogout={handleLogout}
+      workspaceLayout={workspaceLayout}
+    />
+  );
 }

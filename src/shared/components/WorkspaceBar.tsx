@@ -1,6 +1,10 @@
-import NotificationsOutlinedIcon from "@mui/icons-material/NotificationsOutlined";
 import PersonOutlineIcon from "@mui/icons-material/PersonOutline";
-import { Avatar, Badge, Box, Button, IconButton, Typography } from "@mui/material";
+import {
+  Avatar,
+  Box,
+  Button,
+  Typography,
+} from "@mui/material";
 import { Link as RouterLink } from "react-router-dom";
 import { tokens } from "../theme/tokens";
 
@@ -8,9 +12,9 @@ const PROFILE_GREEN = "#193F2D";
 const WORKSPACE_BORDER = "#E1E7DC";
 const SOFT_BORDER = "#D9E3D4";
 const PROFILE_TINT = "#EEF3E8";
+const HOVER_TINT = "#E2EBDD";
 const MUTED_TEXT = "#626F60";
 const FOCUS_GREEN = "#708D36";
-const NOTIFICATION_AMBER = "#A5772D";
 
 export interface WorkspaceProfile {
   name: string;
@@ -22,19 +26,17 @@ export interface WorkspaceProfile {
 interface Props {
   breadcrumb: string;
   profile: WorkspaceProfile;
-  onClearNotifications: () => void;
-  hasNotifications: boolean;
   backHref?: string;
   backLabel?: string;
+  profileHref?: string;
 }
 
 export function WorkspaceBar({
   breadcrumb,
   profile,
-  onClearNotifications,
-  hasNotifications,
   backHref,
   backLabel,
+  profileHref = "/profile",
 }: Props) {
   return (
     <Box
@@ -92,50 +94,25 @@ export function WorkspaceBar({
         </Typography>
       </Box>
 
-      <Box sx={{ display: "flex", alignItems: "center", gap: { xs: 1, sm: 2 } }}>
-        <Typography
-          variant="caption"
-          sx={{ color: MUTED_TEXT, display: { xs: "none", sm: "block" } }}
-        >
-          Example data
-        </Typography>
-        <IconButton
-          size="small"
-          onClick={onClearNotifications}
-          aria-label="Notifications"
-          sx={{
-            color: PROFILE_GREEN,
-            "&:focus-visible": { outline: `3px solid ${FOCUS_GREEN}`, outlineOffset: 2 },
-          }}
-        >
-          <Badge
-            variant="dot"
-            invisible={!hasNotifications}
-            sx={{
-              "& .MuiBadge-badge": {
-                bgcolor: NOTIFICATION_AMBER,
-                width: 6,
-                height: 6,
-                minWidth: 6,
-              },
-            }}
-          >
-            <NotificationsOutlinedIcon sx={{ fontSize: 22 }} />
-          </Badge>
-        </IconButton>
+      <Box sx={{ display: "flex", alignItems: "center", gap: { xs: 0.75, sm: 1.5 } }}>
         <Button
           component={RouterLink}
-          to="/profile"
+          to={profileHref}
           aria-label={`Open profile${profile.name ? ` for ${profile.name}` : ""}`}
           sx={{
             display: "flex",
             alignItems: "center",
             gap: 1,
             minWidth: 0,
-            p: 0.5,
+            px: 1,
+            py: 0.5,
+            border: `1px solid ${SOFT_BORDER}`,
+            borderRadius: 999,
+            bgcolor: PROFILE_TINT,
             color: PROFILE_GREEN,
             textAlign: "left",
             textTransform: "none",
+            "&:hover": { bgcolor: HOVER_TINT },
             "&:focus-visible": { outline: `3px solid ${FOCUS_GREEN}`, outlineOffset: 2 },
           }}
         >

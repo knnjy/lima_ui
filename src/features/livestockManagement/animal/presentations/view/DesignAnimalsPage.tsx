@@ -18,6 +18,8 @@ import { FarmOverviewBanner } from "../../../presentations/components/FarmOvervi
 import { AnimalHealthReviewCard } from "../components/AnimalHealthReviewCard";
 import cattleImage from "../assets/cattle.png";
 import chickenImage from "../assets/chickens.png";
+import duckImage from "../assets/ducks.png";
+import goatImage from "../assets/goats.png";
 import pigImage from "../assets/pigs.png";
 import type { AnimalSpeciesCount } from "../../model/entities/Animal";
 import type { AnimalGroupSpeciesCount } from "../../../animalGroup/model/entities/AnimalGroup";
@@ -26,6 +28,7 @@ import {
   type SpeciesRecord,
 } from "../../model/entities/Species";
 import { tokens } from "../../../../../shared/theme/tokens";
+import dashboardContentBackground from "../../../../dashboard/presentation/assets/dashboard-content-background.png";
 
 interface AnimalType {
   key: string;
@@ -98,6 +101,12 @@ function getSpeciesImage(name: string) {
   if (/\b(chicken|chickens|poultry|hen|hens|rooster|roosters)\b/.test(species)) {
     return chickenImage;
   }
+  if (/\b(duck|ducks)\b/.test(species)) {
+    return duckImage;
+  }
+  if (/\b(goat|goats)\b/.test(species)) {
+    return goatImage;
+  }
   if (/\b(pig|pigs|swine|hog|hogs|boar|boars)\b/.test(species)) {
     return pigImage;
   }
@@ -109,6 +118,23 @@ function getSpeciesImage(name: string) {
   };
 
   return fallbackImages[species] ?? null;
+}
+
+function getSpeciesName(name: string, count: number): string {
+  const species = name.toLowerCase();
+  const speciesForms: Record<string, [string, string]> = {
+    cattle: ["cow", "cattle"],
+    chicken: ["chicken", "chickens"],
+    pig: ["pig", "pigs"],
+    swine: ["pig", "pigs"],
+    sheep: ["sheep", "sheep"],
+  };
+  const [singular, plural] = speciesForms[species] ?? [
+    species,
+    species.startsWith("species ") ? species : `${species}s`,
+  ];
+
+  return count === 1 ? singular : plural;
 }
 
 export function DesignAnimalsPage({
@@ -140,7 +166,10 @@ export function DesignAnimalsPage({
         mx: { xs: -2, md: -4 },
         mt: { xs: -2, md: -4 },
         minHeight: "100%",
-        bgcolor: "background.subtle",
+        backgroundImage: `linear-gradient(rgba(247, 248, 242, 0.78), rgba(247, 248, 242, 0.88)), url(${dashboardContentBackground})`,
+        backgroundPosition: "center",
+        backgroundSize: "cover",
+        backgroundRepeat: "no-repeat",
       }}
     >
       <FarmOverviewBanner
@@ -157,7 +186,7 @@ export function DesignAnimalsPage({
                   animalTypes.length === 1 ? "animal type" : "animal types"
                 }`
         }
-        minHeight={{ xs: 190, md: 210 }}
+        minHeight={{ xs: 160, md: 174 }}
         fullBleed={false}
         action={
           <Button
@@ -227,11 +256,13 @@ export function DesignAnimalsPage({
                 key={type.key}
                 variant="outlined"
                 sx={{
-                  borderRadius: 3,
+                  borderRadius: 2.5,
                   display: "flex",
                   flexDirection: "column",
                   overflow: "hidden",
                   bgcolor: "background.paper",
+                  borderColor: "#E3E9DF",
+                  boxShadow: "0 3px 12px rgba(22, 61, 41, 0.06)",
                 }}
               >
                 <CardActionArea
@@ -243,33 +274,54 @@ export function DesignAnimalsPage({
                     alignItems: "stretch",
                   }}
                 >
-                  {getSpeciesImage(type.name) ? (
+                  <Box sx={{ position: "relative" }}>
+                    {getSpeciesImage(type.name) ? (
+                      <Box
+                        component="img"
+                        src={getSpeciesImage(type.name) ?? undefined}
+                        alt={`${type.name} on a farm`}
+                        loading="lazy"
+                        sx={{
+                          display: "block",
+                          width: "100%",
+                          height: { xs: 210, md: 230 },
+                          objectFit: "cover",
+                        }}
+                      />
+                    ) : (
+                      <Box
+                        role="img"
+                        aria-label={`${type.name} icon`}
+                        sx={{
+                          height: { xs: 210, md: 230 },
+                          display: "grid",
+                          placeItems: "center",
+                          bgcolor: tokens.colors.background.subtle,
+                          color: "primary.main",
+                        }}
+                      >
+                        <PetsOutlinedIcon sx={{ fontSize: 56 }} />
+                      </Box>
+                    )}
                     <Box
-                      component="img"
-                      src={getSpeciesImage(type.name) ?? undefined}
-                      alt={`${type.name} on a farm`}
-                      loading="lazy"
                       sx={{
-                        width: "100%",
-                        height: 132,
-                        objectFit: "cover",
-                      }}
-                    />
-                  ) : (
-                    <Box
-                      role="img"
-                      aria-label={`${type.name} icon`}
-                      sx={{
-                        height: 132,
-                        display: "grid",
-                        placeItems: "center",
-                        bgcolor: tokens.colors.background.subtle,
+                        position: "absolute",
+                        top: 12,
+                        left: 12,
+                        px: 1,
+                        py: 0.45,
+                        borderRadius: 999,
+                        bgcolor: "rgba(255,255,255,0.94)",
                         color: "primary.main",
+                        fontSize: 8,
+                        fontWeight: 700,
+                        letterSpacing: 0.5,
+                        textTransform: "uppercase",
                       }}
                     >
-                      <PetsOutlinedIcon sx={{ fontSize: 56 }} />
+                      {type.name}
                     </Box>
-                  )}
+                  </Box>
                   <CardContent
                     sx={{
                       width: "100%",
@@ -280,38 +332,59 @@ export function DesignAnimalsPage({
                       "&:last-child": { pb: 2 },
                     }}
                   >
-                    <Typography variant="h6" component="h2" fontWeight={700}>
+                    <Typography
+                      variant="h5"
+                      component="h2"
+                      fontWeight={700}
+                      sx={{ color: "primary.main", fontFamily: "Georgia, serif" }}
+                    >
                       {type.name}
                     </Typography>
                     <Typography
                       variant="body2"
-                      color="text.secondary"
-                      sx={{ mt: 0.5 }}
+                      sx={{ mt: 0.65, color: "#657267", fontSize: 11 }}
                     >
-                      {type.animalCount}{" "}
-                      {type.animalCount === 1 ? "animal" : "animals"}
+                      {type.animalCount} {getSpeciesName(type.name, type.animalCount)}
                       {type.animalGroupCount > 0 &&
                         ` · ${type.animalGroupCount} ${
                           type.animalGroupCount === 1 ? "group" : "groups"
                         }`}
                     </Typography>
+                    <Stack
+                      direction="row"
+                      alignItems="center"
+                      spacing={0.75}
+                      sx={{ mt: 1.25, color: "#4A7448" }}
+                    >
+                      <Box
+                        aria-hidden="true"
+                        sx={{ width: 6, height: 6, borderRadius: "50%", bgcolor: "currentColor" }}
+                      />
+                      <Typography sx={{ fontSize: 9, fontWeight: 600 }}>
+                        Registered
+                      </Typography>
+                    </Stack>
                     <Box
                       sx={{
-                        mt: 2,
+                        mt: 1.25,
+                        minHeight: 40,
                         px: 1.5,
                         py: 1,
-                        border: 1,
-                        borderColor: "divider",
-                        borderRadius: 1.5,
-                        color: "primary.main",
+                        borderRadius: 1,
+                        bgcolor: "primary.main",
+                        color: "common.white",
                         display: "flex",
                         justifyContent: "center",
                         alignItems: "center",
                         gap: 0.75,
+                        transition: "background-color 150ms ease",
+                        ".MuiCardActionArea-root:hover &": {
+                          bgcolor: "primary.dark",
+                        },
                       }}
                     >
-                      <Typography variant="body2" fontWeight={700}>
-                        View {type.name.toLowerCase()}
+                      <Typography sx={{ fontSize: 10, fontWeight: 700 }}>
+                        View {getSpeciesName(type.name, 2)}
                       </Typography>
                       <ArrowForwardIcon fontSize="small" />
                     </Box>

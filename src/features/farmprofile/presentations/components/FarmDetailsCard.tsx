@@ -1,6 +1,5 @@
 
 import {
-  Box,
   Button,
   MenuItem,
   Paper,
@@ -18,8 +17,6 @@ const FIELD_BORDER = "#D9E3D4";
 
 interface Props {
   details: FarmDetailsDraft;
-  createdAt: string;
-  updatedAt: string;
   onUpdate: <K extends keyof FarmDetailsDraft>(
     field: K,
     value: FarmDetailsDraft[K],
@@ -42,29 +39,8 @@ const fieldSx = {
   },
 };
 
-const displayValue = (value: string | null | undefined) =>
-  value?.trim() || "N/A";
-
-const formatDate = (value: string | null | undefined) => {
-  if (!value) return "N/A";
-
-  const date = new Date(value);
-
-  if (Number.isNaN(date.getTime())) return "N/A";
-
-  return date.toLocaleString("en-PH", {
-    year: "numeric",
-    month: "long",
-    day: "numeric",
-    hour: "2-digit",
-    minute: "2-digit",
-  });
-};
-
 export function FarmDetailsCard({
   details,
-  createdAt,
-  updatedAt,
   onUpdate,
   onSave,
   onCancel,
@@ -114,58 +90,35 @@ export function FarmDetailsCard({
     }
   };
 
-  const renderField = (
-    label: string,
-    value: string | null | undefined,
-  ) => (
-    <Box>
-      <Typography
-        sx={{
-          color: MUTED_TEXT,
-          fontSize: 12,
-          fontWeight: 600,
-          mb: 0.75,
-        }}
-      >
-        {label}
-      </Typography>
-
-      <Typography
-        sx={{
-          fontSize: 14,
-          fontWeight: 500,
-          color: value?.trim() ? PROFILE_GREEN : MUTED_TEXT,
-          minHeight: 24,
-          overflowWrap: "anywhere",
-        }}
-      >
-        {displayValue(value)}
-      </Typography>
-    </Box>
-  );
-
   return (
     <Paper
       variant="outlined"
       sx={{
-        p: { xs: 2.25, sm: 3 },
+        p: 0,
         borderColor: FIELD_BORDER,
         borderRadius: "16px",
         boxShadow: "none",
+        overflow: "hidden",
       }}
     >
-      <Stack spacing={2.5}>
-        {/* Header */}
+      <Stack spacing={0}>
         <Stack
           direction="row"
           alignItems="center"
           justifyContent="space-between"
+          spacing={1}
+          sx={{
+            px: { xs: 2.25, sm: 3 },
+            py: 2,
+            bgcolor: "#EDF3E8",
+            borderBottom: `1px solid ${FIELD_BORDER}`,
+          }}
         >
           <Typography
             component="h2"
             sx={{
               color: PROFILE_GREEN,
-              fontSize: 20,
+              fontSize: 18,
               fontWeight: 700,
             }}
           >
@@ -177,11 +130,15 @@ export function FarmDetailsCard({
               variant="outlined"
               onClick={handleEdit}
               sx={{
-                borderColor: FIELD_BORDER,
+                borderColor: PROFILE_GREEN,
                 color: PROFILE_GREEN,
                 borderRadius: "8px",
                 fontWeight: 600,
                 textTransform: "none",
+                "&:hover": {
+                  borderColor: PROFILE_GREEN,
+                  bgcolor: "rgba(25, 63, 45, 0.06)",
+                },
               }}
             >
               Edit
@@ -189,185 +146,177 @@ export function FarmDetailsCard({
           )}
         </Stack>
 
-        {/* Farm Information */}
-        {isEditing ? (
-          <Stack
-            sx={{
-              display: "grid",
-              gridTemplateColumns: {
-                xs: "minmax(0, 1fr)",
-                sm: "repeat(2, minmax(0, 1fr))",
-              },
-              gap: "20px 16px",
-            }}
-          >
-            <TextField
-              required
-              label={t("farmName")}
-              value={details.name ?? ""}
-              onChange={(event) =>
-                onUpdate("name", event.currentTarget.value)
-              }
-              fullWidth
-              sx={fieldSx}
-            />
-
-            <TextField
-              select
-              label={t("farmStatus")}
-              value={details.status}
-              onChange={(event) => {
-                const value = event.target.value;
-                if (value === "Active" || value === "Inactive") {
-                  onUpdate("status", value);
-                }
-              }}
-              fullWidth
-              sx={fieldSx}
-            >
-              <MenuItem value="Active">{t("active")}</MenuItem>
-              <MenuItem value="Inactive">{t("inactive")}</MenuItem>
-            </TextField>
-
-            <TextField
-              required
-              label={t("province")}
-              value={details.province ?? ""}
-              onChange={(event) =>
-                onUpdate("province", event.currentTarget.value)
-              }
-              fullWidth
-              sx={fieldSx}
-            />
-
-            <TextField
-              required
-              label={t("cityMunicipality")}
-              value={details.city ?? ""}
-              onChange={(event) =>
-                onUpdate("city", event.currentTarget.value)
-              }
-              fullWidth
-              sx={fieldSx}
-            />
-
-            <TextField
-              label={t("addressOptional")}
-              value={details.address ?? ""}
-              onChange={(event) =>
-                onUpdate("address", event.currentTarget.value)
-              }
-              fullWidth
+        <Stack spacing={2.5} sx={{ p: { xs: 2.25, sm: 3 } }}>
+          {isEditing ? (
+            <Stack
               sx={{
-                ...fieldSx,
-                gridColumn: { xs: "auto", sm: "1 / -1" },
+                display: "grid",
+                gridTemplateColumns: {
+                  xs: "minmax(0, 1fr)",
+                  sm: "repeat(2, minmax(0, 1fr))",
+                },
+                gap: "20px 16px",
               }}
-            />
+            >
+              <TextField
+                required
+                label={t("farmName")}
+                value={details.name ?? ""}
+                onChange={(event) =>
+                  onUpdate("name", event.currentTarget.value)
+                }
+                fullWidth
+                sx={fieldSx}
+              />
 
-          </Stack>
-        ) : (
-          <Stack
-            sx={{
-              display: "grid",
-              gridTemplateColumns: {
-                xs: "minmax(0, 1fr)",
-                sm: "repeat(2, minmax(0, 1fr))",
-              },
-              gap: "24px 16px",
-            }}
-          >
-            {renderField(t("farmName"), details.name)}
+              <TextField
+                select
+                label={t("farmStatus")}
+                value={details.status}
+                onChange={(event) => {
+                  const value = event.target.value;
+                  if (value === "Active" || value === "Inactive") {
+                    onUpdate("status", value);
+                  }
+                }}
+                fullWidth
+                sx={fieldSx}
+              >
+                <MenuItem value="Active">{t("active")}</MenuItem>
+                <MenuItem value="Inactive">{t("inactive")}</MenuItem>
+              </TextField>
 
-            {renderField(t("farmStatus"), details.status)}
+              <TextField
+                required
+                label={t("province")}
+                value={details.province ?? ""}
+                onChange={(event) =>
+                  onUpdate("province", event.currentTarget.value)
+                }
+                fullWidth
+                sx={fieldSx}
+              />
 
-            {renderField(t("province"), details.province)}
-            {renderField(t("cityMunicipality"), details.city)}
+              <TextField
+                required
+                label={t("cityMunicipality")}
+                value={details.city ?? ""}
+                onChange={(event) =>
+                  onUpdate("city", event.currentTarget.value)
+                }
+                fullWidth
+                sx={fieldSx}
+              />
 
+              <TextField
+                label={t("addressOptional")}
+                value={details.address ?? ""}
+                onChange={(event) =>
+                  onUpdate("address", event.currentTarget.value)
+                }
+                fullWidth
+                sx={{
+                  ...fieldSx,
+                  gridColumn: { xs: "auto", sm: "1 / -1" },
+                }}
+              />
+            </Stack>
+          ) : (
+            <Stack
+              sx={{
+                display: "grid",
+                gridTemplateColumns: {
+                  xs: "minmax(0, 1fr)",
+                  sm: "repeat(2, minmax(0, 1fr))",
+                },
+                gap: "24px 16px",
+              }}
+            >
+              <TextField
+                label={t("farmName")}
+                value={details.name ?? ""}
+                InputProps={{ readOnly: true }}
+                fullWidth
+                sx={fieldSx}
+              />
+              <TextField
+                label={t("farmStatus")}
+                value={details.status}
+                InputProps={{ readOnly: true }}
+                fullWidth
+                sx={fieldSx}
+              />
+              <TextField
+                label={t("province")}
+                value={details.province ?? ""}
+                InputProps={{ readOnly: true }}
+                fullWidth
+                sx={fieldSx}
+              />
+              <TextField
+                label={t("cityMunicipality")}
+                value={details.city ?? ""}
+                InputProps={{ readOnly: true }}
+                fullWidth
+                sx={fieldSx}
+              />
+              <TextField
+                label={t("addressOptional")}
+                value={details.address ?? ""}
+                InputProps={{ readOnly: true }}
+                fullWidth
+                sx={{
+                  ...fieldSx,
+                  gridColumn: { xs: "auto", sm: "1 / -1" },
+                }}
+              />
+            </Stack>
+          )}
 
-          </Stack>
-        )}
-
-        {/* Farm Records - Always Read Only */}
-        <Box
-          sx={{
-            borderTop: `1px solid ${FIELD_BORDER}`,
-            pt: 2.5,
-          }}
-        >
-          <Typography
-            sx={{
-              color: PROFILE_GREEN,
-              fontSize: 15,
-              fontWeight: 700,
-              mb: 2,
-            }}
-          >
-            Farm Records
+          <Typography sx={{ color: MUTED_TEXT, fontSize: 13 }}>
+            {t("ownerDetailsOnly")}
           </Typography>
 
-          <Stack
-            sx={{
-              display: "grid",
-              gridTemplateColumns: {
-                xs: "minmax(0, 1fr)",
-                sm: "repeat(2, minmax(0, 1fr))",
-              },
-              gap: 2,
-            }}
-          >
-            {renderField("Created", formatDate(createdAt))}
-            {renderField("Last Updated", formatDate(updatedAt))}
-          </Stack>
-        </Box>
-
-        <Typography sx={{ color: MUTED_TEXT, fontSize: 13 }}>
-          {t("ownerDetailsOnly")}
-        </Typography>
-
-        {/* Edit Actions */}
-        {isEditing && (
-          <Stack
-            direction="row"
-            justifyContent="flex-end"
-            spacing={1.25}
-          >
-            <Button
-              onClick={handleCancel}
-              disabled={isSaving}
-              variant="outlined"
-              sx={{
-                minHeight: 44,
-                borderColor: FIELD_BORDER,
-                borderRadius: "8px",
-                color: PROFILE_GREEN,
-                fontWeight: 600,
-                textTransform: "none",
-              }}
-            >
-              {t("cancel")}
-            </Button>
-
-            {hasChanges && (
+          {isEditing && (
+            <Stack direction="row" justifyContent="flex-end" spacing={1.25}>
               <Button
-                onClick={handleSave}
+                onClick={handleCancel}
                 disabled={isSaving}
-                variant="contained"
+                variant="outlined"
                 sx={{
                   minHeight: 44,
+                  borderColor: FIELD_BORDER,
                   borderRadius: "8px",
-                  bgcolor: PROFILE_GREEN,
+                  color: PROFILE_GREEN,
                   fontWeight: 600,
                   textTransform: "none",
-                  "&:hover": {
-                    bgcolor: "#28563D",
-                  },
                 }}
               >
-                {isSaving ? "Saving..." : t("saveChanges")}
+                {t("cancel")}
               </Button>
-            )}
-          </Stack>
-        )}
+
+              {hasChanges && (
+                <Button
+                  onClick={handleSave}
+                  disabled={isSaving}
+                  variant="contained"
+                  sx={{
+                    minHeight: 44,
+                    borderRadius: "8px",
+                    bgcolor: PROFILE_GREEN,
+                    fontWeight: 600,
+                    textTransform: "none",
+                    "&:hover": {
+                      bgcolor: "#28563D",
+                    },
+                  }}
+                >
+                  {isSaving ? "Saving..." : t("saveChanges")}
+                </Button>
+              )}
+            </Stack>
+          )}
+        </Stack>
       </Stack>
     </Paper>
   );

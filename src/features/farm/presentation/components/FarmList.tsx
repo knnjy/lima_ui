@@ -50,13 +50,25 @@ export function FarmList({ farms, onOpen }: Props) {
         alignItems={{ xs: "stretch", sm: "center" }}
         justifyContent="space-between"
         gap={2}
-        sx={{ p: 2 }}
+        sx={{
+          p: 2,
+          bgcolor: "primary.main",
+          color: "common.white",
+        }}
       >
         <Box>
-          <Typography component="h2" variant="h6" fontWeight={700} color="primary.dark">
+          <Typography
+            component="h2"
+            variant="h6"
+            fontWeight={700}
+            color="common.white"
+          >
             All farms ({farms.length})
           </Typography>
-          <Typography variant="caption" color="text.secondary">
+          <Typography
+            variant="caption"
+            sx={{ color: "rgba(255,255,255,0.82)" }}
+          >
             {ownedCount} farms you own <Box component="span" sx={{ px: 0.5 }}>·</Box>
             {joinedCount} farms you joined
           </Typography>
@@ -67,7 +79,12 @@ export function FarmList({ farms, onOpen }: Props) {
           onChange={(event) => setSearch(event.target.value)}
           placeholder="Search your farms"
           aria-label="Search your farms"
-          sx={{ width: { xs: "100%", sm: 250 } }}
+          sx={{
+            width: { xs: "100%", sm: 250 },
+            bgcolor: "common.white",
+            borderRadius: 1.5,
+            "& .MuiOutlinedInput-root": { borderRadius: 1.5 },
+          }}
           InputProps={{
             startAdornment: (
               <InputAdornment position="start">

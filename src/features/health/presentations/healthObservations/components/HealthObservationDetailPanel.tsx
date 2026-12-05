@@ -1,3 +1,4 @@
+import EditOutlinedIcon from "@mui/icons-material/EditOutlined";
 import {
   Alert,
   Box,
@@ -5,14 +6,22 @@ import {
   Divider,
   Paper,
   Stack,
+  TextField,
   Typography,
 } from "@mui/material";
-import type { HealthObservationDetailApiResponse } from "../../../model/entities/HealthObservation";
+import { useEffect, useState } from "react";
+import type {
+  HealthObservationDetailApiResponse,
+  HealthObservationStatus,
+} from "../../../model/entities/HealthObservation";
 
 interface Props {
   observation: HealthObservationDetailApiResponse | null;
   loading: boolean;
   error: string | null;
+  statusError: string | null;
+  statusSaving: boolean;
+  onStatusChange: (status: HealthObservationStatus) => Promise<boolean>;
   onRetry: () => void;
 }
 
@@ -59,23 +68,59 @@ export function HealthObservationDetailPanel({
   observation,
   loading,
   error,
+  statusError,
+  statusSaving,
+  onStatusChange,
   onRetry,
 }: Props) {
+  const [editingStatus, setEditingStatus] = useState(false);
+  const [draftStatus, setDraftStatus] =
+    useState<HealthObservationStatus>("active");
+
+  useEffect(() => {
+    setEditingStatus(false);
+    if (observation) setDraftStatus(observation.status);
+  }, [observation?.observation_id, observation?.status]);
+
   const target =
     observation?.animal_name ??
     observation?.animal_group_name ??
     (observation?.animal_group_id ? "Animal group" : "Animal");
 
+  const saveStatus = async () => {
+    if (await onStatusChange(draftStatus)) setEditingStatus(false);
+  };
+
+  const cancelStatusEdit = () => {
+    if (observation) setDraftStatus(observation.status);
+    setEditingStatus(false);
+  };
+
   return (
     <Paper variant="outlined" sx={{ borderRadius: 3, overflow: "hidden" }}>
       <Stack
         spacing={0.25}
-        sx={{ px: 2, py: 1.5, borderBottom: 1, borderColor: "divider" }}
+        sx={{
+          px: 2,
+          py: 1.5,
+          borderBottom: 1,
+          borderColor: "primary.dark",
+          bgcolor: "primary.main",
+          color: "common.white",
+        }}
       >
-        <Typography variant="overline" color="text.secondary">
+        <Typography
+          variant="overline"
+          sx={{ color: "rgba(255,255,255,0.8)" }}
+        >
           Health observation
         </Typography>
-        <Typography variant="h6" component="h2" fontWeight={700}>
+        <Typography
+          variant="h6"
+          component="h2"
+          fontWeight={700}
+          color="common.white"
+        >
           {target}
         </Typography>
       </Stack>
@@ -120,13 +165,86 @@ export function HealthObservationDetailPanel({
                   observation.severity.slice(1)
                 }
               />
-              <DetailField
-                label="Status"
-                value={
-                  observation.status.charAt(0).toUpperCase() +
-                  observation.status.slice(1)
-                }
-              />
+              <Box>
+                <Stack
+                  direction="row"
+                  alignItems="center"
+                  justifyContent="space-between"
+                  sx={{ mb: 0.5 }}
+                >
+                  <Typography variant="caption" color="text.secondary">
+                    Status
+                  </Typography>
+                  {editingStatus ? (
+                    <Typography
+                      variant="caption"
+                      color="primary.main"
+                      fontWeight={700}
+                    >
+                      Editing status
+                    </Typography>
+                  ) : (
+                    <Button
+                      size="small"
+                      startIcon={<EditOutlinedIcon />}
+                      onClick={() => {
+                        setDraftStatus(observation.status);
+                        setEditingStatus(true);
+                      }}
+                      disabled={statusSaving}
+                    >
+                      Edit
+                    </Button>
+                  )}
+                </Stack>
+                {editingStatus ? (
+                  <Stack spacing={1}>
+                    <TextField
+                      select
+                      size="small"
+                      aria-label="Status"
+                      value={draftStatus}
+                      onChange={(event) =>
+                        setDraftStatus(
+                          event.target.value as HealthObservationStatus,
+                        )
+                      }
+                      SelectProps={{ native: true }}
+                      disabled={statusSaving}
+                      fullWidth
+                    >
+                      <option value="active">Active</option>
+                      <option value="recovering">Recovering</option>
+                      <option value="resolved">Resolved</option>
+                      <option value="died">Died</option>
+                    </TextField>
+                    <Stack direction="row" spacing={1}>
+                      <Button
+                        size="small"
+                        variant="contained"
+                        onClick={() => void saveStatus()}
+                        disabled={
+                          statusSaving || draftStatus === observation.status
+                        }
+                      >
+                        {statusSaving ? "Saving…" : "Save"}
+                      </Button>
+                      <Button
+                        size="small"
+                        onClick={cancelStatusEdit}
+                        disabled={statusSaving}
+                      >
+                        Cancel
+                      </Button>
+                    </Stack>
+                  </Stack>
+                ) : (
+                  <Typography variant="body2" fontWeight={600}>
+                    {observation.status.charAt(0).toUpperCase() +
+                      observation.status.slice(1)}
+                  </Typography>
+                )}
+              </Box>
               <DetailField
                 label="Affected count"
                 value={String(observation.affected_count)}
@@ -148,6 +266,8 @@ export function HealthObservationDetailPanel({
                 value={formatDateTime(observation.resolved_at)}
               />
             </Box>
+
+            {statusError && <Alert severity="error">{statusError}</Alert>}
 
             <Divider />
 

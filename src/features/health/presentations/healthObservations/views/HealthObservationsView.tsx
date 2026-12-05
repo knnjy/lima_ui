@@ -16,6 +16,8 @@ import { FarmOverviewBanner } from "../../../../livestockManagement/presentation
 import type {
   HealthObservationApiRecord,
   HealthObservationDetailApiResponse,
+  HealthObservationStatus,
+  HealthObservationStatusUpdate,
 } from "../../../model/entities/HealthObservation";
 import type { SymptomCatalogResponse } from "../../../model/entities/HealthCatalog";
 import type { AnimalCatalogItem } from "../../../../livestockManagement/animal/model/entities/Animal";
@@ -28,6 +30,7 @@ import { HealthObservationDetailPanel } from "../components/HealthObservationDet
 import { HealthObservationEmptyState } from "../components/HealthObservationEmptyState";
 import { HealthObservationList } from "../components/HealthObservationList";
 import { HealthRecordTabs } from "../components/HealthRecordTabs";
+import dashboardContentBackground from "../../../../dashboard/presentation/assets/dashboard-content-background.png";
 
 type LoadStatus = "loading" | "ready" | "error";
 
@@ -43,6 +46,8 @@ export function HealthObservationsView() {
   const [detailLoading, setDetailLoading] = useState(false);
   const [detailError, setDetailError] = useState<string | null>(null);
   const [detailRetry, setDetailRetry] = useState(0);
+  const [statusSaving, setStatusSaving] = useState(false);
+  const [statusError, setStatusError] = useState<string | null>(null);
   const [addOpen, setAddOpen] = useState(false);
   const [saving, setSaving] = useState(false);
   const [addError, setAddError] = useState<string | null>(null);
@@ -183,10 +188,67 @@ export function HealthObservationsView() {
   }, [farmId, selectedObservationId, detailRetry]);
 
   const selectObservation = (observationId: string) => {
+    if (statusSaving) return;
     setObservationDetail(null);
     setDetailError(null);
+    setStatusError(null);
     setDetailLoading(true);
     setSelectedObservationId(observationId);
+  };
+
+  const updateObservationStatus = async (
+    status: HealthObservationStatus,
+  ): Promise<boolean> => {
+    if (!farmId || !selectedObservationId) return false;
+    if (status === observationDetail?.status) return true;
+
+    const observationId = selectedObservationId;
+    const payload: HealthObservationStatusUpdate = { status };
+    setStatusSaving(true);
+    setStatusError(null);
+    try {
+      const updated =
+        await healthObservationRepositoriesImpl.updateObservationStatus(
+          farmId,
+          observationId,
+          payload,
+        );
+      const updatedStatus = updated?.status ?? status;
+
+      setObservationDetail((current) =>
+        current?.observation_id === observationId
+          ? {
+              ...current,
+              ...(updated ?? {}),
+              status: updatedStatus,
+              resolved_at: updated ? updated.resolved_at : current.resolved_at,
+            }
+          : current,
+      );
+      setObservations((current) =>
+        current.map((observation) =>
+          observation.observation_id === observationId
+            ? {
+                ...observation,
+                status: updatedStatus,
+                resolved_at: updated
+                  ? updated.resolved_at
+                  : observation.resolved_at,
+              }
+            : observation,
+        ),
+      );
+      return true;
+    } catch (error) {
+      setStatusError(
+        error instanceof Error
+          ? error.message
+          : "We couldn't update the observation status.",
+      );
+      return false;
+    } finally {
+      setStatusSaving(false);
+    }
   };
 
   const createObservation = async (event: FormEvent<HTMLFormElement>) => {
@@ -248,7 +310,20 @@ export function HealthObservationsView() {
   };
 
   return (
-    <Stack spacing={2.5} useFlexGap>
+    <Stack
+      spacing={2.5}
+      useFlexGap
+      sx={{
+        mx: { xs: -2, md: -4 },
+        mt: { xs: -2, md: -4 },
+        minHeight: "100%",
+        p: { xs: 2, md: 4 },
+        backgroundImage: `linear-gradient(rgba(247, 248, 242, 0.78), rgba(247, 248, 242, 0.88)), url(${dashboardContentBackground})`,
+        backgroundPosition: "center",
+        backgroundSize: "cover",
+        backgroundRepeat: "no-repeat",
+      }}
+    >
       <FarmOverviewBanner
         title="Health observations"
         titleComponent="h1"
@@ -317,6 +392,9 @@ export function HealthObservationsView() {
                 observation={observationDetail}
                 loading={detailLoading}
                 error={detailError}
+                statusError={statusError}
+                statusSaving={statusSaving}
+                onStatusChange={updateObservationStatus}
                 onRetry={() => setDetailRetry((current) => current + 1)}
               />
             )}
@@ -358,6 +436,7 @@ export function HealthObservationsView() {
                 value={targetId}
                 onChange={(event) => setTargetId(event.target.value)}
                 SelectProps={{ native: true }}
+                InputLabelProps={{ shrink: true }}
               >
                 <option value="" disabled>
                   {optionsLoading ? "Loading..." : "Select a target"}
@@ -395,6 +474,7 @@ export function HealthObservationsView() {
                 value={symptomId}
                 onChange={(event) => setSymptomId(event.target.value)}
                 SelectProps={{ native: true }}
+                InputLabelProps={{ shrink: true }}
               >
                 <option value="" disabled>
                   {optionsLoading ? "Loading..." : "Select a symptom"}

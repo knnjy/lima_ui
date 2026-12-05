@@ -38,6 +38,7 @@ import { supabaseSpeciesRepository } from "../../model/repositories/supabaseSpec
 import { AnimalFormDialog } from "../components/AnimalFormDialog";
 import { WeightHistoryCard } from "../../../presentations/components/WeightHistoryCard";
 import { VaccinationHistoryCard } from "../../../presentations/components/VaccinationHistoryCard";
+import dashboardContentBackground from "../../../../dashboard/presentation/assets/dashboard-content-background.png";
 
 type LoadStatus = "loading" | "ready" | "error" | "notFound";
 
@@ -210,8 +211,8 @@ export function AnimalRecordView() {
       }
 
       setAnimal(response.data);
-      setHistory(response.history);
-      setVaccinations(response.vaccinations);
+      setHistory(response.history ?? []);
+      setVaccinations(response.vaccinations ?? []);
       try {
         setSpecies(await supabaseSpeciesRepository.getSpecies());
       } catch {
@@ -354,7 +355,28 @@ export function AnimalRecordView() {
   const updatedAt = formatDateTime(animal?.updated_at);
 
   return (
-    <Stack spacing={2} sx={{ maxWidth: 1180, mx: "auto", pb: 2 }}>
+    <Box
+      sx={{
+        mx: { xs: -2, md: -4 },
+        mt: { xs: -2, md: -4 },
+        minHeight: "100%",
+        backgroundImage: `linear-gradient(rgba(247, 248, 242, 0.78), rgba(247, 248, 242, 0.88)), url(${dashboardContentBackground})`,
+        backgroundPosition: "center",
+        backgroundSize: "cover",
+        backgroundRepeat: "no-repeat",
+      }}
+    >
+      <Stack
+        spacing={2}
+        sx={{
+          width: "100%",
+          maxWidth: { xs: "100%", md: 1244 },
+          mx: "auto",
+          px: { xs: 2, md: 4 },
+          pt: { xs: 2, md: 4 },
+          pb: 2,
+        }}
+      >
       <Button
         startIcon={<ArrowBackIcon />}
         onClick={goBack}
@@ -461,34 +483,47 @@ export function AnimalRecordView() {
             </Button>
           </Stack>
 
-          <Paper variant="outlined" sx={{ p: { xs: 2, sm: 2.5 }, borderRadius: 3 }}>
+          <Paper
+            variant="outlined"
+            sx={{
+              p: { xs: 2, sm: 2.5 },
+              borderRadius: 3,
+              overflow: "hidden",
+            }}
+          >
             <Stack
               direction="row"
               justifyContent="space-between"
-              alignItems="flex-start"
-              sx={{ mb: 1.5 }}
+              alignItems="center"
+              sx={{
+                mx: { xs: -2, sm: -2.5 },
+                mt: { xs: -2, sm: -2.5 },
+                mb: 2,
+                px: { xs: 2, sm: 2.5 },
+                py: 1.5,
+                bgcolor: "primary.main",
+                color: "common.white",
+              }}
             >
-              <Box>
-                <Typography variant="h6" component="h2" fontWeight={700}>
-                  Animal Details
-                </Typography>
-                <Typography variant="body2" color="text.secondary">
-                  Identity &amp; registration
-                </Typography>
-              </Box>
+              <Typography variant="h6" component="h2" fontWeight={700}>
+                Animal Details
+              </Typography>
               {currentStatus && (
                 <Chip
                   size="small"
                   label={currentStatus}
                   sx={{
-                    bgcolor: tokens.colors.background.subtle,
-                    color: tokens.colors.accent.green,
+                    bgcolor: "common.white",
+                    color: "primary.main",
                     border: 0,
                     fontWeight: 600,
                   }}
                 />
               )}
             </Stack>
+            <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
+              Identity &amp; registration
+            </Typography>
             <Box
               sx={{
                 display: "grid",
@@ -541,14 +576,31 @@ export function AnimalRecordView() {
             )}
           </Paper>
 
-          <Paper variant="outlined" sx={{ p: 2.5, borderRadius: 3 }}>
+          <Paper
+            variant="outlined"
+            sx={{ p: 2.5, borderRadius: 3, overflow: "hidden" }}
+          >
             <Stack
               direction={{ xs: "column", sm: "row" }}
               justifyContent="space-between"
               alignItems={{ xs: "stretch", sm: "center" }}
               spacing={1.5}
+              sx={{
+                mx: -2.5,
+                mt: -2.5,
+                mb: 2.5,
+                px: 2.5,
+                py: 1.5,
+                bgcolor: "primary.main",
+                color: "common.white",
+              }}
             >
-              <Typography variant="h6" component="h2" fontWeight={700}>
+              <Typography
+                variant="h6"
+                component="h2"
+                fontWeight={700}
+                color="common.white"
+              >
                 {animalName} · Lifecycle history
               </Typography>
               <Button
@@ -559,6 +611,14 @@ export function AnimalRecordView() {
                   setEventForm(createInitialLifecycleEventForm());
                   setEventFormError(null);
                   setAddEventOpen(true);
+                }}
+                sx={{
+                  color: "common.white",
+                  borderColor: "rgba(255,255,255,0.65)",
+                  "&:hover": {
+                    borderColor: "common.white",
+                    bgcolor: "rgba(255,255,255,0.1)",
+                  },
                 }}
               >
                 Add event
@@ -651,6 +711,7 @@ export function AnimalRecordView() {
                 required
                 select
                 label="Event type"
+                InputLabelProps={{ shrink: true }}
                 value={eventForm.event_type}
                 SelectProps={{ native: true }}
                 onChange={(event) => {
@@ -725,6 +786,7 @@ export function AnimalRecordView() {
         onClose={() => setEditOpen(false)}
         onSaved={load}
       />
-    </Stack>
+      </Stack>
+    </Box>
   );
 }

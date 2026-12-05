@@ -16,6 +16,7 @@ import {
   Tooltip,
   Typography,
 } from "@mui/material";
+import limaLogo from "../../../shared/assets/lima-logo.png";
 import type { AppLayoutViewModel } from "../useAppLayoutViewModel";
 import { AppSidebarNavItem } from "./AppSidebarNavItem";
 
@@ -62,17 +63,32 @@ export function AppSidebar({ vm }: { vm: AppLayoutViewModel }) {
         }}
       >
         {!vm.sidebarCollapsed && (
-          <Typography
-            variant="h6"
+          <Box
             sx={{
-              fontWeight: 700,
-              fontSize: 27,
-              color: "primary.main",
-              letterSpacing: -0.5,
+              display: "flex",
+              alignItems: "center",
+              gap: 0.75,
             }}
           >
-            LiMa
-          </Typography>
+            <Box
+              component="img"
+              src={limaLogo}
+              alt=""
+              aria-hidden="true"
+              sx={{ width: 36, height: 36, objectFit: "contain", flex: "none" }}
+            />
+            <Typography
+              variant="h6"
+              sx={{
+                fontWeight: 700,
+                fontSize: 27,
+                color: "primary.main",
+                letterSpacing: -0.5,
+              }}
+            >
+              LiMa
+            </Typography>
+          </Box>
         )}
         <IconButton
           size="small"

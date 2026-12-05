@@ -44,7 +44,9 @@ function formatErrorDetail(detail: unknown): string | undefined {
   return messages.length > 0 ? messages.join("; ") : undefined;
 }
 
-const baseUrl = (import.meta.env.VITE_API_URL ?? '/api').replace(/\/$/, '');
+const baseUrl = (
+  import.meta.env.DEV ? '/api' : (import.meta.env.VITE_API_URL ?? '/api')
+).replace(/\/$/, '');
 
 async function request<T>(
   path: string,

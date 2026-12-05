@@ -32,13 +32,24 @@ function mapGender(value: string | null): ProfileGender {
   if (
     normalized === "prefer-not-to-say" ||
     normalized === "prefer not to say"
-  ) return "prefer-not-to-say";
+  ) {
+    return "prefer-not-to-say";
+  }
   return "";
 }
 
 function mapLanguage(value: string | null | undefined): ProfileLanguage {
   return value?.trim().toLowerCase().startsWith("tl") ? "tl" : "en";
 }
+
+const personalInformationFields = [
+  "firstName",
+  "lastName",
+  "middleName",
+  "suffix",
+  "birthDate",
+  "gender",
+] as const satisfies readonly (keyof UserProfileData)[];
 
 function downscalePhoto(file: File): Promise<string> {
   const objectUrl = URL.createObjectURL(file);
@@ -92,7 +103,10 @@ export function useUserProfileViewModel(
     initialRead.ok ? null : initialRead.message,
   );
   const [savedConfirmation, setSavedConfirmation] = useState(false);
-  const [hasNotifications, setHasNotifications] = useState(true);
+  const [profileUpdateError, setProfileUpdateError] = useState<string | null>(
+    null,
+  );
+  const [isSaving, setIsSaving] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -112,12 +126,12 @@ export function useUserProfileViewModel(
         const localProfile =
           initialRead.ok && initialRead.value
             ? initialRead.value
-            : emptyUserProfile(
-                mapLanguage(response.preferences?.language_code),
-              );
+            : emptyUserProfile(mapLanguage(response.preferences?.language_code));
         const apiProfile: UserProfileData = {
-          firstName: response.profile?.first_name?.trim() ?? localProfile.firstName,
-          lastName: response.profile?.last_name?.trim() ?? localProfile.lastName,
+          firstName:
+            response.profile?.first_name?.trim() ?? localProfile.firstName,
+          lastName:
+            response.profile?.last_name?.trim() ?? localProfile.lastName,
           middleName:
             response.profile?.middle_name?.trim() ?? localProfile.middleName,
           suffix: response.profile?.suffix?.trim() ?? localProfile.suffix,
@@ -138,9 +152,7 @@ export function useUserProfileViewModel(
       } catch (error) {
         if (!active) return;
         setLoadError(
-          error instanceof Error
-            ? error.message
-            : t("profileLoadError"),
+          error instanceof Error ? error.message : "Profile could not be loaded.",
         );
       } finally {
         if (active) setIsLoading(false);
@@ -161,6 +173,7 @@ export function useUserProfileViewModel(
     setShowRequiredError(false);
     setBirthDateError(false);
     setStorageError(null);
+    setProfileUpdateError(null);
     setSavedConfirmation(false);
   };
 
@@ -201,7 +214,9 @@ export function useUserProfileViewModel(
     publishUserProfilePreview({ ...savedProfile, photoDataUrl: null });
   };
 
-  const save = () => {
+  const save = async (): Promise<boolean> => {
+    if (isSaving) return false;
+
     const normalized: UserProfileData = {
       ...draft,
       firstName: draft.firstName.trim(),
@@ -217,18 +232,45 @@ export function useUserProfileViewModel(
     setBirthDateError(hasFutureBirthDate);
     setSavedConfirmation(false);
     setStorageError(null);
+    setProfileUpdateError(null);
 
-    if (missingRequiredName || hasFutureBirthDate) return;
+    if (missingRequiredName || hasFutureBirthDate) return false;
 
-    const result = writeUserProfile(normalized);
-    if (!result.ok) {
-      setStorageError(result.message || t("storageWriteError"));
-      return;
+    const hasPersonalChanges = personalInformationFields.some(
+      (field) => normalized[field] !== savedProfile[field],
+    );
+    setIsSaving(true);
+
+    try {
+      if (hasPersonalChanges) {
+        await profileRepositoriesImpl.updateProfile({
+          first_name: normalized.firstName,
+          last_name: normalized.lastName,
+          middle_name: normalized.middleName || null,
+          suffix: normalized.suffix || null,
+          birth_date: normalized.birthDate || null,
+          gender: normalized.gender || null,
+        });
+      }
+
+      const result = writeUserProfile(normalized);
+      if (!result.ok) {
+        setStorageError(result.message || t("storageWriteError"));
+        return false;
+      }
+
+      setSavedProfile(normalized);
+      setDraft(normalized);
+      setSavedConfirmation(true);
+      return true;
+    } catch (error) {
+      setProfileUpdateError(
+        error instanceof Error ? error.message : t("profileUpdateError"),
+      );
+      return false;
+    } finally {
+      setIsSaving(false);
     }
-
-    setSavedProfile(normalized);
-    setDraft(normalized);
-    setSavedConfirmation(true);
   };
 
   const cancel = () => {
@@ -237,17 +279,23 @@ export function useUserProfileViewModel(
     setBirthDateError(false);
     setPhotoError(null);
     setStorageError(null);
+    setProfileUpdateError(null);
     setSavedConfirmation(false);
     void i18n.changeLanguage(savedProfile.language);
     publishUserProfilePreview(savedProfile);
     if (fileInputRef.current) fileInputRef.current.value = "";
   };
 
-  const fullName = [draft.firstName, draft.middleName, draft.lastName, draft.suffix]
+  const fullName = [
+    savedProfile.firstName,
+    savedProfile.middleName,
+    savedProfile.lastName,
+    savedProfile.suffix,
+  ]
     .map((part) => part.trim())
     .filter(Boolean)
     .join(" ");
-  const initials = `${draft.firstName.trim().charAt(0)}${draft.lastName
+  const initials = `${savedProfile.firstName.trim().charAt(0)}${savedProfile.lastName
     .trim()
     .charAt(0)}`.toUpperCase();
 
@@ -258,7 +306,8 @@ export function useUserProfileViewModel(
     fullName,
     initials,
     savedConfirmation,
-    hasNotifications,
+    profileUpdateError,
+    isSaving,
     showRequiredError,
     firstNameError: showRequiredError && !draft.firstName.trim(),
     lastNameError: showRequiredError && !draft.lastName.trim(),
@@ -267,7 +316,6 @@ export function useUserProfileViewModel(
     storageError,
     fileInputRef,
     onLogout,
-    clearNotifications: () => setHasNotifications(false),
     updateField,
     changeLanguage,
     selectPhoto,

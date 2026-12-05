@@ -14,8 +14,6 @@ import {
 } from "@mui/material";
 import { useEffect, useState, type FormEvent } from "react";
 import type { AnimalRecord } from "../../model/entities/Animal";
-import type { AnimalGroupRecord } from "../../../animalGroup/model/entities/AnimalGroup";
-import { supabaseAnimalGroupRepository } from "../../../animalGroup/model/repositories/supabaseAnimalGroupRepository";
 import type { SpeciesRecord } from "../../model/entities/Species";
 import { supabaseSpeciesRepository } from "../../model/repositories/supabaseSpeciesRepository";
 import {
@@ -33,13 +31,6 @@ interface Props {
   onClose: () => void;
   onSaved: () => Promise<void>;
 }
-
-interface AnimalGroupOption {
-  id: string;
-  name: string;
-}
-
-const ANIMAL_GROUPS_PAGE_SIZE = 10;
 
 function getInitialForm(animal?: AnimalRecord): AnimalFormValues {
   return {
@@ -61,20 +52,6 @@ function readText(value: unknown): string | null {
   return text || null;
 }
 
-function getAnimalGroupOptions(groups: AnimalGroupRecord[]): AnimalGroupOption[] {
-  return groups.flatMap((group) => {
-    const id = readText(group.animal_group_id) ?? readText(group.id);
-    if (!id) return [];
-
-    return [
-      {
-        id,
-        name: readText(group.group_name) ?? `Group ${id}`,
-      },
-    ];
-  });
-}
-
 export function AnimalFormDialog({
   open,
   farmId,
@@ -84,11 +61,8 @@ export function AnimalFormDialog({
   onClose,
   onSaved,
 }: Props) {
-  const [groupLoadError, setGroupLoadError] = useState<string | null>(null);
   const [speciesOptions, setSpeciesOptions] = useState<SpeciesRecord[]>([]);
-  const [groupOptions, setGroupOptions] = useState<AnimalGroupOption[]>([]);
   const [speciesLoading, setSpeciesLoading] = useState(false);
-  const [groupsLoading, setGroupsLoading] = useState(false);
   const [form, setForm] = useState(() => getInitialForm(animal));
   const { saving, formError, saveAnimal, clearError, reportError } =
     useAnimalFormViewModel({ mode, farmId, animalId, onSaved, onClose });
@@ -97,7 +71,6 @@ export function AnimalFormDialog({
     if (open) {
       setForm(getInitialForm(animal));
       clearError();
-      setGroupLoadError(null);
     }
   }, [animal, clearError, open]);
 
@@ -138,55 +111,6 @@ export function AnimalFormDialog({
       active = false;
     };
   }, [mode, open, reportError]);
-
-  useEffect(() => {
-    if (!open) return;
-    let active = true;
-    setGroupsLoading(true);
-    void (async () => {
-      const firstPage = await supabaseAnimalGroupRepository.getMyAnimalGroups(
-        farmId,
-        1,
-        ANIMAL_GROUPS_PAGE_SIZE,
-      );
-      const remainingPages = await Promise.all(
-        Array.from(
-          { length: Math.max(0, firstPage.meta.total_pages - 1) },
-          (_, index) =>
-            supabaseAnimalGroupRepository.getMyAnimalGroups(
-              farmId,
-              index + 2,
-              ANIMAL_GROUPS_PAGE_SIZE,
-            ),
-        ),
-      );
-      return [
-        ...firstPage.data,
-        ...remainingPages.flatMap((page) => page.data),
-      ];
-    })()
-      .then((groups) => {
-        if (active) {
-          setGroupOptions(getAnimalGroupOptions(groups));
-          setGroupLoadError(null);
-        }
-      })
-      .catch((error: unknown) => {
-        if (active) {
-          setGroupLoadError(
-            error instanceof Error
-              ? error.message
-              : "We couldn't load animal groups.",
-          );
-        }
-      })
-      .finally(() => {
-        if (active) setGroupsLoading(false);
-      });
-    return () => {
-      active = false;
-    };
-  }, [farmId, open]);
 
   const submitForm = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -239,12 +163,6 @@ export function AnimalFormDialog({
         <DialogContent sx={{ px: { xs: 2.5, sm: 4 }, pt: 2 }}>
           <Stack spacing={2}>
             {formError && <Alert severity="error">{formError}</Alert>}
-            {groupLoadError && (
-              <Alert severity="warning">
-                Animal groups could not be loaded. You can still save the animal
-                without assigning a group.
-              </Alert>
-            )}
             <Box
               sx={{
                 display: "grid",
@@ -311,62 +229,6 @@ export function AnimalFormDialog({
                   <option value="female">Female</option>
                   <option value="male">Male</option>
                 </TextField>
-              </Stack>
-              <Stack spacing={0.75}>
-                <Typography
-                  component="label"
-                  htmlFor="animal-group"
-                  variant="body2"
-                  fontWeight={500}
-                >
-                  Animal group (optional)
-                </Typography>
-                <TextField
-                  id="animal-group"
-                  fullWidth
-                  size="small"
-                  select
-                  SelectProps={{ native: true }}
-                  value={form.animal_group_id}
-                  disabled={groupsLoading || groupOptions.length === 0}
-                  onChange={(event) =>
-                    setForm((current) => ({
-                      ...current,
-                      animal_group_id: event.target.value,
-                    }))
-                  }
-                >
-                  <option value="">Select an animal group</option>
-                  {groupOptions.map((group) => (
-                    <option key={group.id} value={group.id}>
-                      {group.name}
-                    </option>
-                  ))}
-                </TextField>
-              </Stack>
-              <Stack spacing={0.75}>
-                <Typography
-                  component="label"
-                  htmlFor="animal-breed"
-                  variant="body2"
-                  fontWeight={500}
-                >
-                  Breed ID (optional)
-                </Typography>
-                <TextField
-                  id="animal-breed"
-                  fullWidth
-                  size="small"
-                  type="number"
-                  placeholder="Breed ID"
-                  value={form.breed_id}
-                  onChange={(event) =>
-                    setForm((current) => ({
-                      ...current,
-                      breed_id: event.target.value,
-                    }))
-                  }
-                />
               </Stack>
               <Stack spacing={0.75}>
                 <Typography

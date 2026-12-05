@@ -147,27 +147,48 @@ export function WeightHistoryCard({ target, targetName }: Props) {
   };
 
   return (
-    <Paper variant="outlined" sx={{ p: 2.5, borderRadius: 3 }}>
-      <Stack spacing={1.5}>
-        <Stack
-          direction={{ xs: "column", sm: "row" }}
-          justifyContent="space-between"
-          alignItems={{ xs: "stretch", sm: "center" }}
-          spacing={1}
+    <Paper
+      variant="outlined"
+      sx={{ p: 0, borderRadius: 3, overflow: "hidden" }}
+    >
+      <Stack
+        direction={{ xs: "column", sm: "row" }}
+        justifyContent="space-between"
+        alignItems={{ xs: "stretch", sm: "center" }}
+        spacing={1}
+        sx={{
+          px: 2.5,
+          py: 1.5,
+          bgcolor: "primary.main",
+          color: "common.white",
+        }}
+      >
+        <Box>
+          <Typography
+            variant="h6"
+            component="h2"
+            fontWeight={700}
+            color="common.white"
+          >
+            Weight history (kg)
+          </Typography>
+          <Typography variant="body2" sx={{ color: "rgba(255,255,255,0.8)" }}>
+            {meta.total} {meta.total === 1 ? "record" : "records"}
+          </Typography>
+        </Box>
+        <Button
+          variant="contained"
+          onClick={openCreateDialog}
+          sx={{
+            bgcolor: "common.white",
+            color: "primary.main",
+            "&:hover": { bgcolor: "grey.100" },
+          }}
         >
-          <Box>
-            <Typography variant="h6" component="h2" fontWeight={700}>
-              Weight history (kg)
-            </Typography>
-            <Typography variant="body2" color="text.secondary">
-              {meta.total} {meta.total === 1 ? "record" : "records"}
-            </Typography>
-          </Box>
-          <Button variant="contained" onClick={openCreateDialog}>
-            Add weight
-          </Button>
-        </Stack>
-
+          Add weight
+        </Button>
+      </Stack>
+      <Stack spacing={1.5} sx={{ p: 2.5 }}>
         {loading && (
           <Stack direction="row" spacing={1.5} alignItems="center" role="status">
             <CircularProgress size={18} />

@@ -12,6 +12,10 @@ export type HealthObservationStatus =
   | "resolved"
   | "died";
 
+export interface HealthObservationStatusUpdate {
+  status: HealthObservationStatus;
+}
+
 export interface HealthObservationSymptomCreate {
   symptom_id: string;
   notes?: string | null;

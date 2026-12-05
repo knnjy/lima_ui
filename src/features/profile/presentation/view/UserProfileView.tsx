@@ -2,24 +2,23 @@ import {
   Alert,
   Box,
   CircularProgress,
-  Paper,
   Stack,
   Typography,
 } from "@mui/material";
 import type { FormEvent } from "react";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { AccountLayout } from "../../../../app/layout/Account";
 import { WorkspaceBar } from "../../../../shared/components/WorkspaceBar";
 import { tokens } from "../../../../shared/theme/tokens";
 import { LanguageCard } from "../components/LanguageCard";
 import { PersonalInformationCard } from "../components/PersonalInformationCard";
-import { ProfileActionsBar } from "../components/ProfileActionsBar";
 import { ProfileIdentityCard } from "../components/ProfileIdentityCard";
 import { useUserProfileViewModel } from "../viewmodel/useUserProfileViewModel";
+import dashboardBackdrop from "../../../dashboard/presentation/assets/dashboard-content-background.png";
 
 const PROFILE_GREEN = "#193F2D";
 const MUTED_TEXT = "#626F60";
-const SOFT_BORDER = "#D9E3D4";
 const ERROR_BACKGROUND = "#FFF1ED";
 const ERROR_TEXT = "#A3261F";
 const SUCCESS_BACKGROUND = "#EAF4E7";
@@ -27,19 +26,54 @@ const SUCCESS_TEXT = "#315B36";
 
 interface Props {
   onLogout: () => void | Promise<void>;
+  workspaceLayout?: boolean;
 }
 
-export function UserProfileView({ onLogout }: Props) {
+export function UserProfileView({
+  onLogout,
+  workspaceLayout = false,
+}: Props) {
   const { t } = useTranslation("userProfile");
   const vm = useUserProfileViewModel(onLogout);
+  const [isEditing, setIsEditing] = useState(false);
 
-  const submit = (event: FormEvent<HTMLFormElement>) => {
+  const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    vm.save();
+    if (await vm.save()) setIsEditing(false);
   };
 
-  return (
-    <AccountLayout onLogout={vm.onLogout}>
+  const cancelEditing = () => {
+    vm.cancel();
+    setIsEditing(false);
+  };
+
+  const profileContent = (
+    <Box
+      sx={{
+        width: workspaceLayout ? "auto" : "100%",
+        ...(workspaceLayout
+          ? {
+              minHeight: "100%",
+              mx: { xs: -2, md: -4 },
+              my: { xs: -2, md: -4 },
+              px: { xs: 2, sm: 3, md: 4 },
+              py: { xs: 2, md: 3 },
+              position: "relative",
+              isolation: "isolate",
+              "&::before": {
+                content: '""',
+                position: "absolute",
+                inset: 0,
+                zIndex: -1,
+                pointerEvents: "none",
+                backgroundImage: `linear-gradient(rgba(247, 248, 242, 0.48), rgba(247, 248, 242, 0.48)), url("${dashboardBackdrop}")`,
+                backgroundPosition: "center",
+                backgroundSize: "cover",
+              },
+            }
+          : {}),
+      }}
+    >
       <Stack
         spacing={{ xs: 2.5, md: 3 }}
         sx={{
@@ -52,18 +86,18 @@ export function UserProfileView({ onLogout }: Props) {
           },
         }}
       >
-        <WorkspaceBar
-          breadcrumb={t("profileBreadcrumb")}
-          profile={{
-            name: vm.fullName,
-            initials: vm.initials,
-            photoUrl: vm.draft.photoDataUrl,
-          }}
-          backHref="/home"
-          backLabel={t("yourFarms")}
-          hasNotifications={vm.hasNotifications}
-          onClearNotifications={vm.clearNotifications}
-        />
+        {!workspaceLayout && (
+          <WorkspaceBar
+            breadcrumb={t("profileBreadcrumb")}
+            profile={{
+              name: vm.fullName,
+              initials: vm.initials,
+              photoUrl: vm.draft.photoDataUrl,
+            }}
+            backHref="/home"
+            backLabel={t("yourFarms")}
+          />
+        )}
 
         <Box>
           <Typography
@@ -108,6 +142,16 @@ export function UserProfileView({ onLogout }: Props) {
             {t("storageError", { detail: vm.storageError })}
           </Alert>
         )}
+        {vm.profileUpdateError && (
+          <Alert
+            severity="error"
+            role="alert"
+            aria-live="polite"
+            sx={{ bgcolor: ERROR_BACKGROUND, color: ERROR_TEXT }}
+          >
+            {t("profileUpdateError", { detail: vm.profileUpdateError })}
+          </Alert>
+        )}
         {vm.showRequiredError && (
           <Alert
             severity="error"
@@ -129,64 +173,67 @@ export function UserProfileView({ onLogout }: Props) {
           </Alert>
         )}
 
-        <Box component="form" onSubmit={submit} noValidate>
-          <Box
-            sx={{
-              display: "grid",
-              gridTemplateColumns: {
-                xs: "minmax(0, 1fr)",
-                md: "minmax(250px, 280px) minmax(0, 1fr)",
-              },
-              alignItems: "start",
-              gap: 3,
-            }}
-          >
-            <Stack spacing={2.5}>
-              <ProfileIdentityCard
-                profile={vm.draft}
-                fullName={vm.fullName}
-                initials={vm.initials}
-                photoError={vm.photoError}
-                fileInputRef={vm.fileInputRef}
-                onSelectPhoto={(file) => void vm.selectPhoto(file)}
-                onRemovePhoto={vm.removePhoto}
-              />
-              <Paper
-                variant="outlined"
-                sx={{
-                  p: 2.5,
-                  borderColor: SOFT_BORDER,
-                  borderRadius: "16px",
-                  boxShadow: "none",
-                  bgcolor: tokens.colors.background.default,
-                }}
-              >
-                <Typography component="h2" sx={{ color: PROFILE_GREEN, fontSize: 16, fontWeight: 700 }}>
-                  {t("oneAccountTitle")}
-                </Typography>
-                <Typography sx={{ mt: 1, color: MUTED_TEXT, fontSize: 13, lineHeight: 1.6 }}>
-                  {t("oneAccountBody")}
-                </Typography>
-              </Paper>
-            </Stack>
+        <Box component="form" onSubmit={(event) => void submit(event)} noValidate>
+          <Stack spacing={2.5}>
+            <Box
+              sx={{
+                display: "grid",
+                gridTemplateColumns: {
+                  xs: "minmax(0, 1fr)",
+                  md: "minmax(250px, 280px) minmax(0, 1fr)",
+                },
+                alignItems: "start",
+                gap: 3,
+              }}
+            >
+              <Stack spacing={2.5}>
+                <ProfileIdentityCard
+                  profile={vm.draft}
+                  fullName={vm.fullName}
+                  initials={vm.initials}
+                  isEditing={isEditing}
+                  photoError={vm.photoError}
+                  fileInputRef={vm.fileInputRef}
+                  onSelectPhoto={(file) => void vm.selectPhoto(file)}
+                  onRemovePhoto={vm.removePhoto}
+                />
+              </Stack>
 
-            <Stack spacing={2.5} sx={{ minWidth: 0 }}>
-              <PersonalInformationCard
-                profile={vm.draft}
-                firstNameError={vm.firstNameError}
-                lastNameError={vm.lastNameError}
-                birthDateError={vm.birthDateError}
-                onUpdate={vm.updateField}
-              />
-              <LanguageCard
-                language={vm.draft.language}
-                onChange={vm.changeLanguage}
-              />
-              <ProfileActionsBar onCancel={vm.cancel} />
-            </Stack>
-          </Box>
+              <Stack spacing={2.5} sx={{ minWidth: 0 }}>
+                <PersonalInformationCard
+                  profile={vm.draft}
+                  firstNameError={vm.firstNameError}
+                  lastNameError={vm.lastNameError}
+                  birthDateError={vm.birthDateError}
+                  isEditing={isEditing}
+                  isSaving={vm.isSaving}
+                  onEdit={() => setIsEditing(true)}
+                  onCancel={cancelEditing}
+                  onUpdate={vm.updateField}
+                />
+              </Stack>
+            </Box>
+
+            <LanguageCard
+              language={vm.draft.language}
+              isEditing={isEditing}
+              onChange={vm.changeLanguage}
+            />
+          </Stack>
         </Box>
       </Stack>
+    </Box>
+  );
+
+  return workspaceLayout ? (
+    profileContent
+  ) : (
+    <AccountLayout
+      onLogout={vm.onLogout}
+      backgroundImage={dashboardBackdrop}
+      floatingWindow
+    >
+      {profileContent}
     </AccountLayout>
   );
 }

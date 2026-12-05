@@ -102,8 +102,8 @@ export interface CreateAnimalLifecycleEventPayload {
 export interface AnimalDetailApiResponse {
   farm_name?: string;
   data: AnimalRecord;
-  vaccinations: AnimalVaccinationRecord[];
-  history: AnimalLifecycleEvent[];
+  vaccinations?: AnimalVaccinationRecord[] | null;
+  history?: AnimalLifecycleEvent[] | null;
 }
 
 export type AnimalApiResponse = AnimalRecord;

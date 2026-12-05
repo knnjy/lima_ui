@@ -1,4 +1,3 @@
-import AddIcon from "@mui/icons-material/Add";
 import { Alert, Button, Stack } from "@mui/material";
 import { useCallback, useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
@@ -18,10 +17,10 @@ import {
 } from "../components/apiRecords";
 import { CareSummaryCards } from "../components/CareSummaryCards";
 import { HealthRecordTabs } from "../components/HealthRecordTabs";
-import { ScheduleGuidance } from "../components/ScheduleGuidance";
 import { VaccinationLog } from "../components/VaccinationLog";
 import { VaccinationScheduleDialogs } from "../components/VaccinationScheduleDialogs";
 import { VaccinationScheduleTable } from "../components/VaccinationScheduleTable";
+import dashboardContentBackground from "../../../../dashboard/presentation/assets/dashboard-content-background.png";
 
 export function VaccinationsTreatmentsView() {
   const { farmId } = useParams<"farmId">();
@@ -150,37 +149,24 @@ export function VaccinationsTreatmentsView() {
   };
 
   return (
-    <Stack spacing={2.5} useFlexGap>
+    <Stack
+      spacing={2.5}
+      useFlexGap
+      sx={{
+        mx: { xs: -2, md: -4 },
+        mt: { xs: -2, md: -4 },
+        minHeight: "100%",
+        p: { xs: 2, md: 4 },
+        backgroundImage: `linear-gradient(rgba(247, 248, 242, 0.78), rgba(247, 248, 242, 0.88)), url(${dashboardContentBackground})`,
+        backgroundPosition: "center",
+        backgroundSize: "cover",
+        backgroundRepeat: "no-repeat",
+      }}
+    >
       <FarmOverviewBanner
         title="Vaccinations & treatments"
         titleComponent="h1"
         description="Review care actions separately from planned vaccinations and administered doses."
-        action={
-          <Stack
-            direction={{ xs: "column", sm: "row" }}
-            spacing={1}
-            alignItems={{ xs: "flex-end", sm: "center" }}
-          >
-            <Button
-              variant="contained"
-              startIcon={<AddIcon />}
-              disabled
-              title="Treatment logging is not supported by the current API."
-              sx={{
-                whiteSpace: "nowrap",
-                "&.Mui-disabled": {
-                  bgcolor: "rgba(255,255,255,0.94)",
-                  color: "primary.main",
-                  border: "1px solid rgba(22,61,41,0.18)",
-                  boxShadow: "none",
-                  opacity: 1,
-                },
-              }}
-            >
-              Log treatment
-            </Button>
-          </Stack>
-        }
       />
 
       <HealthRecordTabs
@@ -228,7 +214,6 @@ export function VaccinationsTreatmentsView() {
         createError={recordCreateError}
         onCreate={createVaccinationRecord}
       />
-      <ScheduleGuidance />
       <VaccinationScheduleDialogs
         farmId={farmId ?? ""}
         addOpen={addScheduleOpen}
