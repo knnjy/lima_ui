@@ -9,6 +9,7 @@ import {
 import { Link as RouterLink } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import limaLogo from "../../../shared/assets/lima-logo.png";
+import { BrandName } from "../../../shared/components/BrandName";
 import { tokens } from "../../../shared/theme/tokens";
 
 const PROFILE_GREEN = "#193F2D";
@@ -60,7 +61,7 @@ export function AccountHeader({ onLogout }: Props) {
             fontWeight={700}
             sx={{ color: PROFILE_GREEN }}
           >
-            LiMa
+            <BrandName />
           </Typography>
         </Stack>
         <Divider orientation="vertical" flexItem sx={{ my: 1.5 }} />

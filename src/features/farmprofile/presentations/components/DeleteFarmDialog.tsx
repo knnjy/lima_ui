@@ -1,5 +1,6 @@
 import CloseIcon from "@mui/icons-material/Close";
 import {
+  Alert,
   Box,
   Button,
   Dialog,
@@ -33,6 +34,8 @@ interface Props {
   step: 1 | 2 | null;
   farmName: string;
   farmId: string;
+  isDeleting: boolean;
+  error: string | null;
   onClose: () => void;
   onContinue: () => void;
   onConfirm: () => void;
@@ -43,6 +46,8 @@ export function DeleteFarmDialog({
   step,
   farmName,
   farmId,
+  isDeleting,
+  error,
   onClose,
   onContinue,
   onConfirm,
@@ -53,7 +58,9 @@ export function DeleteFarmDialog({
   return (
     <Dialog
       open={open}
-      onClose={onClose}
+      onClose={() => {
+        if (!isDeleting) onClose();
+      }}
       aria-labelledby="delete-farm-dialog-title"
       maxWidth={false}
       PaperProps={{
@@ -94,6 +101,7 @@ export function DeleteFarmDialog({
               onClick={onClose}
               aria-label={t("closeReview")}
               size="small"
+              disabled={isDeleting}
               sx={{ bgcolor: CLOSE_BUTTON_BACKGROUND, color: MUTED_TEXT, borderRadius: "6px" }}
             >
               <CloseIcon fontSize="small" />
@@ -122,7 +130,7 @@ export function DeleteFarmDialog({
                   {t("readBeforeContinue")}
                 </Typography>
                 <Typography sx={{ mt: 0.75, color: WARNING_TEXT, fontSize: 14, lineHeight: 1.55 }}>
-                  {t("hardDeleteWarning")}
+                    {t("softDeleteWarning")}
                 </Typography>
               </Box>
               <Stack spacing={0.75}>
@@ -142,7 +150,7 @@ export function DeleteFarmDialog({
                 ))}
               </Stack>
               <Typography sx={{ color: PROFILE_GREEN, fontSize: 13, fontWeight: 500, lineHeight: 1.55 }}>
-                {t("unrecoverableData")}
+                {t("softDeleteNote")}
               </Typography>
             </Stack>
           </DialogContent>
@@ -209,6 +217,7 @@ export function DeleteFarmDialog({
               onClick={onClose}
               aria-label={t("closeConfirmation")}
               size="small"
+              disabled={isDeleting}
               sx={{ bgcolor: CLOSE_BUTTON_BACKGROUND, color: MUTED_TEXT, borderRadius: "6px" }}
             >
               <CloseIcon fontSize="small" />
@@ -216,18 +225,19 @@ export function DeleteFarmDialog({
           </DialogTitle>
           <DialogContent sx={{ px: 4, pt: 1.5, pb: 0, overflowY: "auto" }}>
             <Stack spacing={2.5}>
+              {error && <Alert severity="error">{error}</Alert>}
               <Typography component="h2" sx={{ color: PROFILE_GREEN, fontSize: 26, fontWeight: 700, lineHeight: 1.3 }}>
-                {t("permanentlyDeleteQuestion", { farmName })}
+                {t("deactivateFarmQuestion", { farmName })}
               </Typography>
               <Typography sx={{ color: MUTED_TEXT, fontSize: 14, lineHeight: 1.6 }}>
-                {t("permanentDeleteDescription", { farmName })}
+                {t("deactivateFarmDescription", { farmName })}
               </Typography>
               <Box sx={{ px: 2, py: 1.75, borderRadius: "8px", bgcolor: FINAL_WARNING_BACKGROUND }}>
                 <Typography sx={{ color: FINAL_WARNING_TITLE, fontSize: 14, fontWeight: 600 }}>
-                  {t("cannotUndo")}
+                  {t("farmWillBeDeactivated")}
                 </Typography>
                 <Typography sx={{ mt: 0.5, color: FINAL_WARNING_TEXT, fontSize: 13 }}>
-                  {t("keepAccount")}
+                  {t("keepOtherFarms")}
                 </Typography>
               </Box>
             </Stack>
@@ -245,6 +255,7 @@ export function DeleteFarmDialog({
             <Button
               onClick={onClose}
               variant="outlined"
+              disabled={isDeleting}
               sx={{
                 minHeight: 48,
                 borderColor: SOFT_BORDER,
@@ -259,6 +270,7 @@ export function DeleteFarmDialog({
             <Button
               onClick={onConfirm}
               variant="contained"
+              disabled={isDeleting}
               sx={{
                 minHeight: 48,
                 bgcolor: DANGER_RED,
@@ -269,7 +281,7 @@ export function DeleteFarmDialog({
                 "&:hover": { bgcolor: DANGER_HOVER },
               }}
             >
-              {t("deletePermanently")}
+              {isDeleting ? t("deactivatingFarm") : t("deactivateFarm")}
             </Button>
           </DialogActions>
         </>

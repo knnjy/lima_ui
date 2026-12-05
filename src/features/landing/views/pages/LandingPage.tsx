@@ -5,6 +5,7 @@ import AuthDialog, { type AuthDialogMode } from '../../../authentication/views/c
 import PrivacyModal from '../components/PrivacyModal';
 import TermsModal from '../components/TermsModal';
 import farmPhoto from '../../../../shared/assets/landing_hero_image.png';
+import { BrandName } from '../../../../shared/components/BrandName';
 import limaLogo from '../../../../shared/assets/lima-logo.png';
 import cattlePhoto from '../../assets/animal-cattle.jpg';
 import chickenPhoto from '../../assets/animal-chicken.jpg';
@@ -66,7 +67,7 @@ export default function LandingPage() {
       <header className="site-header">
         <RouterLink className="logo" to="/" aria-label={t('nav.home')}>
           <img src={limaLogo} alt="" aria-hidden="true" />
-          LiMa
+          <BrandName />
         </RouterLink>
         <nav className="main-nav" aria-label={t('nav.mainNavigation')}>
           <a href="#features">{t('nav.features')}</a>
@@ -164,7 +165,7 @@ export default function LandingPage() {
       <footer className="footer">
         <RouterLink className="footer-logo" to="/">
           <img src={limaLogo} alt="" aria-hidden="true" />
-          LiMa
+          <BrandName />
         </RouterLink>
         <div className="footer-links">
           <button type="button" onClick={() => setLegalModal('privacy')}>{t('footer.privacy')}</button>

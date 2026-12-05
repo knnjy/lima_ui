@@ -11,6 +11,7 @@ import {
 } from "@mui/material";
 import { useState, type FormEvent } from "react";
 import { apiClient } from "../../../../app/providers/clients/api_client";
+import { BrandName } from "../../../../shared/components/BrandName";
 import { LimaChatBotEndpoint } from "../../../../app/providers/endpoints/chatbot/limaChatBotEndpoints";
 import type {
   ChatMessage,
@@ -94,7 +95,7 @@ export function FloatingChatWidget() {
           >
             <Box>
               <Typography id="floating-chat-title" variant="subtitle1" fontWeight={700}>
-                LiMa Assistant
+                <BrandName /> Assistant
               </Typography>
               <Typography variant="caption" sx={{ opacity: 0.85 }}>
                 Here to help with your farm

@@ -7,7 +7,7 @@ import {
   Stack,
   Typography,
 } from "@mui/material";
-import { useOutletContext, useParams } from "react-router-dom";
+import { useNavigate, useOutletContext, useParams } from "react-router-dom";
 import type { AppLayoutViewModel } from "../../../../app/layout/useAppLayoutViewModel";
 import contentBackground from "../../../dashboard/presentation/assets/dashboard-content-background.png";
 import { tokens } from "../../../../shared/theme/tokens";
@@ -35,6 +35,7 @@ const pageBackgroundSx = {
 };
 
 export function FarmProfileView() {
+  const navigate = useNavigate();
   const [inviteDialogOpen, setInviteDialogOpen] = useState(false);
   const [memberToRemove, setMemberToRemove] =
     useState<FarmProfileMember | null>(null);
@@ -58,6 +59,11 @@ export function FarmProfileView() {
     if (!memberToRemove) return;
     const removed = await vm.removeMember(memberToRemove.id);
     if (removed) setMemberToRemove(null);
+  };
+
+  const handleConfirmDeleteFarm = async () => {
+    const deleted = await vm.confirmDeleteFarm();
+    if (deleted) navigate("/home", { replace: true });
   };
 
   if (vm.isLoading) {
@@ -193,7 +199,9 @@ export function FarmProfileView() {
           farmId={vm.farm.farmId}
           onClose={vm.closeDeleteDialog}
           onContinue={vm.continueDeleteReview}
-          onConfirm={vm.confirmDeletePreview}
+          isDeleting={vm.isDeletingFarm}
+          error={vm.deleteFarmError}
+          onConfirm={() => void handleConfirmDeleteFarm()}
         />
 
         <InviteMemberDialog

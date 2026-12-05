@@ -33,6 +33,8 @@ export function useFarmProfileViewModel(farmId: string, realFarmName?: string) {
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [deleteStep, setDeleteStep] = useState<1 | 2 | null>(null);
+  const [isDeletingFarm, setIsDeletingFarm] = useState(false);
+  const [deleteFarmError, setDeleteFarmError] = useState<string | null>(null);
   const [previewMessage, setPreviewMessage] = useState<string | null>(null);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
   const [memberRemovalError, setMemberRemovalError] = useState<string | null>(
@@ -150,9 +152,29 @@ export function useFarmProfileViewModel(farmId: string, realFarmName?: string) {
     setPreviewMessage(t("previewMessage"));
   };
 
-  const confirmDeletePreview = () => {
-    setDeleteStep(null);
-    setPreviewMessage(t("deletePreviewMessage"));
+  const confirmDeleteFarm = async (): Promise<boolean> => {
+    if (isDeletingFarm) return false;
+    if (!farmId) {
+      setDeleteFarmError("A farm ID is required to deactivate this farm.");
+      return false;
+    }
+
+    setIsDeletingFarm(true);
+    setDeleteFarmError(null);
+    try {
+      await supabaseFarmsRepository.softDeleteFarm(farmId);
+      setDeleteStep(null);
+      return true;
+    } catch (error) {
+      setDeleteFarmError(
+        error instanceof Error
+          ? error.message
+          : "We couldn't deactivate this farm.",
+      );
+      return false;
+    } finally {
+      setIsDeletingFarm(false);
+    }
   };
 
   const cancelDetails = () => {
@@ -304,6 +326,8 @@ export function useFarmProfileViewModel(farmId: string, realFarmName?: string) {
     currentUserId,
     removingMemberId,
     deleteStep,
+    isDeletingFarm,
+    deleteFarmError,
     previewMessage,
     successMessage,
     memberRemovalError,
@@ -317,10 +341,15 @@ export function useFarmProfileViewModel(farmId: string, realFarmName?: string) {
     clearSuccessMessage: () => setSuccessMessage(null),
     openDeleteDialog: () => {
       setPreviewMessage(null);
+      setDeleteFarmError(null);
       setDeleteStep(1);
     },
     continueDeleteReview: () => setDeleteStep(2),
-    closeDeleteDialog: () => setDeleteStep(null),
-    confirmDeletePreview,
+    closeDeleteDialog: () => {
+      if (isDeletingFarm) return;
+      setDeleteFarmError(null);
+      setDeleteStep(null);
+    },
+    confirmDeleteFarm,
   };
 }

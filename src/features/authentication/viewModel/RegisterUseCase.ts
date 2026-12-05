@@ -12,10 +12,7 @@ export function useRegisterViewModel() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const handleSubmit = async (
-    event: React.FormEvent,
-    hasReadLegalDocuments = false,
-  ) => {
+  const handleSubmit = async (event: React.FormEvent) => {
     event.preventDefault();
     setError(null);
 
@@ -32,11 +29,6 @@ export function useRegisterViewModel() {
       setError('You must agree to the terms to continue.');
       return;
     }
-    if (!hasReadLegalDocuments) {
-      setError('You must read the terms and privacy policy to continue.');
-      return;
-    }
-
     setLoading(true);
     const { error: signOutError } = await signOut();
     if (signOutError) {
