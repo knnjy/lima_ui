@@ -100,6 +100,8 @@ export function LivestockAnalysisCard({
       : observationCount === null
         ? t("dashboard.reviewHealthUpdates")
         : t("dashboard.healthUpToDate");
+  const showObservationPanel =
+    activeObservations.length > 0 || observationCount !== null || loading;
 
   return (
     <Paper
@@ -152,7 +154,9 @@ export function LivestockAnalysisCard({
       <Box
         sx={{
           display: "grid",
-          gridTemplateColumns: { xs: "1fr", md: "1.05fr 0.95fr" },
+          gridTemplateColumns: showObservationPanel
+            ? { xs: "1fr", md: "1.05fr 0.95fr" }
+            : "1fr",
           gap: 1.25,
           p: { xs: 1.25, sm: 1.75 },
         }}
@@ -160,7 +164,9 @@ export function LivestockAnalysisCard({
         <Box
           sx={{
             display: "grid",
-            gridTemplateColumns: { xs: "1fr", sm: "minmax(90px, 0.7fr) minmax(0, 1.3fr)" },
+            gridTemplateColumns: showObservationPanel
+              ? { xs: "1fr", sm: "minmax(90px, 0.7fr) minmax(0, 1.3fr)" }
+              : { xs: "1fr", sm: "1fr auto 1fr" },
             alignItems: "center",
             gap: 1.25,
             minHeight: 128,
@@ -190,7 +196,9 @@ export function LivestockAnalysisCard({
             sx={{
               display: "flex",
               alignItems: "center",
-              justifyContent: { xs: "center", sm: "flex-start" },
+              justifyContent: showObservationPanel
+                ? { xs: "center", sm: "flex-start" }
+                : "center",
               gap: 1.25,
               minWidth: 0,
             }}
@@ -319,61 +327,63 @@ export function LivestockAnalysisCard({
           </Box>
         </Box>
 
-        <Stack
-          direction={{ xs: "column", sm: "row" }}
-          alignItems={{ xs: "flex-start", sm: "center" }}
-          spacing={1}
-          sx={{
-            minHeight: 128,
-            p: { xs: 1.25, sm: 1.5 },
-            borderRadius: 2,
-            bgcolor: "#EEF3E7",
-          }}
-        >
-          {activeObservations.length > 0 ? (
-            <WarningAmberRoundedIcon
-              sx={{ color: "#8D692D", fontSize: 21, flexShrink: 0 }}
-            />
-          ) : (
-            <CheckCircleOutlineIcon
-              sx={{ color: "secondary.dark", fontSize: 21, flexShrink: 0 }}
-            />
-          )}
-          <Box sx={{ minWidth: 0, flex: 1 }}>
-            <Typography sx={{ color: "primary.main", fontSize: 10, fontWeight: 700 }}>
-              {observationTitle}
-            </Typography>
-            <Typography sx={{ mt: 0.4, color: "#4E5951", fontSize: 8.5, lineHeight: 1.5 }}>
-              {observationSubject && activeObservations.length > 0 ? (
-                <>
-                  {t("dashboard.latestActiveRecordLabel")} {observationSubject}.
-                </>
-              ) : (
-                observationDescription
-              )}
-            </Typography>
-          </Box>
-          {activeObservations.length > 0 && (
-            <Button
-              size="small"
-              variant="contained"
-              onClick={onReviewObservations}
-              endIcon={<ArrowForwardIcon sx={{ fontSize: "13px !important" }} />}
-              sx={{
-                minWidth: 0,
-                px: 1.1,
-                py: 0.55,
-                borderRadius: 1,
-                fontSize: 8,
-                fontWeight: 600,
-                textTransform: "none",
-                whiteSpace: "nowrap",
-              }}
-            >
-              {t("dashboard.reviewHealthRecords")}
-            </Button>
-          )}
-        </Stack>
+        {showObservationPanel && (
+          <Stack
+            direction={{ xs: "column", sm: "row" }}
+            alignItems={{ xs: "flex-start", sm: "center" }}
+            spacing={1}
+            sx={{
+              minHeight: 128,
+              p: { xs: 1.25, sm: 1.5 },
+              borderRadius: 2,
+              bgcolor: "#EEF3E7",
+            }}
+          >
+            {activeObservations.length > 0 ? (
+              <WarningAmberRoundedIcon
+                sx={{ color: "#8D692D", fontSize: 21, flexShrink: 0 }}
+              />
+            ) : (
+              <CheckCircleOutlineIcon
+                sx={{ color: "secondary.dark", fontSize: 21, flexShrink: 0 }}
+              />
+            )}
+            <Box sx={{ minWidth: 0, flex: 1 }}>
+              <Typography sx={{ color: "primary.main", fontSize: 10, fontWeight: 700 }}>
+                {observationTitle}
+              </Typography>
+              <Typography sx={{ mt: 0.4, color: "#4E5951", fontSize: 8.5, lineHeight: 1.5 }}>
+                {observationSubject && activeObservations.length > 0 ? (
+                  <>
+                    {t("dashboard.latestActiveRecordLabel")} {observationSubject}.
+                  </>
+                ) : (
+                  observationDescription
+                )}
+              </Typography>
+            </Box>
+            {activeObservations.length > 0 && (
+              <Button
+                size="small"
+                variant="contained"
+                onClick={onReviewObservations}
+                endIcon={<ArrowForwardIcon sx={{ fontSize: "13px !important" }} />}
+                sx={{
+                  minWidth: 0,
+                  px: 1.1,
+                  py: 0.55,
+                  borderRadius: 1,
+                  fontSize: 8,
+                  fontWeight: 600,
+                  textTransform: "none",
+                  whiteSpace: "nowrap",
+                }}
+              >
+                {t("dashboard.reviewHealthRecords")}
+              </Button>
+            )}
+          </Stack>
+        )}
       </Box>
     </Paper>
   );
