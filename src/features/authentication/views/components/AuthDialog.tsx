@@ -16,7 +16,6 @@ import {
 } from '@mui/material';
 import CloseIcon from '@mui/icons-material/Close';
 import { Visibility, VisibilityOff } from '@mui/icons-material';
-import { Link as RouterLink } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { BrandName } from '../../../../shared/components/BrandName';
 import limaLogo from '../../../../shared/assets/lima-logo.png';
@@ -260,7 +259,7 @@ export default function AuthDialog({ mode, onClose, onSwitchMode }: AuthDialogPr
               onChange={(event) => login.setPassword(event.target.value)}
               size="small"
               sx={{
-                mb: 0.5,
+                mb: 1,
                 '& input::-ms-reveal, & input::-ms-clear': { display: 'none' },
               }}
               InputProps={{
@@ -278,11 +277,6 @@ export default function AuthDialog({ mode, onClose, onSwitchMode }: AuthDialogPr
                 ),
               }}
             />
-            <Box sx={{ display: 'flex', justifyContent: 'flex-end', mb: 1 }}>
-              <MuiLink component={RouterLink} to="/forgot-password" sx={{ fontSize: 11 }}>
-                {t('auth.forgotPassword')}
-              </MuiLink>
-            </Box>
             <Button
               type="submit"
               fullWidth
