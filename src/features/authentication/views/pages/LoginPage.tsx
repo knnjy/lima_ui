@@ -75,7 +75,7 @@ export default function LoginPage() {
           value={password}
           onChange={(e) => setPassword(e.target.value)}
           required
-          sx={{ mb: 1.5 }}
+          sx={{ mb: 3 }}
           InputLabelProps={{ shrink: true }}
           InputProps={{
             endAdornment: (
@@ -92,22 +92,6 @@ export default function LoginPage() {
             ),
           }}
         />
-
-        <Box sx={{ display: 'flex', justifyContent: 'flex-end', mb: 3 }}>
-          <MuiLink
-            component={RouterLink}
-            to="/forgot-password"
-            sx={{
-              fontSize: 13,
-              fontWeight: 500,
-              color: tokens.colors.secondary.dark,
-              textDecoration: 'none',
-              '&:hover': { textDecoration: 'underline' },
-            }}
-          >
-            {t('auth.forgotPassword')}
-          </MuiLink>
-        </Box>
 
         <Button
           type="submit"
