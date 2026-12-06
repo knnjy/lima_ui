@@ -1,6 +1,9 @@
 import {
+  Alert,
   Box,
+  CircularProgress,
   Paper,
+  Stack,
   Table,
   TableBody,
   TableCell,
@@ -15,6 +18,8 @@ interface Props {
   subjectName: string;
   subjectType: "animal" | "animal group";
   records: AnimalVaccinationRecord[];
+  loading: boolean;
+  error?: string | null;
 }
 
 function formatVaccinatedOn(value: string): string {
@@ -31,6 +36,8 @@ export function VaccinationHistoryCard({
   subjectName,
   subjectType,
   records,
+  loading,
+  error,
 }: Props) {
   return (
     <Paper
@@ -57,13 +64,35 @@ export function VaccinationHistoryCard({
           {subjectName} · Vaccination records
         </Typography>
         <Typography variant="body2" sx={{ color: "rgba(255,255,255,0.8)" }}>
-          {records.length} {records.length === 1 ? "record" : "records"}
+          {loading
+            ? "Loading vaccination records…"
+            : `${records.length} ${records.length === 1 ? "record" : "records"}`}
         </Typography>
       </Box>
-      {records.length === 0 ? (
-        <Typography color="text.secondary">
-          No vaccination records have been recorded for this {subjectType}.
-        </Typography>
+      {!loading && error && (
+        <Alert severity="error" sx={{ mb: 1.5 }}>
+          {error}
+        </Alert>
+      )}
+      {loading ? (
+        <Stack
+          direction="row"
+          spacing={1.5}
+          alignItems="center"
+          justifyContent="center"
+          sx={{ py: 2 }}
+        >
+          <CircularProgress size={18} />
+          <Typography variant="body2" color="text.secondary">
+            Loading vaccination records…
+          </Typography>
+        </Stack>
+      ) : records.length === 0 ? (
+        !error && (
+          <Typography color="text.secondary">
+            No vaccination records have been recorded for this {subjectType}.
+          </Typography>
+        )
       ) : (
         <TableContainer>
           <Table aria-label={`${subjectName} vaccination records`}>

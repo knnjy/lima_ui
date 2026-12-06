@@ -21,6 +21,26 @@ export const vaccinationScheduleRepositoriesImpl: VaccinationRepository = {
     apiClient.get<VaccinationRecordListResponse>(
       VaccinationEndpoint.FARM_RECORDS(farmId),
     ),
+  async listAllRecords(farmId: string) {
+    const endpoint = VaccinationEndpoint.FARM_RECORDS(farmId);
+    const firstPage = await apiClient.get<VaccinationRecordListResponse>(
+      endpoint,
+    );
+    const records = [...firstPage.data];
+
+    for (let page = 2; page <= firstPage.meta.total_pages; page += 1) {
+      const query = new URLSearchParams({
+        page: String(page),
+        page_size: String(firstPage.meta.page_size),
+      });
+      const result = await apiClient.get<VaccinationRecordListResponse>(
+        `${endpoint}?${query}`,
+      );
+      records.push(...result.data);
+    }
+
+    return records;
+  },
   createRecord: (farmId: string, payload: VaccinationRecordCreate) =>
     apiClient.post<VaccinationRecordResponse>(
       VaccinationEndpoint.FARM_RECORDS(farmId),
