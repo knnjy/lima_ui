@@ -26,9 +26,7 @@ import { tokens } from "../../../../../shared/theme/tokens";
 import {
   type AnimalLifecycleEvent,
   type AnimalRecord,
-  type AnimalVaccinationRecord,
   type CreateAnimalLifecycleEventPayload,
-  mergeVaccinationRecords,
 } from "../../model/entities/Animal";
 import {
   speciesNameForId,
@@ -36,10 +34,8 @@ import {
 } from "../../model/entities/Species";
 import { supabaseAnimalRepository } from "../../model/repositories/supabaseAnimalRepository";
 import { supabaseSpeciesRepository } from "../../model/repositories/supabaseSpeciesRepository";
-import { vaccinationScheduleRepositoriesImpl } from "../../../../health/model/repositories/vaccinationScheduleRepositoriesImpl";
 import { AnimalFormDialog } from "../components/AnimalFormDialog";
 import { WeightHistoryCard } from "../../../presentations/components/WeightHistoryCard";
-import { VaccinationHistoryCard } from "../../../presentations/components/VaccinationHistoryCard";
 import dashboardContentBackground from "../../../../dashboard/presentation/assets/dashboard-content-background.png";
 
 type LoadStatus = "loading" | "ready" | "error" | "notFound";
@@ -188,9 +184,6 @@ export function AnimalRecordView() {
   const navigate = useNavigate();
   const [animal, setAnimal] = useState<AnimalRecord | null>(null);
   const [history, setHistory] = useState<AnimalLifecycleEvent[]>([]);
-  const [vaccinations, setVaccinations] = useState<AnimalVaccinationRecord[]>([]);
-  const [vaccinationLoading, setVaccinationLoading] = useState(true);
-  const [vaccinationError, setVaccinationError] = useState<string | null>(null);
   const [species, setSpecies] = useState<SpeciesRecord[]>([]);
   const [status, setStatus] = useState<LoadStatus>("loading");
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -204,49 +197,18 @@ export function AnimalRecordView() {
   const load = useCallback(async () => {
     setStatus("loading");
     setLoadError(null);
-    setVaccinationLoading(true);
-    setVaccinationError(null);
     try {
       const response = await supabaseAnimalRepository.getAnimalById(animalId);
       if (!response.data || getAnimalId(response.data) !== animalId) {
         setAnimal(null);
         setHistory([]);
-        setVaccinations([]);
-        setVaccinationError(null);
-        setVaccinationLoading(false);
         setStatus("notFound");
         return;
       }
 
       setAnimal(response.data);
       setHistory(response.history ?? []);
-      setVaccinations(response.vaccinations ?? []);
       setStatus("ready");
-      if (farmId) {
-        void vaccinationScheduleRepositoriesImpl
-          .listAllRecords(farmId)
-          .then((records) => {
-            setVaccinations((current) =>
-              mergeVaccinationRecords(
-                current,
-                records.filter(
-                  (record) => record.animal_id === animalId,
-                ),
-              ),
-            );
-          })
-          .catch((vaccinationLoadError: unknown) => {
-            setVaccinationError(
-              vaccinationLoadError instanceof Error
-                ? vaccinationLoadError.message
-                : "We couldn't load vaccination records.",
-            );
-          })
-          .finally(() => setVaccinationLoading(false));
-      } else {
-        setVaccinationError("A farm must be selected to load vaccination records.");
-        setVaccinationLoading(false);
-      }
       try {
         setSpecies(await supabaseSpeciesRepository.getSpecies());
       } catch {
@@ -259,9 +221,8 @@ export function AnimalRecordView() {
           : "We couldn't load this animal record.",
       );
       setStatus("error");
-      setVaccinationLoading(false);
     }
-  }, [animalId, farmId, speciesId]);
+  }, [animalId]);
 
   useEffect(() => {
     void load();
@@ -713,14 +674,6 @@ export function AnimalRecordView() {
           <WeightHistoryCard
             target={{ animal_id: animalId }}
             targetName={animalName}
-          />
-
-          <VaccinationHistoryCard
-            subjectName={animalName}
-            subjectType="animal"
-            records={vaccinations}
-            loading={vaccinationLoading}
-            error={vaccinationError}
           />
 
           {(createdAt || updatedAt) && (
