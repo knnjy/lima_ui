@@ -12,7 +12,6 @@ import type {
 export interface VaccinationRepository {
   listSchedules(farmId: string): Promise<VaccinationScheduleListResponse>;
   listRecords(farmId: string): Promise<VaccinationRecordListResponse>;
-  listAllRecords(farmId: string): Promise<VaccinationRecordResponse[]>;
   createRecord(
     farmId: string,
     payload: VaccinationRecordCreate,
