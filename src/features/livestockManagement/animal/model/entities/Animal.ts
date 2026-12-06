@@ -93,6 +93,18 @@ export interface AnimalVaccinationRecord {
   remarks: string | null;
 }
 
+export function mergeVaccinationRecords(
+  ...recordSets: readonly AnimalVaccinationRecord[][]
+): AnimalVaccinationRecord[] {
+  const records = new Map<string, AnimalVaccinationRecord>();
+  for (const recordSet of recordSets) {
+    for (const record of recordSet) {
+      records.set(record.vaccination_id, record);
+    }
+  }
+  return [...records.values()];
+}
+
 export interface CreateAnimalLifecycleEventPayload {
   event_type: string;
   event_date: string;

@@ -28,6 +28,7 @@ import {
   type AnimalRecord,
   type AnimalVaccinationRecord,
   type CreateAnimalLifecycleEventPayload,
+  mergeVaccinationRecords,
 } from "../../model/entities/Animal";
 import {
   speciesNameForId,
@@ -35,6 +36,7 @@ import {
 } from "../../model/entities/Species";
 import { supabaseAnimalRepository } from "../../model/repositories/supabaseAnimalRepository";
 import { supabaseSpeciesRepository } from "../../model/repositories/supabaseSpeciesRepository";
+import { vaccinationScheduleRepositoriesImpl } from "../../../../health/model/repositories/vaccinationScheduleRepositoriesImpl";
 import { AnimalFormDialog } from "../components/AnimalFormDialog";
 import { WeightHistoryCard } from "../../../presentations/components/WeightHistoryCard";
 import { VaccinationHistoryCard } from "../../../presentations/components/VaccinationHistoryCard";
@@ -187,6 +189,8 @@ export function AnimalRecordView() {
   const [animal, setAnimal] = useState<AnimalRecord | null>(null);
   const [history, setHistory] = useState<AnimalLifecycleEvent[]>([]);
   const [vaccinations, setVaccinations] = useState<AnimalVaccinationRecord[]>([]);
+  const [vaccinationLoading, setVaccinationLoading] = useState(true);
+  const [vaccinationError, setVaccinationError] = useState<string | null>(null);
   const [species, setSpecies] = useState<SpeciesRecord[]>([]);
   const [status, setStatus] = useState<LoadStatus>("loading");
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -200,12 +204,16 @@ export function AnimalRecordView() {
   const load = useCallback(async () => {
     setStatus("loading");
     setLoadError(null);
+    setVaccinationLoading(true);
+    setVaccinationError(null);
     try {
       const response = await supabaseAnimalRepository.getAnimalById(animalId);
       if (!response.data || getAnimalId(response.data) !== animalId) {
         setAnimal(null);
         setHistory([]);
         setVaccinations([]);
+        setVaccinationError(null);
+        setVaccinationLoading(false);
         setStatus("notFound");
         return;
       }
@@ -213,12 +221,37 @@ export function AnimalRecordView() {
       setAnimal(response.data);
       setHistory(response.history ?? []);
       setVaccinations(response.vaccinations ?? []);
+      setStatus("ready");
+      if (farmId) {
+        void vaccinationScheduleRepositoriesImpl
+          .listAllRecords(farmId)
+          .then((records) => {
+            setVaccinations((current) =>
+              mergeVaccinationRecords(
+                current,
+                records.filter(
+                  (record) => record.animal_id === animalId,
+                ),
+              ),
+            );
+          })
+          .catch((vaccinationLoadError: unknown) => {
+            setVaccinationError(
+              vaccinationLoadError instanceof Error
+                ? vaccinationLoadError.message
+                : "We couldn't load vaccination records.",
+            );
+          })
+          .finally(() => setVaccinationLoading(false));
+      } else {
+        setVaccinationError("A farm must be selected to load vaccination records.");
+        setVaccinationLoading(false);
+      }
       try {
         setSpecies(await supabaseSpeciesRepository.getSpecies());
       } catch {
         setSpecies([]);
       }
-      setStatus("ready");
     } catch (error) {
       setLoadError(
         error instanceof Error
@@ -226,6 +259,7 @@ export function AnimalRecordView() {
           : "We couldn't load this animal record.",
       );
       setStatus("error");
+      setVaccinationLoading(false);
     }
   }, [animalId, farmId, speciesId]);
 
@@ -685,6 +719,8 @@ export function AnimalRecordView() {
             subjectName={animalName}
             subjectType="animal"
             records={vaccinations}
+            loading={vaccinationLoading}
+            error={vaccinationError}
           />
 
           {(createdAt || updatedAt) && (

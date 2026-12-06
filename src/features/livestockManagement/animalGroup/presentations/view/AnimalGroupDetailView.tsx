@@ -20,7 +20,6 @@ import {
 import { useEffect, useState, type FormEvent } from "react";
 import { useNavigate, useOutletContext, useParams } from "react-router-dom";
 import type { AppLayoutViewModel } from "../../../../../app/layout/useAppLayoutViewModel";
-import type { AnimalVaccinationRecord } from "../../../animal/model/entities/Animal";
 import {
   speciesNameForId,
   type SpeciesRecord,
@@ -34,7 +33,6 @@ import type {
 import { supabaseAnimalGroupRepository } from "../../model/repositories/supabaseAnimalGroupRepository";
 import { tokens } from "../../../../../shared/theme/tokens";
 import { WeightHistoryCard } from "../../../presentations/components/WeightHistoryCard";
-import { VaccinationHistoryCard } from "../../../presentations/components/VaccinationHistoryCard";
 import dashboardContentBackground from "../../../../dashboard/presentation/assets/dashboard-content-background.png";
 
 type LoadStatus = "loading" | "ready" | "error";
@@ -130,9 +128,6 @@ export function AnimalGroupDetailView() {
   const navigate = useNavigate();
   const [group, setGroup] = useState<AnimalGroupRecord | null>(null);
   const [history, setHistory] = useState<AnimalGroupLifecycleEvent[]>([]);
-  const [vaccinations, setVaccinations] = useState<
-    AnimalVaccinationRecord[]
-  >([]);
   const [historyTotal, setHistoryTotal] = useState(0);
   const [speciesOptions, setSpeciesOptions] = useState<SpeciesRecord[]>([]);
   const [status, setStatus] = useState<LoadStatus>("loading");
@@ -159,9 +154,10 @@ export function AnimalGroupDetailView() {
         if (active) {
           setGroup(response.data);
           setHistory(response.history ?? []);
-          setVaccinations(response.vaccinations ?? []);
-          setHistoryTotal(response.history_total ?? response.history?.length ?? 0);
           setStatus("ready");
+          setHistoryTotal(
+            response.history_total ?? response.history?.length ?? 0,
+          );
         }
       })
       .catch((loadError: unknown) => {
@@ -178,7 +174,7 @@ export function AnimalGroupDetailView() {
     return () => {
       active = false;
     };
-  }, [groupId]);
+  }, [farmId, groupId]);
 
   useEffect(() => {
     let active = true;
@@ -241,7 +237,6 @@ export function AnimalGroupDetailView() {
         );
         setGroup(response.data);
         setHistory(response.history ?? []);
-        setVaccinations(response.vaccinations ?? []);
         setHistoryTotal(
           response.history_total ?? response.history?.length ?? 0,
         );
@@ -571,12 +566,6 @@ export function AnimalGroupDetailView() {
           <WeightHistoryCard
             target={{ animal_group_id: groupId }}
             targetName={groupName}
-          />
-
-          <VaccinationHistoryCard
-            subjectName={groupName}
-            subjectType="animal group"
-            records={vaccinations}
           />
 
           <Paper
